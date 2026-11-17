@@ -637,10 +637,6 @@ in
       autostart = false;
       wm.enable = true;
     };
-    twopanes = {
-      enable = true;
-      wm.enable = true;
-    };
     fish.enable = true;
   };
 

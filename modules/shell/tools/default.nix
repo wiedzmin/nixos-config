@@ -48,6 +48,52 @@ in
     (mkIf cfg.enable {
       home-manager.users."${user}" = {
         programs = {
+          yazi = {
+            enable = true;
+            enableFishIntegration = true;
+            extraPackages = with pkgs; [
+              imagemagick
+            ];
+            plugins = with pkgs.yaziPlugins; {
+              jump-to-char = { package = jump-to-char; };
+              toggle-pane = { package = toggle-pane; };
+              zoom = { package = zoom; };
+            };
+            settings = {
+              mgr = {
+                ratio = [ 2 4 10 ];
+                sort_by = "natural";
+                sort_dir_first = true;
+                show_hidden = true;
+                mouse_events = [ "drag" ];
+              };
+              preview = {
+                wrap = "yes";
+              };
+              opener = {
+                edit = [{ run = "$EDITOR %s"; orphan = true; }];
+                logview = [{ run = "${pkgs.lnav}/bin/lnav %s"; block = true; }];
+              };
+              open.prepend_rules = [
+                { url = "*.log"; use = "logview"; }
+              ];
+            };
+            keymap = {
+              # NOTE: Emacs-like keybindings seem to be somehow suppressed by Kitty, so make them conditional
+              mgr.prepend_keymap = [
+                { on = "f"; run = "filter --smart"; }
+                { on = "F"; run = "plugin jump-to-char"; desc = "Jump to the next file starting with a character"; }
+                # === FIXME =====
+                # { on = "="; run = "plugin zoom 1"; desc = "Zoom in the preview"; }
+                # { on = "-"; run = "plugin zoom -1"; desc = "Zoom out the preview"; }
+                # { on = "T"; run = "plugin toggle-pane max-preview"; desc = "Maximize or restore the preview"; }
+                # ===============
+                { on = [ "g" "l" "n" ]; run = "cd /tmp/lnav-user-${config.attributes.mainUser.ID}-work"; }
+              ] ++ optionals (!config.shell.vt.kitty.enable) [
+                { on = "<C-s>"; run = "filter --smart"; }
+              ];
+            };
+          };
           ripgrep-all = {
             enable = true;
           };
@@ -111,6 +157,15 @@ in
       attributes.pager.cmd = optionalString (cfg.pager == "less") "${pkgs.less}/bin/less" +
         optionalString (cfg.pager == "moor") "${pkgs.moor}/bin/moor";
       shell.core.variables = [{ PAGER = config.attributes.pager.cmd; global = true; }];
+    })
+    (mkIf (cfg.enable && config.navigation.bookmarks.enable) {
+      navigation.bookmarks.entries = {
+        "yazi-docs" = {
+          desc = "Yazi documentation";
+          url = "https://yazi-rs.github.io/docs/installation/";
+          browseWith = appBrowserCmd config.attributes.browser.default.traits;
+        };
+      };
     })
   ];
 }

@@ -82,7 +82,6 @@
     ./shell/prompts/powerline-go
     ./shell/prompts/starship
     ./shell/tools
-    ./shell/twopanes
     ./shell/zsh
     ./virt/core
     ./virt/docker/core
