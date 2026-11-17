@@ -14,6 +14,16 @@ with lib;
 let
   cfg = config.ext.security;
   user = config.attributes.mainUser.name;
+  inherit (config.wmCommon) prefix;
+  keepassxcObjectPath = "/keepassxc";
+  messageMessageDest = "org.keepassxc.KeePassXC.MainWindow";
+  mkKeepassXCDBusSendCommand = cmd: params:
+    "${pkgs.dbus}/bin/dbus-send " +
+    "--print-reply " +
+    "--dest=${messageMessageDest} " +
+    "${keepassxcObjectPath} " +
+    "${messageMessageDest}.${cmd}${lib.optionalString
+      (params != [ ]) (" " + lib.concatStringsSep " " (lib.forEach params (p: ''string:"${p}"'')))}";
 in
 {
   options = {
@@ -33,6 +43,16 @@ in
         example = "pkgs.keepassxc";
         default = pkgs.keepassxc;
         description = "KeePassXC package to use.";
+      };
+      keepassxc.lockCommands = mkOption {
+        type = types.listOf types.str;
+        default = [ "${pkgs.keepassxc-lock}/bin/keepassxc-lock" ];
+        description = "KeePassXC CLI command(s) for database(s) locking";
+      };
+      keepassxc.unlockCommands = mkOption {
+        type = types.listOf types.str;
+        default = [ "${pkgs.keepassxc-unlock}/bin/keepassxc-unlock" ];
+        description = "KeePassXC CLI command(s) for database(s) unlocking";
       };
       pinentry.package = mkOption {
         type = types.nullOr types.package;
@@ -72,7 +92,35 @@ in
         polkit.enablePkexecWrapper = true;
       };
 
+      nixpkgs.config.packageOverrides = _: {
+        keepassxc-unlock = pkgs.writeShellApplication {
+          name = "keepassxc-unlock";
+          text = mkKeepassXCDBusSendCommand "openDatabase" (with config.attributes.keepassxc; [
+            meta."mine".path
+            ''$(secret-tool lookup ${meta."mine".libsecretKV})''
+          ]);
+        };
+        keepassxc-lock = pkgs.writeShellApplication {
+          name = "keepassxc-lock";
+          text = mkKeepassXCDBusSendCommand "lockAllDatabases" [ ];
+        };
+        keepassxc-startup = pkgs.writeShellApplication {
+          name = "keepassxc-startup";
+          runtimeInputs = with pkgs; [ keepassxc keepassxc-unlock ];
+          text = ''
+            keepassxc &
+            sleep 1
+            keepassxc-unlock
+          '';
+        };
+      };
+
       home-manager.users."${user}" = {
+        home.packages = with pkgs; [
+          gcr_4 /*# Provides org.gnome.keyring.SystemPrompter*/
+          libsecret
+        ];
+        services.gnome-keyring.enable = true;
         programs.keepassxc = {
           enable = true;
           package = cfg.keepassxc.package;
@@ -155,12 +203,33 @@ in
           pinentry.package = cfg.pinentry.package;
         };
       };
-      wmCommon.autostart.entries = optionals cfg.keepassxc.autostart [{ cmd = "${pkgs.keepassxc}/bin/keepassxc"; }];
+      workstation.lockscreen.commands.preLock = cfg.keepassxc.lockCommands;
+      workstation.lockscreen.commands.postUnlock = cfg.keepassxc.unlockCommands;
+      wmCommon.autostart.entries = optionals cfg.keepassxc.autostart [{ cmd = "${pkgs.keepassxc-startup}/bin/keepassxc-startup"; }];
+    })
+    (mkIf (cfg.enable && cfg.wm.enable) {
       # TODO: generalize for multiple WMs
       wmCommon.wsMapping.rules = optionals (config.wm.i3.popupDuringFullscreen != "leave_fullscreen") [{
         class = ".*pinentry.*";
         fullscreen = true;
       }];
+
+      wmCommon.modeBindings = {
+        "security" = [ prefix "s" ];
+      };
+
+      wmCommon.keybindings.entries = [
+        {
+          key = [ "Up" ];
+          cmd = "${pkgs.keepassxc-unlock}/bin/keepassxc-unlock";
+          mode = "security";
+        }
+        {
+          key = [ "Down" ];
+          cmd = "${pkgs.keepassxc-lock}/bin/keepassxc-lock";
+          mode = "security";
+        }
+      ];
     })
     (mkIf (cfg.enable && cfg.emacs.enable) {
       ide.emacs.core.config = (builtins.readFile ./elisp/security.el);

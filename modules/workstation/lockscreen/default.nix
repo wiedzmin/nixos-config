@@ -98,6 +98,16 @@ in
         } --pass-media-keys --date-str="%Y/%m/%d %a"'';
         description = "Command for locking screen on lid close";
       };
+      commands.preLock = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        description = "List of commands to perform before screen locking";
+      };
+      commands.postUnlock = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        description = "List of commands to perform after screen unlocking";
+      };
       wm.enable = mkOption {
         type = types.bool;
         default = false;
@@ -134,6 +144,7 @@ in
           User = "${user}";
           StandardOutput = "journal";
           StandardError = "journal";
+          ExecStartPre = lib.concatStringsSep " && " cfg.commands.preLock;
         };
         script = cfg.command.lock.lid;
         before = [ "sleep.target" "suspend.target" "hibernate.target" "hybrid-sleep.target" ];
@@ -144,7 +155,11 @@ in
     (mkIf (cfg.enable && cfg.wm.enable) {
       wmCommon.keybindings.entries = [{
         key = (if config.attributes.hardware.dmiSystemVersion == "ThinkPad X270" then [ "XF86Tools" ] else [ "XF86ScreenSaver" ]);
-        cmd = "${cfg.command.lock.manual}";
+        cmd = [
+          (lib.concatStringsSep " && " cfg.commands.preLock)
+          cfg.command.lock.manual
+          (lib.concatStringsSep " && " cfg.commands.postUnlock)
+        ];
         mode = "root";
       }];
     })
