@@ -23,7 +23,7 @@ in
         {
           class = appWindowClass config.attributes.vt.default.traits;
           title = "nixos";
-          desktop = "main"; # [ref:desktop_main]
+          desktop = "scratch"; # [ref:desktop_scratch]
         }
       ];
     };
