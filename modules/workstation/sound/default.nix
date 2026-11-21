@@ -41,7 +41,7 @@ in
       # TODO: find a handy balance between PW and mpris (taking respective keybindings into account)
       wmCommon.wsMapping.rules = [
         {
-          class = "kitty";
+          class = appWindowClass config.attributes.vt.default.traits;
           title = "wiremix";
           float = true;
         }

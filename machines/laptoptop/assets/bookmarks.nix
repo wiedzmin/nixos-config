@@ -21,7 +21,7 @@ in
           desktop = "main"; # [ref:desktop_main]
         }
         {
-          class = "kitty";
+          class = appWindowClass config.attributes.vt.default.traits;
           title = "nixos";
           desktop = "main"; # [ref:desktop_main]
         }
