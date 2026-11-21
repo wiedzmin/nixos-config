@@ -24,6 +24,13 @@ let
     };
     localSystem = { system = "x86_64-linux"; };
   };
+  nixpkgs-last-unbroken = import inputs.nixpkgs-last-unbroken {
+    config = config.nixpkgs.config // {
+      allowUnfree = true;
+      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+    };
+    localSystem = { system = "x86_64-linux"; };
+  };
 
   paperlessDefaultUser = "paperless";
 
@@ -210,7 +217,7 @@ in
         [ deskew scantailor-advanced naps2 ] ++ lib.optionals (cfg.scanning.frontend == "skanlite") [ skanlite ]
         ++ lib.optionals (cfg.scanning.frontend == "gscan2pdf") [ gscan2pdf ]
         ++ lib.optionals (cfg.scanning.frontend == "simple-scan") [ simple-scan ]
-        ++ lib.optionals (cfg.scanning.frontend == "xsane") [ xsane ];
+        ++ lib.optionals (cfg.scanning.frontend == "xsane") [ nixpkgs-last-unbroken.xsane ];
       users.users."${user}".extraGroups = [ "scanner" ];
 
       wmCommon.wsMapping.rules = lib.optionals (cfg.scanning.frontend == "skanlite") [{
