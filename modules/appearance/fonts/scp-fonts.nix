@@ -78,7 +78,7 @@ in
         c.fonts.tabs.selected = '${makeFontStrQB baseFont}'
         c.fonts.tabs.unselected = '${makeFontStrQB baseFont}'
       '';
-      programs.rofi.font = makeFontStrSimple fontRofi;
+      programs.rofi.settings.font = makeFontStrSimple fontRofi;
       programs.zathura.options.font = makeFontStrSimple baseFont;
       services.dunst.settings.global.font = makeFontStrSimple baseFont;
       xresources.properties = {

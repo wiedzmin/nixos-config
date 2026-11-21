@@ -160,11 +160,11 @@ in
         };
         programs.rofi = {
           enable = true;
-          cycle = true;
-          location = "top";
-          xoffset = 0;
-          yoffset = 0;
-          extraConfig = {
+          settings = {
+            cycle = true;
+            location = 7;
+            xoffset = 0;
+            yoffset = 0;
             monitor = "-4";
             matching = "normal";
             normal-window = true;
