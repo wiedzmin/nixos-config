@@ -1,10 +1,17 @@
-{ config, lib, pkgs, ... }:
+{ config, inputs, lib, pkgs, ... }:
 with pkgs.unstable.commonutils;
 with lib;
 
 let
   cfg = config.pim.timetracking;
   user = config.attributes.mainUser.name;
+  nixpkgs-last-unbroken = import inputs.nixpkgs-last-unbroken {
+    config = config.nixpkgs.config // {
+      allowUnfree = true;
+      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+    };
+    localSystem = { system = "x86_64-linux"; };
+  };
 in
 {
   options = {
@@ -170,12 +177,12 @@ in
     (mkIf cfg.enable {
       services.arbtt = {
         enable = true;
-        package = pkgs.haskellPackages.arbtt;
+        package = nixpkgs-last-unbroken.haskellPackages.arbtt;
       };
       home-manager.users."${user}" = {
         home.file = { ".arbtt/categorize.cfg".text = cfg.config; };
         home.packages = with pkgs; [
-          haskellPackages.arbtt # for stats viewing
+          nixpkgs-last-unbroken.haskellPackages.arbtt # for stats viewing
         ];
       };
     })
