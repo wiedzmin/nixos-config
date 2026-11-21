@@ -15,7 +15,11 @@
 
     devenv-src.url = "github:cachix/devenv";
 
-    emacs.url = "github:nix-community/emacs-overlay";
+    # NOTE: `emacs-overlay` upstream
+    # emacs.url = "github:wiedzmin/emacs-overlay";
+    # NOTE: local fork for emergency patching
+    emacs.url = "git+file:///home/alex3rd/workspace/repos/github.com/wiedzmin/emacs-overlay";
+
     # NOTE: unpackaged emacs extensions
     yasnippet-snippets = {
       url = "github:wiedzmin/yasnippet-snippets";
