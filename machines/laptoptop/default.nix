@@ -244,6 +244,7 @@ in
           ];
         };
       };
+      wm.enable = true;
     };
     tabnine = {
       enable = true;

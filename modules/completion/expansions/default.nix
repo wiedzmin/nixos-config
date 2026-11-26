@@ -73,6 +73,11 @@ in
         default = { };
         description = "Espanso per-app matches collection";
       };
+      wm.enable = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Whether to enable WM keybindings.";
+      };
     };
   };
 
@@ -99,6 +104,13 @@ in
           };
         };
       };
+    })
+    (mkIf (cfg.enable && cfg.wm.enable) {
+      wmCommon.keybindings.entries = [{
+        key = [ "l" ];
+        cmd = appTUICmd "espanso" "${pkgs.espanso}/bin/espanso log" config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
+        mode = "dev";
+      }];
     })
   ];
 }
