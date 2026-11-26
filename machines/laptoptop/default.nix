@@ -600,8 +600,8 @@ in
     video = {
       backlight = {
         enable = true;
-        redshift.latitude = config.identity.secrets.redshiftLatitude;
-        redshift.longitude = config.identity.secrets.redshiftLongitude;
+        redshift.latitude = config.identity.secrets.geo.latitude;
+        redshift.longitude = config.identity.secrets.geo.longitude;
         wm.enable = true;
       };
       transparency = {
