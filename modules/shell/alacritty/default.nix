@@ -54,6 +54,7 @@ in
           type = "terminal";
         };
         terminal.wrapper.template = "${command.binary} --title $title -e sh -c $command";
+        terminal.wrapper.holdTemplate = "${command.binary} --hold --title $title -e sh -c $command";
         terminal.bare.template = "${command.binary}";
         wmClass = [ "Alacritty" "Alacritty" ];
       };

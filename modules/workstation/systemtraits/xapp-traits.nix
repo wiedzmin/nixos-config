@@ -23,6 +23,11 @@ in
       default = "";
       description = "Command template for running TUI applications";
     };
+    terminal.wrapper.holdTemplate = mkOption {
+      type = types.str;
+      default = "";
+      description = "Command template for running TUI applications with persistent window";
+    };
     terminal.bare.template = mkOption {
       type = types.str;
       default = "";

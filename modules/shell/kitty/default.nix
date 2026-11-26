@@ -73,7 +73,8 @@ in
           binary = "${pkgs.kitty}/bin/kitty";
           type = "terminal";
         };
-        terminal.wrapper.template = "${command.binary} --title $title sh -c $command";
+        terminal.wrapper.template = "${command.binary} --title $title sh -c '$command'";
+        terminal.wrapper.holdTemplate = "${command.binary} --hold --title $title sh -c '$command'";
         terminal.bare.template = "${command.binary} -1 --listen-on ${remoteConnString}";
         wmClass = [ "kitty" "kitty" ];
       };
