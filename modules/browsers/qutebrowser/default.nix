@@ -144,7 +144,7 @@ in
             type = "browser";
           } // optionalAttrs cfg.useProxyBinary {
           binary = goBinPrefix config.dev.golang.goPath "qbcli";
-          parameters = [ "open" "-url" ];
+          parameters = [ "-oneshot" "open" "-url" ];
         };
         wmClass = [ "qutebrowser" "qutebrowser" ];
       };
