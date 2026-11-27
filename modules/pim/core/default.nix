@@ -5,6 +5,7 @@ with lib;
 
 let
   cfg = config.pim.core;
+  user = config.attributes.mainUser.name;
 in
 {
   options = {
@@ -28,6 +29,13 @@ in
   };
 
   config = mkMerge [
+    (mkIf (cfg.enable) {
+      home-manager.users."${user}" = {
+        home.packages = with pkgs; [
+          duckdb # TODO: npkg#duckdb / https://duckdb.org/: add some handy userland harness around it, namely `yazi`-related
+        ];
+      };
+    })
     (mkIf (cfg.enable && cfg.emacs.automation.enable) {
       ide.emacs.core.config = readSubstituted config inputs pkgs [ ./subst/hyperbole.nix ] [ ./elisp/pim.el ];
     })
