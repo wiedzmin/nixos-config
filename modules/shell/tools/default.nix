@@ -41,6 +41,11 @@ in
         default = "less";
         description = "Pager tool to use";
       };
+      wm.enable = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Whether to enable WM bindings";
+      };
     };
   };
 
@@ -158,6 +163,14 @@ in
         optionalString (cfg.pager == "moor") "${pkgs.moor}/bin/moor";
       shell.core.variables = [{ PAGER = config.attributes.pager.cmd; global = true; }];
     })
+    (mkIf (cfg.enable && cfg.wm.enable) {
+      wmCommon.keybindings.entries = [{
+        key = [ "y" ];
+        cmd = appTUICmd "yazi" "${pkgs.yazi}/bin/yazi" config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
+        mode = "dev";
+      }];
+    })
+
     (mkIf (cfg.enable && config.navigation.bookmarks.enable) {
       navigation.bookmarks.entries = {
         "yazi-docs" = {
