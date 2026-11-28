@@ -635,6 +635,13 @@ in
     };
     vt.kitty = {
       enable = true;
+      isDefault = true;
+      autostart = false;
+      wm.enable = true;
+    };
+    vt.alacritty = {
+      enable = true;
+      isFallback = true;
       autostart = false;
       wm.enable = true;
     };

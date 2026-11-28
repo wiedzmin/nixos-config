@@ -5,7 +5,6 @@ with lib;
 let
   cfg = config.shell.vt.alacritty;
   user = config.attributes.mainUser.name;
-  inherit (config.wmCommon) prefix;
 in
 {
   options = {
@@ -14,6 +13,16 @@ in
         type = types.bool;
         default = false;
         description = "Whether to enable Alacritty.";
+      };
+      isDefault = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Set Alacritty as default VT";
+      };
+      isFallback = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Set Alacritty as fallback VT";
       };
       graphics.enable = mkOption {
         type = types.bool;
@@ -78,7 +87,6 @@ in
         { TERMINAL = cfg.traits.command.binary; global = true; }
         { TB_TERMINAL_CMD = cfg.traits.command.binary; global = true; }
       ];
-      attributes.vt.default.traits = cfg.traits;
       home-manager.users."${user}" = {
         programs.alacritty = {
           enable = true;
@@ -134,12 +142,36 @@ in
       '';
       wmCommon.autostart.entries = optionals cfg.autostart [{ cmd = cfg.traits.command.binary; }];
     })
-    (mkIf (cfg.enable && cfg.wm.enable) {
-      wmCommon.keybindings.entries = [{
-        key = [ prefix "Shift" "Return" ];
-        cmd = cfg.traits.command.binary;
-        mode = "root";
-      }];
+    (mkIf (cfg.enable && cfg.isDefault) {
+      assertions = [
+        {
+          assertion = !cfg.isFallback;
+          message = "vt: alacritty: cannot be the default and fallback at the same time.";
+        }
+        {
+          assertion = !config.shell.vt.kitty.isDefault;
+          message = "vt: alacritty: there should be exactly one fallback.";
+        }
+      ];
+
+      attributes.vt.default.traits = cfg.traits;
+
+      shell.core.variables = [{ TB_DEFAULT_VT = appBareTerminalCmd cfg.traits; global = true; }];
+    })
+    (mkIf (cfg.enable && cfg.isFallback) {
+      assertions = [
+        {
+          assertion = !cfg.isDefault;
+          message = "vt: alacritty: cannot be the default and fallback at the same time.";
+        }
+        {
+          assertion = !config.shell.vt.kitty.isFallback;
+          message = "vt: alacritty: there should be exactly one fallback.";
+        }
+      ];
+      attributes.vt.fallback.traits = cfg.traits;
+
+      shell.core.variables = [{ TB_FALLBACK_VT = appBareTerminalCmd cfg.traits; global = true; }];
     })
   ];
 }

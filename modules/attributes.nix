@@ -60,6 +60,14 @@ with lib;
     browser.fallback.traits = mkOption {
       type = types.submodule (import ./workstation/systemtraits/xapp-traits.nix);
     };
+    vt.default.traits = mkOption {
+      type = types.submodule (import ./workstation/systemtraits/xapp-traits.nix);
+      description = "Default virtual terminal traits";
+    };
+    vt.fallback.traits = mkOption {
+      type = types.submodule (import ./workstation/systemtraits/xapp-traits.nix);
+      description = "Fallback virtual terminal traits";
+    };
     download.path.browser = mkOption {
       type = types.str;
       default = "";
@@ -223,10 +231,6 @@ with lib;
       description = "Common regular expression";
       type = types.attrs;
       default = { url = { py = "(https?|ftp|file)://[-A-Za-z0-9+&@#/%?=~_|!:,.;]*[-A-Za-z0-9+&@#/%=~_|]"; }; };
-    };
-    vt.default.traits = mkOption {
-      type = types.submodule (import ./workstation/systemtraits/xapp-traits.nix);
-      description = "Default virtual terminal traits";
     };
     wms.enabled = mkOption {
       description = "Whether any window manager is enabled in current setup";

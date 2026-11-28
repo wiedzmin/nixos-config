@@ -14,7 +14,6 @@ with lib;
 let
   cfg = config.shell.vt.kitty;
   user = config.attributes.mainUser.name;
-  inherit (config.wmCommon) prefix;
   yaml = pkgs.formats.yaml { };
   remoteConnString = "tcp:localhost:${builtins.toString cfg.remote.port}";
 in
@@ -29,6 +28,16 @@ in
       traits = mkOption {
         type = types.submodule (import ../../workstation/systemtraits/xapp-traits.nix);
         description = "Kitty application traits";
+      };
+      isDefault = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Set Kitty as default VT";
+      };
+      isFallback = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Set Kitty as fallback VT";
       };
       editorCmd = mkOption {
         type = types.str;
@@ -61,13 +70,6 @@ in
 
   config = mkMerge [
     (mkIf cfg.enable {
-      assertions = [
-        {
-          assertion = cfg.enable && !config.shell.vt.alacritty.enable;
-          message = "Only one VT program should be enabled at the same time";
-        }
-      ];
-
       shell.vt.kitty.traits = rec {
         command = {
           binary = "${pkgs.kitty}/bin/kitty";
@@ -90,7 +92,6 @@ in
         { TB_KITTY_SOCKET = remoteConnString; global = true; }
         { TB_TERMINAL_CMD = cfg.traits.command.binary; global = true; }
       ];
-      attributes.vt.default.traits = cfg.traits;
 
       navigation.bookmarks.entries = {
         kitty-docs = {
@@ -411,6 +412,36 @@ in
       ''; # NOTE: workarounds for some unexpectedly non-working prefixes
       wmCommon.autostart.entries = optionals cfg.autostart [{ cmd = appBareTerminalCmd cfg.traits; }];
     })
+    (mkIf (cfg.enable && cfg.isDefault) {
+      assertions = [
+        {
+          assertion = !cfg.isFallback;
+          message = "vt: kitty: cannot be the default and fallback at the same time.";
+        }
+        {
+          assertion = !config.shell.vt.alacritty.isDefault;
+          message = "vt: kitty: there should be exactly one default.";
+        }
+      ];
+      attributes.vt.default.traits = cfg.traits;
+
+      shell.core.variables = [{ TB_DEFAULT_VT = appBareTerminalCmd cfg.traits; global = true; }];
+    })
+    (mkIf (cfg.enable && cfg.isFallback) {
+      assertions = [
+        {
+          assertion = !cfg.isDefault;
+          message = "vt: kitty: cannot be the default and fallback at the same time.";
+        }
+        {
+          assertion = !config.shell.vt.alacritty.isFallback;
+          message = "vt: kitty: there should be exactly one fallback.";
+        }
+      ];
+      attributes.vt.fallback.traits = cfg.traits;
+
+      shell.core.variables = [{ TB_FALLBACK_VT = appBareTerminalCmd cfg.traits; global = true; }];
+    })
     (mkIf (cfg.enable && config.completion.expansions.enable) {
       home-manager.users."${user}" = {
         xdg.configFile = {
@@ -440,11 +471,6 @@ in
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
       wmCommon.keybindings.entries = [
-        {
-          key = [ prefix "Shift" "Return" ];
-          cmd = appBareTerminalCmd cfg.traits;
-          mode = "root";
-        }
         {
           key = [ "k" ];
           cmd = ''[class="^kitty$"] scratchpad show'';

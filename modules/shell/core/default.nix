@@ -11,6 +11,7 @@ with lib;
 let
   cfg = config.shell.core;
   user = config.attributes.mainUser.name;
+  inherit (config.wmCommon) prefix;
 in
 {
   options = {
@@ -34,6 +35,11 @@ in
         type = types.bool;
         default = false;
         description = "Whether to enable shell-related Emacs infra";
+      };
+      wm.enable = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Whether to enable WM keybindings.";
       };
     };
   };
@@ -361,6 +367,20 @@ in
         bash-mode = "bash-ts-mode";
         sh-mode = "bash-ts-mode";
       };
+    })
+    (mkIf (cfg.enable && cfg.wm.enable) {
+      wmCommon.keybindings.entries = [
+        {
+          key = [ prefix "Shift" "Return" ];
+          cmd = appBareTerminalCmd config.attributes.vt.default.traits;
+          mode = "root";
+        }
+        {
+          key = [ prefix "Control" "Return" ];
+          cmd = appBareTerminalCmd config.attributes.vt.fallback.traits;
+          mode = "root";
+        }
+      ];
     })
   ];
 }
