@@ -6,7 +6,6 @@ with lib;
 let
   cfg = config.ide.emacs.core;
   user = config.attributes.mainUser.name;
-  emacsWithPkgs = (pkgs.unstable.emacsPackagesFor cfg.package).emacsWithPackages cfg.extraPackages;
   emacsInitDir = homePrefix user cfg.initDir;
   drop-corrupted = pkgs.writeShellApplication {
     name = "drop-corrupted";
@@ -293,6 +292,18 @@ in
           Aggregated content of init.el file.
         '';
       };
+      wrappedPackage = mkOption {
+        type = types.package;
+        default = (pkgs.unstable.emacsPackagesFor cfg.package).emacsWithPackages cfg.extraPackages;
+        readOnly = true;
+        description = "Final emacs package definition";
+      };
+      editorCommand = mkOption {
+        type = types.str;
+        default = "${cfg.wrappedPackage}/bin/emacsclient -c -s ${cfg.serverSocket}";
+        readOnly = true;
+        description = "Command line to be used as EDITOR and such";
+      };
       wm.enable = mkOption {
         type = types.bool;
         default = false;
@@ -360,8 +371,8 @@ in
         "custom-buffer-map" = "M-3";
       };
       shell.core.variables = lib.optionals cfg.daemon.enable [{
-        EDITOR = "${emacsWithPkgs}/bin/emacsclient -c -s ${cfg.serverSocket}";
-        VISUAL = "${emacsWithPkgs}/bin/emacsclient -c -s ${cfg.serverSocket}";
+        EDITOR = cfg.editorCommand;
+        VISUAL = cfg.editorCommand;
       }];
       ide.emacs.completion.tempel.snippets = ''
         fundamental-mode
@@ -375,7 +386,7 @@ in
       '';
       home-manager.users."${user}" = {
         home.packages = (with pkgs; [ drop-bookmarks drop-corrupted ispell ])
-          ++ [ emacsWithPkgs ]
+          ++ [ cfg.wrappedPackage ]
           ++ optionals (cfg.emacsEverywhere.enable) (with pkgs; [
           xclip
           xdotool
@@ -386,7 +397,7 @@ in
           "${cfg.initDir}/early-init.el".text = ''
             ${lib.optionalString (cfg.globalLexicalBinding.enable) ";;; -*- lexical-binding: t; -*-"}
             ${lib.optionalString (cfg.daemon.enable) ''
-              (setenv "EDITOR" "${emacsWithPkgs}/bin/emacsclient -c -s ${cfg.serverSocket}")
+              (setenv "EDITOR" "${cfg.wrappedPackage}/bin/emacsclient -c -s ${cfg.serverSocket}")
             ''}
             ;; FIXME: elaborate alternative command for the case of disabled daemon
             ${lib.optionalString (cfg.environment != { }) (builtins.concatStringsSep "\n"
@@ -439,7 +450,7 @@ in
             after = [ "linkGeneration" ];
             before = [ ];
             data = ''
-              ${emacsWithPkgs}/bin/emacs --batch -l ${emacsInitDir}/early-init.el -l ${emacsInitDir}/init.el
+              ${cfg.wrappedPackage}/bin/emacs --batch -l ${emacsInitDir}/early-init.el -l ${emacsInitDir}/init.el
             '';
           };
           ensureEmacsConfigPath = {
@@ -453,7 +464,7 @@ in
       };
       systemd.user.services."emacs" = optionalAttrs cfg.daemon.enable
         (
-          let icon = "${emacsWithPkgs}/share/icons/hicolor/scalable/apps/emacs.svg";
+          let icon = "${cfg.wrappedPackage}/share/icons/hicolor/scalable/apps/emacs.svg";
           in
           {
             description = "Emacs: the extensible, self-documenting text editor";
@@ -461,8 +472,8 @@ in
             restartIfChanged = false;
             serviceConfig = {
               Type = "simple";
-              ExecStart = ''${pkgs.runtimeShell} -l -c "exec ${emacsWithPkgs}/bin/emacs --init-directory ${emacsInitDir} --fg-daemon"'';
-              ExecStop = "${emacsWithPkgs}/bin/emacsclient --eval '(kill-emacs 0)'";
+              ExecStart = ''${pkgs.runtimeShell} -l -c "exec ${cfg.wrappedPackage}/bin/emacs --init-directory ${emacsInitDir} --fg-daemon"'';
+              ExecStop = "${cfg.wrappedPackage}/bin/emacsclient --eval '(kill-emacs 0)'";
               ExecStopPost = "${pkgs.libnotify}/bin/notify-send --icon ${icon} 'Emacs' 'Stopped server'";
               Restart = "on-failure";
               StandardOutput = "journal";
@@ -561,13 +572,13 @@ in
       ] ++ optionals (cfg.emacsEverywhere.enable) [
         {
           key = [ "e" ];
-          cmd = "${emacsCmdWM "1000" emacsWithPkgs "(emacs-everywhere)"}";
+          cmd = "${emacsCmdWM "1000" cfg.wrappedPackage "(emacs-everywhere)"}";
           mode = "run";
         }
       ] ++ optionals (cfg.fromGit) [
         {
           key = [ "f" ];
-          cmd = "${emacsCmdWM "1000" emacsWithPkgs "(undelete-frame)"}";
+          cmd = "${emacsCmdWM "1000" cfg.wrappedPackage "(undelete-frame)"}";
           mode = "run";
         }
       ] ++ lib.optionals config.navigation.bookmarks.enable [
