@@ -113,6 +113,13 @@ in
             keepassxc-unlock
           '';
         };
+        rook-serve = pkgs.writeShellApplication {
+          name = "rook-serve";
+          runtimeInputs = with pkgs; [ ];
+          text = with config.attributes.keepassxc; ''
+            secret-tool lookup ${meta."mine".libsecretKV} | rook serve --detach --stdin ${meta."mine".path}
+          '';
+        };
       };
 
       home-manager.users."${user}" = {
@@ -205,7 +212,8 @@ in
       };
       workstation.lockscreen.commands.preLock = cfg.keepassxc.lockCommands;
       workstation.lockscreen.commands.postUnlock = cfg.keepassxc.unlockCommands;
-      wmCommon.autostart.entries = optionals cfg.keepassxc.autostart [{ cmd = "${pkgs.keepassxc-startup}/bin/keepassxc-startup"; }];
+      wmCommon.autostart.entries = [{ cmd = "${pkgs.rook-serve}/bin/rook-serve"; }] ++
+        optionals cfg.keepassxc.autostart [{ cmd = "${pkgs.keepassxc-startup}/bin/keepassxc-startup"; }];
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
       # TODO: generalize for multiple WMs
