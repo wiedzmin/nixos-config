@@ -15,7 +15,7 @@ let
   fontDec1 = baseFont // { size = 7; };
   fontRofi = baseFont // { size = 9; };
   fontXresources = baseFont // { size = 12; };
-  sizeAlacritty = 9.0;
+  sizeAlacritty = 7.0;
   sizeKitty = 7.0;
   sizeXLFDLarge = 16;
   sizeFamilySizeLarge = 55;

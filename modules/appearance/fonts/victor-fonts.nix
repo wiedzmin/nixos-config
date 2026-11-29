@@ -17,7 +17,7 @@ let
   fontRofi = baseFont // { size = 9; };
   fontDunst = baseFont // { size = 9; };
   fontXresources = baseFont // { size = 12; };
-  sizeAlacritty = 8.0;
+  sizeAlacritty = 7.0;
   sizeKitty = 8.0;
   sizeXLFDLarge = 16;
   sizeFamilySizeLarge = 55;
