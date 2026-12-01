@@ -21,91 +21,29 @@
     emacs.url = "git+file:///home/alex3rd/workspace/repos/github.com/wiedzmin/emacs-overlay";
 
     # NOTE: unpackaged emacs extensions
-    yasnippet-snippets = {
-      url = "github:wiedzmin/yasnippet-snippets";
-      flake = false;
-    };
-    emacs-combobulate = {
-      url = "github:mickeynp/combobulate";
-      flake = false;
-    };
-    emacs-consult-org-clock = {
-      url = "github:overideal/consult-org-clock";
-      flake = false;
-    };
-    emacs-epithet = {
-      url = "github:oantolin/epithet";
-      flake = false;
-    };
-    emacs-git-msg-prefix = {
-      # NOTE: fixes deprecated/removed function in upstream (hardly ever be merged)
-      url = "github:acastanedam/git-msg-prefix.el/update-cl";
-      flake = false;
-    };
-    emacs-highlight-sexp = {
-      url = "github:daimrod/highlight-sexp";
-      flake = false;
-    };
-    emacs-org-bars = {
-      url = "github:tonyaldon/org-bars";
-      flake = false;
-    };
-    emacs-project-headerline = {
-      url = "github:gavv/project-headerline";
-      flake = false;
-    };
-    emacs-treesit-jump = {
-      # FIXME: switch to upstream after recent PR merging
-      url = "github:abougouffa/treesit-jump/enhancements";
-      flake = false;
-    };
-    emacs-vue-ts-mode = {
-      url = "github:8uff3r/vue-ts-mode";
-      flake = false;
-    };
-    emacs-jira-el = {
-      url = "github:unmonoqueteclea/jira.el";
-      flake = false;
-    };
-    emacs-float-narrow-indirect = {
-      url = "github:yibie/float-narrow-indirect";
-      flake = false;
-    };
-    emacs-context-navigator = {
-      url = "github:11111000000/context-navigator";
-      flake = false;
-    };
-    emacs-ws-butler = {
-      url = "github:lewang/ws-butler";
-      flake = false;
-    };
+    yasnippet-snippets = { url = "github:wiedzmin/yasnippet-snippets"; flake = false; };
+    emacs-combobulate = { url = "github:mickeynp/combobulate"; flake = false; };
+    emacs-consult-org-clock = { url = "github:overideal/consult-org-clock"; flake = false; };
+    emacs-epithet = { url = "github:oantolin/epithet"; flake = false; };
+    emacs-git-msg-prefix = { url = "github:acastanedam/git-msg-prefix.el/update-cl"; flake = false; }; # NOTE: fixes deprecated/removed function in upstream (hardly ever be merged)
+    emacs-highlight-sexp = { url = "github:daimrod/highlight-sexp"; flake = false; };
+    emacs-org-bars = { url = "github:tonyaldon/org-bars"; flake = false; };
+    emacs-project-headerline = { url = "github:gavv/project-headerline"; flake = false; };
+    emacs-treesit-jump = { url = "github:abougouffa/treesit-jump/enhancements"; flake = false; }; # FIXME: switch to upstream after recent PR merging
+    emacs-vue-ts-mode = { url = "github:8uff3r/vue-ts-mode"; flake = false; };
+    emacs-jira-el = { url = "github:unmonoqueteclea/jira.el"; flake = false; };
+    emacs-float-narrow-indirect = { url = "github:yibie/float-narrow-indirect"; flake = false; };
+    emacs-context-navigator = { url = "github:11111000000/context-navigator"; flake = false; };
+    emacs-ws-butler = { url = "github:lewang/ws-butler"; flake = false; };
 
     # NOTE: Kitty's kittens
-    kitty-grab = {
-      url = "github:yurikhan/kitty_grab/afec101c347940b4ce28a21e586e7a4f738ef020"; #  NOTE: master is currently broken
-      flake = false;
-    };
-    kitty-search = {
-      url = "github:trygveaa/kitty-kitten-search";
-      flake = false;
-    };
+    kitty-grab = { url = "github:yurikhan/kitty_grab/afec101c347940b4ce28a21e586e7a4f738ef020"; flake = false; }; # NOTE: master is currently broken
+    kitty-search = { url = "github:trygveaa/kitty-kitten-search"; flake = false; };
 
-    git-extra-commands = {
-      url = "github:unixorn/git-extra-commands";
-      flake = false;
-    };
-    zsh-async = {
-      url = "github:mafredri/zsh-async";
-      flake = false;
-    };
-    zsh-fuzzy-search-and-edit = {
-      url = "github:seletskiy/zsh-fuzzy-search-and-edit";
-      flake = false;
-    };
-    zsh-reentry-hook = {
-      url = "github:RobSis/zsh-reentry-hook";
-      flake = false;
-    };
+    git-extra-commands = { url = "github:unixorn/git-extra-commands"; flake = false; };
+    zsh-async = { url = "github:mafredri/zsh-async"; flake = false; };
+    zsh-fuzzy-search-and-edit = { url = "github:seletskiy/zsh-fuzzy-search-and-edit"; flake = false; };
+    zsh-reentry-hook = { url = "github:RobSis/zsh-reentry-hook"; flake = false; };
 
     # NOTE: pinned
     unstable-future.url = "github:nixos/nixpkgs/ae814fd3904b621d8ab97418f1d0f2eb0d3716f4";
