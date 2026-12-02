@@ -45,6 +45,18 @@
     zsh-fuzzy-search-and-edit = { url = "github:seletskiy/zsh-fuzzy-search-and-edit"; flake = false; };
     zsh-reentry-hook = { url = "github:RobSis/zsh-reentry-hook"; flake = false; };
 
+    # Yazi plugins
+    yazi-plugin-bunny = { url = "github:stelcodes/bunny.yazi"; flake = false; };
+    yazi-plugin-easyjump = { url = "github:mikavilpas/easyjump.yazi"; flake = false; };
+    yazi-plugin-eza-preview = { url = "github:sharklasers996/eza-preview.yazi"; flake = false; };
+    yazi-plugin-faster-piper = { url = "github:alberti42/faster-piper.yazi"; flake = false; };
+    yazi-plugin-pandoc = { url = "github:lmnek/pandoc.yazi"; flake = false; };
+    yazi-plugin-starship = { url = "github:Rolv-Apneseth/starship.yazi"; flake = false; };
+    yazi-plugin-tv = { url = "github:cap153/tv.yazi"; flake = false; };
+    yazi-plugin-ucp = { url = "github:simla33/ucp.yazi"; flake = false; };
+    yazi-plugin-what-size = { url = "github:pirafrank/what-size.yazi"; flake = false; };
+    yazi-plugin-yaziline = { url = "github:llanosrocas/yaziline.yazi"; flake = false; };
+
     # NOTE: pinned
     unstable-future.url = "github:nixos/nixpkgs/ae814fd3904b621d8ab97418f1d0f2eb0d3716f4";
     nixpkgs-libreoffice.url = "github:nixos/nixpkgs/0f213d0fee84280d8c3a97f7469b988d6fe5fcdf";

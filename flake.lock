@@ -756,6 +756,16 @@
         "unstable": "unstable",
         "unstable-future": "unstable-future",
         "yasnippet-snippets": "yasnippet-snippets",
+        "yazi-plugin-bunny": "yazi-plugin-bunny",
+        "yazi-plugin-easyjump": "yazi-plugin-easyjump",
+        "yazi-plugin-eza-preview": "yazi-plugin-eza-preview",
+        "yazi-plugin-faster-piper": "yazi-plugin-faster-piper",
+        "yazi-plugin-pandoc": "yazi-plugin-pandoc",
+        "yazi-plugin-starship": "yazi-plugin-starship",
+        "yazi-plugin-tv": "yazi-plugin-tv",
+        "yazi-plugin-ucp": "yazi-plugin-ucp",
+        "yazi-plugin-what-size": "yazi-plugin-what-size",
+        "yazi-plugin-yaziline": "yazi-plugin-yaziline",
         "zsh-async": "zsh-async",
         "zsh-fuzzy-search-and-edit": "zsh-fuzzy-search-and-edit",
         "zsh-reentry-hook": "zsh-reentry-hook"
@@ -849,6 +859,166 @@
       "original": {
         "owner": "wiedzmin",
         "repo": "yasnippet-snippets",
+        "type": "github"
+      }
+    },
+    "yazi-plugin-bunny": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1792528728,
+        "narHash": "sha256-AX7ILZTXPKqvEI3jgVADsfVeSR39qHB7Ti6NGHL0yag=",
+        "owner": "stelcodes",
+        "repo": "bunny.yazi",
+        "rev": "8f3f84e20ea0545d032c134cf184784eaff55d13",
+        "type": "github"
+      },
+      "original": {
+        "owner": "stelcodes",
+        "repo": "bunny.yazi",
+        "type": "github"
+      }
+    },
+    "yazi-plugin-easyjump": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796015669,
+        "narHash": "sha256-JH0Ak5aKabTJIS2PbG7PbtmVK+yFpcePAG4vJPwilWc=",
+        "owner": "mikavilpas",
+        "repo": "easyjump.yazi",
+        "rev": "f92d57102aed12ffef9acdf10941fc12b478c00d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mikavilpas",
+        "repo": "easyjump.yazi",
+        "type": "github"
+      }
+    },
+    "yazi-plugin-eza-preview": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1719471170,
+        "narHash": "sha256-ncOOCj53wXPZvaPSoJ5LjaWSzw1omHadKDrXdIb7G5U=",
+        "owner": "sharklasers996",
+        "repo": "eza-preview.yazi",
+        "rev": "7ca4c2558e17bef98cacf568f10ec065a1e5fb9b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sharklasers996",
+        "repo": "eza-preview.yazi",
+        "type": "github"
+      }
+    },
+    "yazi-plugin-faster-piper": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796303830,
+        "narHash": "sha256-oTISgTkX2RjAN5CYiK/YRaXKd5+/9fGobxtMsOR1Vqg=",
+        "owner": "alberti42",
+        "repo": "faster-piper.yazi",
+        "rev": "64adcc28fb17643f9c6ad36c366780a11da43105",
+        "type": "github"
+      },
+      "original": {
+        "owner": "alberti42",
+        "repo": "faster-piper.yazi",
+        "type": "github"
+      }
+    },
+    "yazi-plugin-pandoc": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1789476158,
+        "narHash": "sha256-S/8tfxIbsmEp6+fPLNwl5Jbk+SF/9Rg5yeQPcr+k5vM=",
+        "owner": "lmnek",
+        "repo": "pandoc.yazi",
+        "rev": "6a1e07d9a9f3ba28198c8c59c1c450d9dacaba0f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lmnek",
+        "repo": "pandoc.yazi",
+        "type": "github"
+      }
+    },
+    "yazi-plugin-starship": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1786993461,
+        "narHash": "sha256-Jvoc/7YaOOppu8K2lJaVgiuBIyanRHHjEA6ZvnrFtiQ=",
+        "owner": "Rolv-Apneseth",
+        "repo": "starship.yazi",
+        "rev": "ea92cf49380466f07231c952b409831e6afd2156",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Rolv-Apneseth",
+        "repo": "starship.yazi",
+        "type": "github"
+      }
+    },
+    "yazi-plugin-tv": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1770559639,
+        "narHash": "sha256-VIs8BYbXbXVSrlKpmYAhuahIiWR4PWzjKZvOm+J6TBk=",
+        "owner": "cap153",
+        "repo": "tv.yazi",
+        "rev": "b6b1f123bec3e0db59bc2e4dce929e116a5465a3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "cap153",
+        "repo": "tv.yazi",
+        "type": "github"
+      }
+    },
+    "yazi-plugin-ucp": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794975126,
+        "narHash": "sha256-lB5qevKZCAORwM2HUU/yQO3udVAOe3CcjbQuYV4c/f4=",
+        "owner": "simla33",
+        "repo": "ucp.yazi",
+        "rev": "c2e676b9afb68b782243b31b7c9fb2577567fbd8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "simla33",
+        "repo": "ucp.yazi",
+        "type": "github"
+      }
+    },
+    "yazi-plugin-what-size": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1788384853,
+        "narHash": "sha256-lhanC44L4haM7cgqCOhfxk0Rpi/FueBgIdXDiXuzevc=",
+        "owner": "pirafrank",
+        "repo": "what-size.yazi",
+        "rev": "1cb456f8c428a393a65708b45b8c56404d52f326",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pirafrank",
+        "repo": "what-size.yazi",
+        "type": "github"
+      }
+    },
+    "yazi-plugin-yaziline": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1786810126,
+        "narHash": "sha256-oYvbhAi1xHn8XKgnwBYrHBqRReX4kJDkmSTs15RS/2U=",
+        "owner": "llanosrocas",
+        "repo": "yaziline.yazi",
+        "rev": "029b27d55361b4b87d0982237f9730b49b4e7a3a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "llanosrocas",
+        "repo": "yaziline.yazi",
         "type": "github"
       }
     },
