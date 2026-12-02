@@ -44,6 +44,11 @@ in
         default = "qweasdzxc";
         description = "Common charset for keyboard navigation hints in various apps, like browsers, VT, etc.";
       };
+      hints.alphabet2 = mkOption {
+        type = types.str;
+        default = "rtyfghvbn";
+        description = "Secondary common charset for keyboard navigation hints in various apps, like browsers, VT, etc.";
+      };
     };
   };
 
