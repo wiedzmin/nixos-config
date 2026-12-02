@@ -88,6 +88,7 @@ in
         { TB_TERMINAL_CMD = cfg.traits.command.binary; global = true; }
       ];
       home-manager.users."${user}" = {
+        home.packages = with pkgs; [ ueberzugpp ];
         programs.alacritty = {
           enable = true;
           settings = {
