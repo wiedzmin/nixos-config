@@ -301,5 +301,14 @@ in
         };
       };
     })
+    (mkIf (cfg.enable && config.navigation.bookmarks.enable) {
+      navigation.bookmarks.entries = {
+        "kpxc-docs" = {
+          desc = "KeePassXC documentation";
+          url = "https://keepassxc.org/docs/KeePassXC_GettingStarted";
+          browseWith = appBrowserCmd config.attributes.browser.default.traits;
+        };
+      };
+    })
   ];
 }
