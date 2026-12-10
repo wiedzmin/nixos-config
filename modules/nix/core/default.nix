@@ -79,7 +79,7 @@ in
           keep-outputs = true
           keep-derivations = true
           http-connections = 10
-          experimental-features = nix-command flakes
+          experimental-features = nix-command flakes pipe-operators
           access-tokens = github.com=${config.ext.networking.secrets.accessTokens."github"}
         '';
         registry = {
