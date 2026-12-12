@@ -529,11 +529,18 @@ in
       shell.core.variables = [{ PAGER = config.attributes.pager.cmd; global = true; }];
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
-      wmCommon.keybindings.entries = [{
-        key = [ "y" ];
-        cmd = appTUICmd "yazi" (lib.getExe pkgs.yazi) config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
-        mode = "run";
-      }];
+      wmCommon.keybindings.entries = [
+        {
+          key = [ "y" ];
+          cmd = appTUICmd "yazi" (lib.getExe pkgs.yazi) config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
+          mode = "run";
+        }
+        {
+          key = [ "Shift" "y" ];
+          cmd = appTUICmd "yazi" (lib.getExe pkgs.yazi) config.attributes.vt.fallback.traits.terminal.wrapper.holdTemplate;
+          mode = "run";
+        }
+      ];
     })
     (mkIf (cfg.enable && config.navigation.bookmarks.enable) {
       navigation.bookmarks.entries = {
