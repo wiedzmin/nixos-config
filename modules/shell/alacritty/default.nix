@@ -130,6 +130,11 @@ in
                   "k" = "C-d";
                 };
               };
+              "F2" = {
+                remap = {
+                  "k" = "Super-F12";
+                };
+              };
             };
           }
         ];
@@ -138,6 +143,9 @@ in
         define_keymap(re.compile("${appWindowClass cfg.traits}"), {
             K("C-x"): {
                 K("k"): K("C-d"),
+            },
+            K("f2"): {
+                K("k"): K("Super-f12"),
             },
         }, "${appName cfg.traits}")
       '';
