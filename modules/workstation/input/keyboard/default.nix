@@ -215,7 +215,7 @@ in
           PIDFile = "/run/xkeysnail.pid";
           Restart = "always";
           RestartSec = 1;
-          ExecStart = "/run/wrappers/bin/sudo ${pkgs.xkeysnail}/bin/xkeysnail ${
+          ExecStart = "/run/wrappers/bin/sudo ${lib.getExe' pkgs.xkeysnail "xkeysnail"} ${
               optionalString (cfg.xkeysnail.inputDevices != [ ])
               "--devices ${lib.concatStringsSep " " cfg.xkeysnail.inputDevices}"
             } ${homePrefix user ".config/xkeysnail/config.py"}";

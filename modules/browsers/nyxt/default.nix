@@ -91,7 +91,7 @@ in
     (mkIf cfg.enable {
       browsers.nyxt.traits = rec {
         command = {
-          binary = "${pkgs.nyxt}/bin/nyxt";
+          binary = lib.getExe pkgs.nyxt;
           type = "browser";
         };
         wmClass = [ "nyxt" "Nyxt" ];
@@ -144,7 +144,7 @@ in
         xdg.mimeApps.defaultApplications = mapMimesToApp config.attributes.mimetypes.browser "${cfg.desktopID}.desktop";
       };
       services.xserver.displayManager.sessionCommands = ''
-        ${pkgs.xdg-utils}/bin/xdg-settings set default-web-browser ${cfg.desktopID}.desktop
+        ${lib.getExe' pkgs.xdg-utils "xdg-settings"} set default-web-browser ${cfg.desktopID}.desktop
       '';
       shell.core.variables = [{ TB_DEFAULT_BROWSER = appBrowserCmd cfg.traits; global = true; }];
 

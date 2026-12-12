@@ -53,7 +53,7 @@ in
         after = [ "docker.service" "docker.socket" ];
         requires = [ "docker.service" "docker.socket" ];
         script = ''
-          ${pkgs.docker}/bin/docker run \
+          ${lib.getExe pkgs.docker} run \
                                     --restart=${cfg.restartPolicy} \
                                     -p ${cfg.port}:${cfg.port} \
                                     --name=${cfg.containerName} \
@@ -61,11 +61,11 @@ in
                                     -v /etc/resolv.conf:/etc/resolv.conf \
                                     defreitas/dns-proxy-server
         '';
-        preStop = "${pkgs.docker}/bin/docker stop ${cfg.containerName}";
-        reload = "${pkgs.docker}/bin/docker restart ${cfg.containerName}";
+        preStop = "${lib.getExe pkgs.docker} stop ${cfg.containerName}";
+        reload = "${lib.getExe pkgs.docker} restart ${cfg.containerName}";
         serviceConfig = {
-          ExecStartPre = "-${pkgs.docker}/bin/docker rm -f ${cfg.containerName}";
-          ExecStopPost = "-${pkgs.docker}/bin/docker rm -f ${cfg.containerName}";
+          ExecStartPre = "-${lib.getExe pkgs.docker} rm -f ${cfg.containerName}";
+          ExecStopPost = "-${lib.getExe pkgs.docker} rm -f ${cfg.containerName}";
           TimeoutStartSec = 0;
           TimeoutStopSec = 120;
           Restart = "always";
@@ -78,12 +78,12 @@ in
       wmCommon.keybindings.entries = [
         {
           key = [ "Control" "d" ];
-          cmd = "${pkgs.systemd}/bin/systemctl restart docker-devdns.service";
+          cmd = "${lib.getExe' pkgs.systemd "systemctl"} restart docker-devdns.service";
           mode = "dev";
         }
         {
           key = [ "Control" "Shift" "d" ];
-          cmd = "${pkgs.systemd}/bin/systemctl stop docker-devdns.service";
+          cmd = "${lib.getExe' pkgs.systemd "systemctl"} stop docker-devdns.service";
           mode = "dev";
         }
       ];

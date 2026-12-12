@@ -100,7 +100,7 @@ in
           restartEspanso = {
             after = [ "linkGeneration" ];
             before = [ ];
-            data = "${pkgs.systemd}/bin/systemctl --user restart espanso.service";
+            data = "${lib.getExe' pkgs.systemd "systemctl"} --user restart espanso.service";
           };
         };
       };
@@ -108,7 +108,7 @@ in
     (mkIf (cfg.enable && cfg.wm.enable) {
       wmCommon.keybindings.entries = [{
         key = [ "l" ];
-        cmd = appTUICmd "espanso" "${pkgs.espanso}/bin/espanso log" config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
+        cmd = appTUICmd "espanso" "${lib.getExe pkgs.espanso} log" config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
         mode = "dev";
       }];
     })

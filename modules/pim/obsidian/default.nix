@@ -89,7 +89,7 @@ in
       wmCommon.keybindings.entries = lib.optionals config.navigation.bookmarks.enable [
         {
           key = [ "o" ];
-          cmd = "${pkgs.rofi}/bin/rofi -modi obsidian:rofi-obsidian -show obsidian -combi-modi obsidian";
+          cmd = "${lib.getExe pkgs.rofi} -modi obsidian:rofi-obsidian -show obsidian -combi-modi obsidian";
           mode = "run";
         }
       ];

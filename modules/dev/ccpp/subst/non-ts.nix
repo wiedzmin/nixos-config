@@ -2,7 +2,7 @@
 with pkgs.unstable.commonutils;
 
 {
-  cclsExecutable = "${pkgs.ccls}/bin/ccls";
+  cclsExecutable = lib.getExe pkgs.ccls;
   lspStartFunction = config.dev.misc.emacs.lsp.startFunction;
   lspPackageName = config.dev.misc.emacs.lsp.packageName;
   lspModeCRegisterServer =

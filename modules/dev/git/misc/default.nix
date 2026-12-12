@@ -113,7 +113,7 @@ in
       };
 
       dev.vcs.batch.commands = {
-        trim = [ "${pkgs.git-trim}/bin/git-trim --delete=merged-local" ];
+        trim = [ "${lib.getExe pkgs.git-trim} --delete=merged-local" ];
       };
 
       ide.emacs.core.extraPackages = epkgs: [

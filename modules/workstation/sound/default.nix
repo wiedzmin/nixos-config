@@ -49,17 +49,17 @@ in
       wmCommon.keybindings.entries = [
         {
           key = [ "XF86AudioMute" ];
-          cmd = "${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+          cmd = "${lib.getExe' pkgs.wireplumber "wpctl"} set-mute @DEFAULT_AUDIO_SINK@ toggle";
           mode = "root";
         }
         {
           key = [ "XF86AudioMicMute" ];
-          cmd = "${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
+          cmd = "${lib.getExe' pkgs.wireplumber "wpctl"} set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
           mode = "root";
         }
         {
           key = [ prefix "p" ];
-          cmd = appTUICmd "wiremix" "${pkgs.wiremix}/bin/wiremix" config.attributes.vt.default.traits.terminal.wrapper.template;
+          cmd = appTUICmd "wiremix" (lib.getExe pkgs.wiremix) config.attributes.vt.default.traits.terminal.wrapper.template;
           mode = "root";
           activate = true;
           float = true;

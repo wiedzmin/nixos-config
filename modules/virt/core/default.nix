@@ -6,7 +6,7 @@ let
   cfg = config.ext.virtualization.core;
   user = config.attributes.mainUser.name;
   vdi2qcow2 = pkgs.writeShellScriptBin "vdi2qcow2" ''
-    ${pkgs.qemu}/bin/qemu-img convert -f vdi -O qcow2 $1 "''${1%.*}.qcow2"
+    ${lib.getExe' pkgs.qemu "qemu-img"} convert -f vdi -O qcow2 $1 "''${1%.*}.qcow2"
   '';
 in
 {

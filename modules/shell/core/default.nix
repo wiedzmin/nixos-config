@@ -226,8 +226,8 @@ in
         description = "Pueue daemon";
         path = [ pkgs.bash ];
         serviceConfig = {
-          ExecStart = "${pkgs.pueue}/bin/pueued";
-          ExecReload = "${pkgs.pueue}/bin/pueued";
+          ExecStart = "${lib.getExe' pkgs.pueue "pueued"}";
+          ExecReload = "${lib.getExe' pkgs.pueue "pueued"}";
           Restart = "no";
           StandardOutput = "journal+console";
           StandardError = "inherit";

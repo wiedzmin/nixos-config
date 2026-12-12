@@ -30,19 +30,19 @@ in
   config = mkMerge [
     (mkIf cfg.enable {
       workstation.systemtraits.instructions = ''
-        ${pkgs.redis}/bin/redis-cli set net/vpn_meta ${mkRedisJSON cfg.meta}
+        ${lib.getExe' pkgs.redis "redis-cli"} set net/vpn_meta ${mkRedisJSON cfg.meta}
       '';
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
       wmCommon.keybindings.entries = [
         {
           key = [ "v" ];
-          cmd = "${nurpkgs.toolbox}/bin/vpn --status";
+          cmd = "${lib.getExe' nurpkgs.toolbox "vpn"} --status";
           mode = "network";
         }
         {
           key = [ "Shift" "v" ];
-          cmd = "${nurpkgs.toolbox}/bin/vpn --stop-all";
+          cmd = "${lib.getExe' nurpkgs.toolbox "vpn"} --stop-all";
           mode = "network";
         }
       ];

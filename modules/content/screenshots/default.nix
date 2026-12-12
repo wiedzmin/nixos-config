@@ -97,7 +97,7 @@ in
         partOf = [ "graphical.target" ];
         serviceConfig = {
           Type = "oneshot";
-          ExecStart = "${nurpkgs.toolbox}/bin/orderfiles --config ${xdgConfig user "/toolbox/screenshots.json"}";
+          ExecStart = "${lib.getExe' nurpkgs.toolbox "orderfiles"} --config ${xdgConfig user "/toolbox/screenshots.json"}";
           StandardOutput = "journal";
           StandardError = "journal";
         };
@@ -108,17 +108,17 @@ in
       wmCommon.keybindings.entries = [
         {
           key = [ "Print" ];
-          cmd = "${pkgs.scrot}/bin/scrot --focused '${cfg.baseDir}/screenshot-%Y-%m-%d_%H-%M-%S.png'"; # NOTE: flameshot behaves strangely on kitty windows
+          cmd = "${lib.getExe pkgs.scrot} --focused '${cfg.baseDir}/screenshot-%Y-%m-%d_%H-%M-%S.png'"; # NOTE: flameshot behaves strangely on kitty windows
           mode = "root";
         }
         {
           key = [ "Control" "Print" ];
-          cmd = "${nixpkgs-last-unbroken.flameshot}/bin/flameshot full --path ${cfg.baseDir}";
+          cmd = "${lib.getExe nixpkgs-last-unbroken.flameshot} full --path ${cfg.baseDir}";
           mode = "root";
         }
         {
           key = [ prefix "Print" ];
-          cmd = "${nixpkgs-last-unbroken.flameshot}/bin/flameshot gui";
+          cmd = "${lib.getExe nixpkgs-last-unbroken.flameshot} gui";
           mode = "root";
         }
       ];

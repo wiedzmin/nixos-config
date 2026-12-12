@@ -98,32 +98,32 @@ in
       wmCommon.keybindings.entries = [
         {
           key = [ "XF86MonBrightnessDown" ];
-          cmd = "${pkgs.acpilight}/bin/xbacklight -dec ${toString cfg.delta}";
+          cmd = "${lib.getExe' pkgs.acpilight "xbacklight"} -dec ${toString cfg.delta}";
           mode = "root";
         }
         {
           key = [ "XF86MonBrightnessUp" ];
-          cmd = "${pkgs.acpilight}/bin/xbacklight -inc ${toString cfg.delta}";
+          cmd = "${lib.getExe' pkgs.acpilight "xbacklight"} -inc ${toString cfg.delta}";
           mode = "root";
         }
         {
           key = [ "Control" "XF86MonBrightnessDown" ];
-          cmd = "${pkgs.acpilight}/bin/xbacklight -set 20";
+          cmd = "${lib.getExe' pkgs.acpilight "xbacklight"} -set 20";
           mode = "root";
         }
         {
           key = [ "Control" "XF86MonBrightnessUp" ];
-          cmd = "${pkgs.acpilight}/bin/xbacklight -set 100";
+          cmd = "${lib.getExe' pkgs.acpilight "xbacklight"} -set 100";
           mode = "root";
         }
         {
           key = [ "s" ];
-          cmd = "${pkgs.systemd}/bin/systemctl --user restart redshift.service";
+          cmd = "${lib.getExe' pkgs.systemd "systemctl"} --user restart redshift.service";
           mode = "xserver";
         }
         {
           key = [ "Control" "s" ];
-          cmd = "${pkgs.systemd}/bin/systemctl --user stop redshift.service";
+          cmd = "${lib.getExe' pkgs.systemd "systemctl"} --user stop redshift.service";
           mode = "xserver";
         }
       ];

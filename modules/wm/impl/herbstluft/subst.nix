@@ -4,5 +4,5 @@ let
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
 in
 {
-  projectsBinary = "${nurpkgs.toolbox}/bin/projects";
+  projectsBinary = lib.getExe' nurpkgs.toolbox "projects";
 }

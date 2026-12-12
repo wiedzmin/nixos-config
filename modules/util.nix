@@ -86,7 +86,7 @@ rec {
       src = nixpkgs.writeTextFile {
         name = "${pname}.py";
         text = ''
-          #!${nixpkgs.python3}/bin/python3
+          #!${lib.getExe nixpkgs.python3}
           ${text}'';
         executable = true;
       };

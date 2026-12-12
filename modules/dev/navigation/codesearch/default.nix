@@ -38,7 +38,7 @@ in
           Type = "oneshot";
           Environment =
             [ "CSEARCHINDEX=${config.navigation.bookmarks.workspaces.globalRoot}/.csearchindex" ];
-          ExecStart = "${pkgs.codesearch}/bin/cindex ${config.navigation.bookmarks.workspaces.globalRoot}";
+          ExecStart = "${lib.getExe' pkgs.codesearch "cindex"} ${config.navigation.bookmarks.workspaces.globalRoot}";
           StandardOutput = "journal";
           StandardError = "journal";
         };

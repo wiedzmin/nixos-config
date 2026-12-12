@@ -61,7 +61,7 @@ in
         serviceConfig = {
           Type = "oneshot";
           ExecStart = ''
-            ${pkgs.fd}/bin/fd --no-ignore \
+            ${lib.getExe pkgs.fd} --no-ignore \
                               --changed-before ${cfg.expired.cacheDepth} \
                               . ${homePrefix user ".cache"} \
                               --exec rm -f {}
@@ -78,11 +78,11 @@ in
         serviceConfig = {
           Type = "oneshot";
           ExecStart = ''
-            ${pkgs.fd}/bin/fd --no-ignore \
+            ${lib.getExe pkgs.fd} --no-ignore \
                               --changed-before ${cfg.expired.tempDepth} \
                               --type f --type e \
                               . ${homePrefix user ".config"} \
-                              --exec ${pkgs.trash-cli}/bin/trash-put {}
+                              --exec ${lib.getExe' pkgs.trash-cli "trash-put"} {}
           '';
           StandardOutput = "journal";
           StandardError = "journal";

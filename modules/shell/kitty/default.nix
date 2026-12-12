@@ -41,7 +41,7 @@ in
       };
       editorCmd = mkOption {
         type = types.str;
-        default = "${pkgs.vim}/bin/vim";
+        default = lib.getExe pkgs.vim;
         description = "Value for `editor` setting";
       };
       autostart = mkOption {
@@ -72,7 +72,7 @@ in
     (mkIf cfg.enable {
       shell.vt.kitty.traits = rec {
         command = {
-          binary = "${pkgs.kitty}/bin/kitty";
+          binary = lib.getExe pkgs.kitty;
           type = "terminal";
         };
         terminal.wrapper.template = "${command.binary} --title $title sh -c '$command'";
@@ -124,7 +124,7 @@ in
 
             protocol file
             ext csv
-            action launch --type=overlay ${pkgs.visidata}/bin/vd ''${FILE_PATH}
+            action launch --type=overlay ${lib.getExe' pkgs.visidata "vd"} ''${FILE_PATH}
 
             # Open directories
             protocol file

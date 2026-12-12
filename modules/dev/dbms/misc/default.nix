@@ -46,7 +46,7 @@ in
       ];
 
       workstation.systemtraits.instructions = ''
-        ${pkgs.redis}/bin/redis-cli set misc/dbms_meta ${mkRedisJSON cfg.controlCenter.meta}
+        ${lib.getExe' pkgs.redis "redis-cli"} set misc/dbms_meta ${mkRedisJSON cfg.controlCenter.meta}
       '';
 
       home-manager.users."${user}" = { home.packages = lib.optionals (cfg.controlCenter.meta != { }) (with pkgs; [ beekeeper-studio ]); };

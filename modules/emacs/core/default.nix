@@ -10,20 +10,20 @@ let
   drop-corrupted = pkgs.writeShellApplication {
     name = "drop-corrupted";
     text = ''
-      ${pkgs.systemd}/bin/systemctl --user stop emacs.service
+      ${lib.getExe' pkgs.systemd "systemctl"} --user stop emacs.service
       sleep 2
       rm -f ${cfg.dataDir}/{save-kill.el,savehist.el}
       rm -f ${cfg.varDir}/{save-kill.el,savehist.el}
-      ${pkgs.systemd}/bin/systemctl --user restart emacs.service
+      ${lib.getExe' pkgs.systemd "systemctl"} --user restart emacs.service
     '';
   };
   drop-bookmarks = pkgs.writeShellApplication {
     name = "drop-bookmarks";
     text = ''
-      ${pkgs.systemd}/bin/systemctl --user stop emacs.service
+      ${lib.getExe' pkgs.systemd "systemctl"} --user stop emacs.service
       sleep 2
       rm -f ${cfg.varDir}/bookmark-default.el
-      ${pkgs.systemd}/bin/systemctl --user restart emacs.service
+      ${lib.getExe' pkgs.systemd "systemctl"} --user restart emacs.service
     '';
   };
   debugTracePatch = ''
@@ -472,9 +472,9 @@ in
             restartIfChanged = false;
             serviceConfig = {
               Type = "simple";
-              ExecStart = ''${pkgs.runtimeShell} -l -c "exec ${cfg.wrappedPackage}/bin/emacs --init-directory ${emacsInitDir} --fg-daemon"'';
+              ExecStart = ''${pkgs.runtimeShell} -l -c "exec ${lib.getExe' cfg.wrappedPackage "emacs"} --init-directory ${emacsInitDir} --fg-daemon"'';
               ExecStop = "${cfg.wrappedPackage}/bin/emacsclient --eval '(kill-emacs 0)'";
-              ExecStopPost = "${pkgs.libnotify}/bin/notify-send --icon ${icon} 'Emacs' 'Stopped server'";
+              ExecStopPost = "${lib.getExe' pkgs.libnotify "notify-send"} --icon ${icon} 'Emacs' 'Stopped server'";
               Restart = "on-failure";
               StandardOutput = "journal";
               StandardError = "journal";
@@ -560,7 +560,7 @@ in
       wmCommon.keybindings.entries = [
         {
           key = [ "Shift" "e" ];
-          cmd = "${pkgs.procps}/bin/pkill -SIGUSR2 emacs";
+          cmd = "${lib.getExe' pkgs.procps "pkill"} -SIGUSR2 emacs";
           mode = "services";
         }
         {

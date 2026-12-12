@@ -126,7 +126,7 @@ in
       }];
       home-manager.users."${user}" = { home.packages = with pkgs; [ bluetooth_battery ]; };
       workstation.systemtraits.instructions = ''
-        ${pkgs.redis}/bin/redis-cli set networking/wireless/headsets ${
+        ${lib.getExe' pkgs.redis "redis-cli"} set networking/wireless/headsets ${
           mkRedisJSON (lib.mapAttrsToList (_: mac: mac) cfg.bluetooth.devices)
         }
       '';
@@ -147,55 +147,55 @@ in
           key = [ "Shift" "w" ];
           mode = "network";
         } // optionalAttrs (cfg.backend == "networkmanager") {
-          cmd = appTUICmd "nmtui" "${pkgs.networkmanager}/bin/nmtui" config.attributes.vt.default.traits.terminal.wrapper.template;
+          cmd = appTUICmd "nmtui" (lib.getExe' pkgs.networkmanager "nmtui") config.attributes.vt.default.traits.terminal.wrapper.template;
         } // optionalAttrs (cfg.backend == "wireless") {
-          cmd = appTUICmd "wpa_cli" "${pkgs.wpa_supplicant}/bin/wpa_cli" config.attributes.vt.default.traits.terminal.wrapper.template;
+          cmd = appTUICmd "wpa_cli" (lib.getExe' pkgs.wpa_supplicant "wpa_cli") config.attributes.vt.default.traits.terminal.wrapper.template;
         })
       ] ++ optionals (cfg.backend == "networkmanager" && cfg.wm.dmenu.enable) [{
         key = [ "w" ];
-        cmd = ''${pkgs.runtimeShell} -l -c "exec ${pkgs.networkmanager_dmenu}/bin/networkmanager_dmenu"'';
+        cmd = ''${pkgs.runtimeShell} -l -c "exec ${lib.getExe pkgs.networkmanager_dmenu}"'';
         mode = "network";
       }] ++ optionals cfg.bluetooth.enable [
         {
           key = [ "b" ];
           mode = "network";
-          cmd = "${pkgs.blueman}/bin/blueman-manager";
+          cmd = lib.getExe' pkgs.blueman "blueman-manager";
         }
         {
           key = [ "h" ];
           mode = "network";
-          cmd = "${pkgs.bluez}/bin/bluetoothctl connect ${with cfg.bluetooth; devices.${defaultHeadset}}";
+          cmd = "${lib.getExe' pkgs.bluez "bluetoothctl"} connect ${with cfg.bluetooth; devices.${defaultHeadset}}";
         }
         {
           key = [ "Shift" "h" ];
           mode = "network";
-          cmd = "${pkgs.bluez}/bin/bluetoothctl disconnect ${with cfg.bluetooth; devices.${defaultHeadset}}";
+          cmd = "${lib.getExe' pkgs.bluez "bluetoothctl"} disconnect ${with cfg.bluetooth; devices.${defaultHeadset}}";
         }
         {
           key = [ "," ];
           mode = "network";
-          cmd = "${pkgs.bluez}/bin/bluetoothctl power off";
+          cmd = "${lib.getExe' pkgs.bluez "bluetoothctl"} power off";
         }
         {
           key = [ "." ];
           mode = "network";
-          cmd = "${pkgs.bluez}/bin/bluetoothctl power on";
+          cmd = "${lib.getExe' pkgs.bluez "bluetoothctl"} power on";
         }
         {
           key = [ "Shift" "1" ];
           mode = "network";
-          cmd = "${pkgs.bzmenu}/bin/bzmenu --launcher rofi"; #  FIXME: parameterize launcher somehow
+          cmd = "${lib.getExe pkgs.bzmenu} --launcher rofi"; #  FIXME: parameterize launcher somehow
         }
       ] ++ optionals (cfg.backend == "iwd") [
         {
           key = [ "i" ];
           mode = "network";
-          cmd = "${pkgs.iwgtk}/bin/iwgtk";
+          cmd = lib.getExe pkgs.iwgtk;
         }
         {
           key = [ "w" ];
           mode = "network";
-          cmd = "${pkgs.iwmenu}/bin/iwmenu --launcher rofi"; #  FIXME: parameterize launcher somehow
+          cmd = "${lib.getExe pkgs.iwmenu} --launcher rofi"; #  FIXME: parameterize launcher somehow
         }
       ];
     })

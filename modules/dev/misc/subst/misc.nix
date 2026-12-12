@@ -7,6 +7,6 @@ with pkgs.unstable.commonutils;
     then emacsMkLspModeRegisterServer [ "yaml-mode-hook" "yaml-ts-mode-hook" ] [ "yaml-language-server" "--stdio" ] "yaml" "yaml-lsp"
     else "";
   lspStartFunctionYaml = emacsMkLspStartFunction [ "yaml-mode-hook" "yaml-ts-mode-hook" ] config.dev.misc.emacs.lsp.startFunction;
-  justBinary = "${pkgs.just}/bin/just";
+  justBinary = "${lib.getExe pkgs.just}";
   combyExcludes = lib.concatStringsSep "," config.dev.misc.comby.excludes;
 }

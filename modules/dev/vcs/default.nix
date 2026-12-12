@@ -85,12 +85,12 @@ in
           "ghq" = { root = config.navigation.bookmarks.workspaces.globalRoot; };
         };
         programs.zsh.shellAliases = {
-          gg = "${pkgs.ghq}/bin/ghq get";
-          gfg = "${pkgs.ghq}/bin/ghq get --vcs fossil";
+          gg = "${lib.getExe pkgs.ghq} get";
+          gfg = "${lib.getExe pkgs.ghq} get --vcs fossil";
         };
         programs.fish.shellAliases = {
-          gg = "${pkgs.ghq}/bin/ghq get";
-          gfg = "${pkgs.ghq}/bin/ghq get --vcs fossil";
+          gg = "${lib.getExe pkgs.ghq} get";
+          gfg = "${lib.getExe pkgs.ghq} get --vcs fossil";
         };
 
         xdg.configFile = optionalAttrs (config.shell.core.queueing.enable && config.completion.expansions.enable) {

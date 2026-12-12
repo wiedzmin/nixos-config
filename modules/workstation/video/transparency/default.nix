@@ -47,12 +47,12 @@ in
       wmCommon.keybindings.entries = [
         {
           key = [ prefix "F8" ];
-          cmd = "${pkgs.picom}/bin/picom-trans -c +10";
+          cmd = "${lib.getExe' pkgs.picom "picom-trans"} -c +10";
           mode = "root";
         }
         {
           key = [ prefix "F9" ];
-          cmd = "${pkgs.picom}/bin/picom-trans -c -10";
+          cmd = "${lib.getExe' pkgs.picom "picom-trans"} -c -10";
           mode = "root";
         }
       ];

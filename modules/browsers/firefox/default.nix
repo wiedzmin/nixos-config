@@ -307,7 +307,7 @@ in
         xdg.mimeApps.defaultApplications = mapMimesToApp config.attributes.mimetypes.browser "${cfg.desktopID}.desktop";
       };
       services.xserver.displayManager.sessionCommands = ''
-        ${pkgs.xdg-utils}/bin/xdg-settings set default-web-browser ${cfg.desktopID}.desktop
+        ${lib.getExe' pkgs.xdg-utils "xdg-settings"} set default-web-browser ${cfg.desktopID}.desktop
       '';
       attributes.browser.default.traits = cfg.traits;
 
@@ -356,9 +356,9 @@ in
         serviceConfig = {
           Type = "oneshot";
           Environment = [ "TB_FIREFOX_SESSIONS_KEEP_MINUTES=${builtins.toString cfg.sessions.keepMinutes}" ];
-          ExecStart = ''${nurpkgs.wiedzmin.toolbox}/bin/ffsessions --dumps-path ${cfg.sessions.path} dump ${
+          ExecStart = ''${lib.getExe' nurpkgs.wiedzmin.toolbox "ffsessions"} --dumps-path ${cfg.sessions.path} dump ${
               if cfg.sessions.keepHistory then "-k" else ""}'';
-          ExecStopPost = ''${nurpkgs.wiedzmin.toolbox}/bin/ffsessions --dumps-path ${cfg.sessions.path} rotate'';
+          ExecStopPost = ''${lib.getExe' nurpkgs.wiedzmin.toolbox "ffsessions"} --dumps-path ${cfg.sessions.path} rotate'';
           StandardOutput = "journal";
           StandardError = "journal";
         };
@@ -371,18 +371,18 @@ in
       wmCommon.keybindings.entries = [
         {
           key = [ "s" ];
-          cmd = "${nurpkgs.wiedzmin.toolbox}/bin/ffsessions --dumps-path ${cfg.sessions.path} dump ${
+          cmd = "${lib.getExe' nurpkgs.wiedzmin.toolbox "ffsessions"} --dumps-path ${cfg.sessions.path} dump ${
               if cfg.sessions.keepHistory then "-k" else ""}";
           mode = "browser";
         }
         {
           key = [ "e" ];
-          cmd = "${nurpkgs.wiedzmin.toolbox}/bin/ffsessions --dumps-path ${cfg.sessions.path} edit";
+          cmd = "${lib.getExe' nurpkgs.wiedzmin.toolbox "ffsessions"} --dumps-path ${cfg.sessions.path} edit";
           mode = "browser";
         }
         {
           key = [ "d" ];
-          cmd = "${nurpkgs.wiedzmin.toolbox}/bin/ffsessions --dumps-path ${cfg.sessions.path} remove";
+          cmd = "${lib.getExe' nurpkgs.wiedzmin.toolbox "ffsessions"} --dumps-path ${cfg.sessions.path} remove";
           mode = "browser";
         }
       ];

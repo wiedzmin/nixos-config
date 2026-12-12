@@ -79,7 +79,7 @@ in
               };
               "diff" = {
                 algorithm = "patience";
-                gpg = { textconv = "${pkgs.gnupg}/bin/gpg2 --no-tty --decrypt"; };
+                gpg = { textconv = "${lib.getExe' pkgs.gnupg "gpg2"} --no-tty --decrypt"; };
               };
               "push" = { default = "current"; };
               "absorb" = { maxstack = 75; }; # TODO: package https://github.com/torbiak/git-autofixup
@@ -144,9 +144,9 @@ in
         };
       };
 
-      attributes.gitPager.cmd = optionalString (cfg.pager == "delta") "${pkgs.delta}/bin/delta"
-        + optionalString (cfg.pager == "diff-so-fancy") "${pkgs.diff-so-fancy}/bin/diff-so-fancy"
-        + optionalString (cfg.pager == "riff") "${pkgs.riffdiff}/bin/riff";
+      attributes.gitPager.cmd = optionalString (cfg.pager == "delta") (lib.getExe pkgs.delta)
+        + optionalString (cfg.pager == "diff-so-fancy") (lib.getExe pkgs.diff-so-fancy)
+        + optionalString (cfg.pager == "riff") (lib.getExe' pkgs.riffdiff "riff");
       shell.core.variables = [{ GIT_PAGER = config.attributes.gitPager.cmd; }];
     })
     (mkIf (cfg.enable && config.completion.expansions.enable) {

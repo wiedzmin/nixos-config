@@ -132,7 +132,7 @@ in
           };
         };
         programs.zsh.shellAliases = {
-          yg = "${pkgs.you-get}/bin/you-get";
+          yg = "${lib.getExe pkgs.you-get}";
         };
       };
       users.users."${user}".extraGroups = [ "cdrom" ];

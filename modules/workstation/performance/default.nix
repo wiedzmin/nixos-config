@@ -71,7 +71,7 @@ in
           description = "Warm up paths";
           serviceConfig = {
             Type = "oneshot";
-            ExecStart = "${pkgs.vmtouch}/bin/vmtouch -t ${lib.concatStringsSep " " cfg.warmup.paths}";
+            ExecStart = "${lib.getExe pkgs.vmtouch} -t ${lib.concatStringsSep " " cfg.warmup.paths}";
             StandardOutput = "journal";
             StandardError = "journal";
           };

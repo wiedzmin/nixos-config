@@ -524,15 +524,15 @@ in
         };
       };
 
-      attributes.pager.cmd = optionalString (cfg.pager == "less") "${pkgs.less}/bin/less" +
-        optionalString (cfg.pager == "moor") "${pkgs.moor}/bin/moor";
+      attributes.pager.cmd = optionalString (cfg.pager == "less") "${lib.getExe pkgs.less}" +
+        optionalString (cfg.pager == "moor") "${lib.getExe pkgs.moor}";
       shell.core.variables = [{ PAGER = config.attributes.pager.cmd; global = true; }];
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
       wmCommon.keybindings.entries = [{
         key = [ "y" ];
-        cmd = appTUICmd "yazi" "${pkgs.yazi}/bin/yazi" config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
-        mode = "dev";
+        cmd = appTUICmd "yazi" (lib.getExe pkgs.yazi) config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
+        mode = "run";
       }];
     })
     (mkIf (cfg.enable && config.navigation.bookmarks.enable) {

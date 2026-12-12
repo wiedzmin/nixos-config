@@ -79,7 +79,7 @@ in
     (mkIf cfg.enable {
       browsers.chromium.traits = rec {
         command = {
-          binary = "${pkgs.chromium}/bin/chromium";
+          binary = lib.getExe pkgs.chromium;
           type = "browser";
           parameters = [ "--new-window" ];
         };
@@ -156,7 +156,7 @@ in
         xdg.mimeApps.defaultApplications = mapMimesToApp config.attributes.mimetypes.browser "${cfg.desktopID}.desktop";
       };
       services.xserver.displayManager.sessionCommands = ''
-        ${pkgs.xdg-utils}/bin/xdg-settings set default-web-browser ${cfg.desktopID}.desktop
+        ${lib.getExe' pkgs.xdg-utils "xdg-settings"} set default-web-browser ${cfg.desktopID}.desktop
       '';
       shell.core.variables = [{ TB_DEFAULT_BROWSER = appBrowserCmd cfg.traits; global = true; }];
 

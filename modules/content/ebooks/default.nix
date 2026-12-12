@@ -60,9 +60,9 @@ in
             serviceConfig = {
               Type = "simple";
               WorkingDirectory = root;
-              ExecStart = "${pkgs.watchexec}/bin/watchexec -r --exts ${
+              ExecStart = "${lib.getExe pkgs.watchexec} -r --exts ${
                 concatStringsSep "," cfg.extensions.primary
-              } -- ${nurpkgs.toolbox}/bin/collect --root ${root} --exts ${
+              } -- ${lib.getExe' nurpkgs.toolbox "collect"} --root ${root} --exts ${
                 concatStringsSep "," cfg.extensions.primary
               } --key content/${token}/ebooks";
               StandardOutput = "journal";
@@ -83,7 +83,7 @@ in
           };
         };
       };
-      attributes.ebookreader.default.cmd = "${pkgs.zathura}/bin/zathura";
+      attributes.ebookreader.default.cmd = lib.getExe pkgs.zathura;
       attributes.ebookreader.default.windowClass = [ "Zathura" ];
       shell.core.variables = [{ TB_EBOOKS_READER_COMMAND = config.attributes.ebookreader.default.cmd; global = true; }];
     })
@@ -97,7 +97,7 @@ in
     (mkIf (cfg.enable && cfg.wm.enable) {
       wmCommon.keybindings.entries = [{
         key = [ "b" ];
-        cmd = "${nurpkgs.toolbox}/bin/insight ebooks";
+        cmd = "${lib.getExe' nurpkgs.toolbox "insight"} ebooks";
         mode = "select";
         leaveFullscreen = true;
       }];

@@ -79,7 +79,7 @@ in
             K("C-y"): K("C-v"),
         }, "Slack")
       '';
-      wmCommon.autostart.entries = optionals cfg.telegram.autostart [{ cmd = "${pkgs.telegram-desktop}/bin/Telegram"; }];
+      wmCommon.autostart.entries = optionals cfg.telegram.autostart [{ cmd = lib.getExe' pkgs.telegram-desktop "Telegram"; }];
     })
     (mkIf (cfg.enable && config.completion.expansions.enable) {
       completion.expansions.espanso.matches = {

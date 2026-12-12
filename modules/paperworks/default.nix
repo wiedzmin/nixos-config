@@ -337,9 +337,9 @@ in
             serviceConfig = {
               Type = "simple";
               WorkingDirectory = root;
-              ExecStart = "${pkgs.watchexec}/bin/watchexec -r --exts ${
+              ExecStart = "${lib.getExe pkgs.watchexec} -r --exts ${
                 concatStringsSep "," cfg.docflow.extensions
-              } -- ${nurpkgs.toolbox}/bin/collect --root ${root} --exts ${
+              } -- ${lib.getExe' nurpkgs.toolbox "collect"} --root ${root} --exts ${
                 concatStringsSep "," cfg.docflow.extensions
               } --key paperworks/${token}/docs";
               StandardOutput = "journal";
@@ -350,7 +350,7 @@ in
 
       wmCommon.keybindings.entries = [{
         key = [ "d" ];
-        cmd = "${nurpkgs.toolbox}/bin/insight docs";
+        cmd = "${lib.getExe' nurpkgs.toolbox "insight"} docs";
         mode = "select";
       }];
 

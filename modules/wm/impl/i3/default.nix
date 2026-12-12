@@ -377,7 +377,7 @@ in
           }
           {
             key = [ "=" ];
-            cmd = "${pkgs.i3-balance-workspace}/bin/i3_balance_workspace";
+            cmd = lib.getExe pkgs.i3-balance-workspace;
             mode = "resize";
             sticky = true;
           }
@@ -487,7 +487,7 @@ in
           (e: e // { wm = "i3"; })) ++ optionals (cfg.windowFocus.impl == "wmfocus") [
           {
             key = [ prefix "Tab" ];
-            cmd = ''${pkgs.wmfocus}/bin/wmfocus --halign ${cfg.windowFocus.wmfocus.halign} --valign ${cfg.windowFocus.wmfocus.valign} --chars ${
+            cmd = ''${lib.getExe pkgs.wmfocus} --halign ${cfg.windowFocus.wmfocus.halign} --valign ${cfg.windowFocus.wmfocus.valign} --chars ${
               config.workstation.input.core.hints.alphabet} --font ${
                 config.wmCommon.fonts.family.size.large} --textcolor "${cfg.windowFocus.wmfocus.textcolor}" --textcoloralt "${cfg.windowFocus.wmfocus.textcoloralt}"'';
             mode = "root";
@@ -495,13 +495,13 @@ in
         ] ++ optionals (cfg.windowFocus.impl == "easyfocus") [
           {
             key = [ prefix "Tab" ];
-            cmd = ''${pkgs.i3-easyfocus}/bin/i3-easyfocus --all --keys alpha --font "${config.wmCommon.fonts.xlfd.large}"'';
+            cmd = ''${lib.getExe pkgs.i3-easyfocus} --all --keys alpha --font "${config.wmCommon.fonts.xlfd.large}"'';
             mode = "root";
           }
         ] ++ optionals (config.wmCommon.focus.list.useWMSpecific) [
           {
             key = [ "w" ];
-            cmd = "${pkgs.list-windows-i3}/bin/list-windows-i3";
+            cmd = lib.getExe pkgs.list-windows-i3;
             mode = "select";
           }
         ];
@@ -771,12 +771,12 @@ in
       shell.core.variables = [{ CURRENT_WM = "i3"; global = true; emacs = true; }];
 
       wmCommon = {
-        autostart.entries = [{ cmd = "${pkgs.i3-auto-layout}/bin/i3-auto-layout"; restart = true; }];
+        autostart.entries = [{ cmd = lib.getExe pkgs.i3-auto-layout; restart = true; }];
       };
 
       workstation.systemtraits.instructions = ''
-        ${pkgs.redis}/bin/redis-cli set wm/keybindings ${mkRedisJSON config.wmCommon.keybindings.entries}
-        ${pkgs.redis}/bin/redis-cli set wm/modebindings ${mkRedisJSON config.wmCommon.modeBindings}
+        ${lib.getExe' pkgs.redis "redis-cli"} set wm/keybindings ${mkRedisJSON config.wmCommon.keybindings.entries}
+        ${lib.getExe' pkgs.redis "redis-cli"} set wm/modebindings ${mkRedisJSON config.wmCommon.modeBindings}
       '';
 
       systemd.user.services.i3-kbdswitcher = {
@@ -787,7 +787,7 @@ in
         path = [ pkgs.xkb-switch pkgs.i3 pkgs.bash ];
         serviceConfig = {
           Type = "simple";
-          ExecStart = "${nurpkgs.wmtools}/bin/i3-kbd";
+          ExecStart = lib.getExe' nurpkgs.wmtools "i3-kbd";
           Restart = "on-failure";
           StandardOutput = "journal";
           StandardError = "journal";
@@ -802,7 +802,7 @@ in
         path = [ pkgs.i3 pkgs.bash ];
         serviceConfig = {
           Type = "simple";
-          ExecStart = "${nurpkgs.wmtools}/bin/i3-desktops";
+          ExecStart = lib.getExe' nurpkgs.wmtools "i3-desktops";
           Restart = "always";
           StandardOutput = "journal";
           StandardError = "journal";
@@ -817,7 +817,7 @@ in
         path = [ pkgs.i3 pkgs.bash ];
         serviceConfig = {
           Type = "simple";
-          ExecStart = "${nurpkgs.wmtools}/bin/i3-mousewarp -x ${builtins.toString cfg.mouseFocus.fracX} -y ${builtins.toString cfg.mouseFocus.fracY}";
+          ExecStart = "${lib.getExe' nurpkgs.wmtools "i3-mousewarp"} -x ${builtins.toString cfg.mouseFocus.fracX} -y ${builtins.toString cfg.mouseFocus.fracY}";
           Restart = "always";
           StandardOutput = "journal";
           StandardError = "journal";

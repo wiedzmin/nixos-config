@@ -24,14 +24,14 @@ in
 
   config = mkMerge [
     (mkIf cfg.enable {
-      home-manager.users."${user}" = { programs.zsh.shellAliases = { nlo = "${pkgs.nix-index}/bin/nix-locate --"; }; };
+      home-manager.users."${user}" = { programs.zsh.shellAliases = { nlo = "${lib.getExe' pkgs.nix-index "nix-locate"} --"; }; };
       systemd.user.services."nix-update-index" = {
         description = "Update nix packages metadata index";
         serviceConfig = {
           Type = "oneshot";
           CPUSchedulingPolicy = "idle";
           IOSchedulingClass = "idle";
-          ExecStart = "${pkgs.nix-index}/bin/nix-index";
+          ExecStart = "${lib.getExe pkgs.nix-index}";
           StandardOutput = "journal";
           StandardError = "journal";
         };

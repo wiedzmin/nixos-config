@@ -150,7 +150,7 @@ in
           uncacheServices = {
             after = [ "linkGeneration" ];
             before = [ ];
-            data = ''${nurpkgs.toolbox}/bin/services --invalidate-cache'';
+            data = ''${lib.getExe' nurpkgs.toolbox "services"} --invalidate-cache'';
           };
           ensureDebugLogsRoot = {
             after = [ "linkGeneration" ];
@@ -188,7 +188,7 @@ in
               always_run_script = "true";
               bounce_freq = 0;
               browser = appBrowserCmd config.attributes.browser.default.traits;
-              dmenu = "${nurpkgs.dmenu-ng}/bin/dmenu -p dunst:";
+              dmenu = "${lib.getExe' nurpkgs.dmenu-ng "dmenu"} -p dunst:";
               ellipsize = "middle";
               follow = "keyboard";
               force_xinerama = "false";
@@ -307,7 +307,7 @@ in
           PIDFile = "/run/notification-center.pid";
           Restart = "always";
           RestartSec = 10;
-          ExecStart = "${pkgs.deadd-notification-center}/bin/deadd-notification-center";
+          ExecStart = lib.getExe pkgs.deadd-notification-center;
           StandardOutput = "journal";
           StandardError = "journal";
         };
@@ -342,53 +342,53 @@ in
         })
         {
           key = [ "Shift" "j" ];
-          cmd = ''${nurpkgs.toolbox}/bin/services --dump-show-cmd --flat'';
+          cmd = ''go#services --dump-show-cmd --flat'';
           mode = "services";
         }
         {
           key = [ prefix "Shift" "u" ];
-          cmd = "${pkgs.citron}/bin/citron uptime";
+          cmd = "${lib.getExe pkgs.citron} uptime";
           mode = "root";
         }
       ] ++ optionals (cfg.launcher == "rofi") [
         {
           key = [ "XF86Launch1" ];
-          cmd = "${pkgs.rofi}/bin/rofi -modi combi -show combi -combi-modi run#drun";
+          cmd = "${lib.getExe pkgs.rofi} -modi combi -show combi -combi-modi run#drun";
           mode = "root";
         }
         {
           key = [ prefix "Shift" "p" ];
-          cmd = "${pkgs.rofi}/bin/rofi -modi combi -show combi -combi-modi run#drun";
+          cmd = "${lib.getExe pkgs.rofi} -modi combi -show combi -combi-modi run#drun";
           mode = "root";
         }
       ] ++ optionals (cfg.launcher == "gmrun") [{
         key = [ prefix "Shift" "p" ];
-        cmd = "${pkgs.gmrun}/bin/gmrun";
+        cmd = lib.getExe pkgs.gmrun;
         mode = "root";
       }] ++ optionals (cfg.notifications.backend == "dunst") [
         {
           key = [ "Control" "space" ];
-          cmd = "${pkgs.dunst}/bin/dunstctl close";
+          cmd = "${lib.getExe' pkgs.dunst "dunstctl"} close";
           mode = "root";
         }
         {
           key = [ "Control" "Shift" "space" ];
-          cmd = "${pkgs.dunst}/bin/dunstctl close-all";
+          cmd = "${lib.getExe' pkgs.dunst "dunstctl"} close-all";
           mode = "root";
         }
         {
           key = [ "Control" "grave" ];
-          cmd = "${pkgs.dunst}/bin/dunstctl history-pop";
+          cmd = "${lib.getExe' pkgs.dunst "dunstctl"} history-pop";
           mode = "root";
         }
         {
           key = [ "Control" "Shift" "equal" ];
-          cmd = "${pkgs.dunst}/bin/dunstctl context";
+          cmd = "${lib.getExe' pkgs.dunst "dunstctl"} context";
           mode = "root";
         }
       ] ++ optionals cfg.clipboard.enable [{
         key = [ "c" ];
-        cmd = ''rofi -modi "clipboard:greenclip print" -show clipboard'';
+        cmd = ''${lib.getExe pkgs.rofi} -modi "clipboard:greenclip print" -show clipboard'';
         mode = "select";
       }];
     })

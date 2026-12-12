@@ -56,7 +56,7 @@ in
         (filterAttrs (_: meta: !((hasAttr "forge" meta) && meta.forge)) cfg.entries);
 
       workstation.systemtraits.instructions = ''
-        ${pkgs.redis}/bin/redis-cli set net/extra_hosts ${
+        ${lib.getExe' pkgs.redis "redis-cli"} set net/extra_hosts ${
           mkRedisJSON
             (filterAttrs (_: v: (!builtins.hasAttr "ssh" v) || ((builtins.hasAttr "ssh" v) && v.ssh))
               cfg.entries)

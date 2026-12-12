@@ -44,7 +44,7 @@ in
         description = "Save work-in-progress in registered git repo(s)";
         serviceConfig = {
           Type = "oneshot";
-          ExecStart = ''${pkgs.bash}/bin/bash -c "${pkgs.mr}/bin/mr savewip"'';
+          ExecStart = ''${lib.getExe pkgs.bash} -c "${lib.getExe pkgs.mr} savewip"'';
           WorkingDirectory = homePrefix user "";
           StandardOutput = "journal";
           StandardError = "journal";

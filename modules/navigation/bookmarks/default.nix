@@ -54,7 +54,7 @@ in
       }];
 
       workstation.systemtraits.instructions = with config.navigation.bookmarks; ''
-        ${pkgs.redis}/bin/redis-cli set nav/bookmarks ${
+        ${lib.getExe' pkgs.redis "redis-cli"} set nav/bookmarks ${
           mkRedisJSON (localBookmarksKeyMeta cfg.entries separator.fields separator.tags)
         }
       '';

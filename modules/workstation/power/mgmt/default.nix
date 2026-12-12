@@ -87,7 +87,7 @@ in
     (mkIf (cfg.enable && cfg.wm.enable) {
       wmCommon.keybindings.entries = [{
         key = [ "p" ];
-        cmd = ''${pkgs.rofi}/bin/rofi -show p -modi "p:rofi-power-menu --choices reboot/suspend"'';
+        cmd = ''${lib.getExe pkgs.rofi} -show p -modi "p:rofi-power-menu --choices reboot/suspend"'';
         mode = "services";
       }];
     })

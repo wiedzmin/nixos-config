@@ -47,7 +47,7 @@ in
       command.notify = mkOption {
         type = types.str;
         default = ''
-          ${pkgs.libnotify}/bin/notify-send -t ${builtins.toString cfg.notification.timeout} \
+          ${lib.getExe' pkgs.libnotify "notify-send"} -t ${builtins.toString cfg.notification.timeout} \
                                      -u ${cfg.notification.urgency} 'Locking in ${builtins.toString cfg.timers.lock} seconds' '';
         description = "Command to use for notification display";
       };
@@ -70,7 +70,7 @@ in
       };
       command.lock.manual = mkOption {
         type = types.str;
-        default = ''${pkgs.i3lock-color}/bin/i3lock-color --keylayout 2 -c ${cfg.command.lock.bg} ${
+        default = ''${lib.getExe pkgs.i3lock-color} --keylayout 2 -c ${cfg.command.lock.bg} ${
           optionalString (cfg.command.lock.wallpaper != "") "-i ${cfg.command.lock.wallpaper} -F"
         } --layout-color=${
           cfg.command.lock.textColor
@@ -80,12 +80,12 @@ in
           cfg.command.lock.textColor
         } --greeter-color=${
           cfg.command.lock.textColor
-        } --pass-media-keys --date-str="%Y/%m/%d %a" && ${pkgs.xset}/bin/xset dpms force off'';
+        } --pass-media-keys --date-str="%Y/%m/%d %a" && ${lib.getExe pkgs.xset} dpms force off'';
         description = "Command for locking screen manually";
       };
       command.lock.lid = mkOption {
         type = types.str;
-        default = ''${pkgs.i3lock-color}/bin/i3lock-color --nofork --keylayout 2 -c ${cfg.command.lock.bg} ${
+        default = ''${lib.getExe pkgs.i3lock-color} --nofork --keylayout 2 -c ${cfg.command.lock.bg} ${
           optionalString (cfg.command.lock.wallpaper != "") "-i ${cfg.command.lock.wallpaper} -F"
         } --layout-color=${
           cfg.command.lock.textColor
@@ -132,7 +132,7 @@ in
             {
               delay = cfg.timers.lock;
               command = cfg.command.lock.manual;
-              canceller = ''${pkgs.libnotify}/bin/notify-send "Idle" "Resuming activity"'';
+              canceller = ''${lib.getExe' pkgs.libnotify "notify-send"} "Idle" "Resuming activity"'';
             }
           ];
         };

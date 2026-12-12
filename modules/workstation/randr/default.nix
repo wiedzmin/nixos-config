@@ -52,7 +52,7 @@ in
         };
       };
       services.udev.extraRules = ''
-        ACTION=="change", SUBSYSTEM=="drm", RUN+="${pkgs.autorandr}/bin/autorandr --batch --change"
+        ACTION=="change", SUBSYSTEM=="drm", RUN+="${lib.getExe pkgs.autorandr} --batch --change"
       '';
 
       nixpkgs.config.packageOverrides = _: {
@@ -69,27 +69,27 @@ in
       wmCommon.keybindings.entries = [
         {
           key = [ "m" ];
-          cmd = "${pkgs.autorandr}/bin/autorandr --load ${cfg.defaults.autorandr.roaming}";
+          cmd = "${lib.getExe pkgs.autorandr} --load ${cfg.defaults.autorandr.roaming}";
           mode = "xserver";
         }
         {
           key = [ "a" ];
-          cmd = "${nurpkgs.toolbox}/bin/randrcli activate --profiles-root /home/alex3rd/.config/autorandr";
+          cmd = "${lib.getExe' nurpkgs.toolbox "randrcli"} activate --profiles-root /home/alex3rd/.config/autorandr";
           mode = "xserver";
         }
         {
           key = [ "r" ];
-          cmd = "${pkgs.rescreen}/bin/rescreen";
+          cmd = lib.getExe pkgs.rescreen;
           mode = "xserver";
         }
         {
           key = [ "c" ];
-          cmd = "${pkgs.find-cursor}/bin/find-cursor";
+          cmd = lib.getExe pkgs.find-cursor;
           mode = "xserver";
         }
         {
           key = [ "Shift" "f" ];
-          cmd = "${pkgs.autorandr}/bin/autorandr --force $(${pkgs.autorandr}/bin/autorandr --detected)";
+          cmd = "${lib.getExe pkgs.autorandr} --force $(${lib.getExe pkgs.autorandr} --detected)";
           mode = "xserver";
         }
       ];

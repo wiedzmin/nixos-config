@@ -166,8 +166,8 @@ in
         };
         displayManager.sessionCommands = ''
           export _JAVA_AWT_WM_NONREPARENTING=1
-          ${pkgs.wmname}/bin/wmname LG3D
-          ${pkgs.xset}/bin/xset r rate ${builtins.toString cfg.autorepeat.delay} ${builtins.toString cfg.autorepeat.rate}
+          ${lib.getExe pkgs.wmname} LG3D
+          ${lib.getExe pkgs.xset} r rate ${builtins.toString cfg.autorepeat.delay} ${builtins.toString cfg.autorepeat.rate}
         '';
       };
 
@@ -179,7 +179,7 @@ in
         serviceConfig = {
           Type = "dbus";
           BusName = "ru.gentoo.KbddService";
-          ExecStart = "${nixpkgs-last-unbroken.kbdd}/bin/kbdd -n";
+          ExecStart = "${lib.getExe nixpkgs-last-unbroken.kbdd} -n";
           StandardOutput = "journal";
           StandardError = "journal";
         };
@@ -197,23 +197,23 @@ in
       wmCommon.keybindings.entries = optionals (!cfg.focus.list.useWMSpecific) [
         {
           key = [ "w" ];
-          cmd = "${pkgs.rofi}/bin/rofi -modi window -show";
+          cmd = "${lib.getExe pkgs.rofi} -modi window -show";
           mode = "select";
         }
       ] ++ optionals (cfg.keybindings.help.enable) [
         {
           key = [ cfg.prefix "k" ];
-          cmd = "${nurpkgs.toolbox}/bin/wmkb keys --fuzzy";
+          cmd = "${lib.getExe' nurpkgs.toolbox "wmkb"} keys --fuzzy";
           mode = "root";
         }
         {
           key = [ cfg.prefix "Shift" "k" ];
-          cmd = "${nurpkgs.toolbox}/bin/wmkb keys --tree";
+          cmd = "${lib.getExe' nurpkgs.toolbox "wmkb"} keys --tree";
           mode = "root";
         }
         {
           key = [ cfg.prefix "m" ];
-          cmd = "${nurpkgs.toolbox}/bin/wmkb modes --fuzzy";
+          cmd = "${lib.getExe' nurpkgs.toolbox "wmkb"} modes --fuzzy";
           mode = "root";
         }
         (goLocalDebugKeybinding config.dev.golang.goPath config.attributes.debug.useLocalGoBinaries {
@@ -223,9 +223,9 @@ in
         })
       ];
       workstation.systemtraits.instructions = ''
-        ${pkgs.redis}/bin/redis-cli set wm/workspaces ${mkRedisJSON (foldl (a: b: a // { "${b.name}" = builtins.head b.key; }) { } cfg.workspaces)}
+        ${lib.getExe' pkgs.redis "redis-cli"} set wm/workspaces ${mkRedisJSON (foldl (a: b: a // { "${b.name}" = builtins.head b.key; }) { } cfg.workspaces)}
 
-        ${pkgs.redis}/bin/redis-cli set wm/window_rules ${
+        ${lib.getExe' pkgs.redis "redis-cli"} set wm/window_rules ${
           lib.strings.escapeNixString (builtins.toJSON (builtins.filter
             (r: !builtins.hasAttr "scratchpad" r || (builtins.hasAttr "scratchpad" r && !r.scratchpad))
             (lib.forEach (windowRulesFromBookmarks config.navigation.bookmarks.entries ++ cfg.wsMapping.rules) prepareWindowRule)))
@@ -238,10 +238,10 @@ in
         message = "wm: common: `flashfocus` requires window compositor on X";
       }];
 
-      wmCommon.autostart.entries = [{ cmd = "${pkgs.flashfocus}/bin/flashfocus"; }];
+      wmCommon.autostart.entries = [{ cmd = redis-cli pkgs.flashfocus; }];
       wmCommon.keybindings.entries = [{
         key = [ "f" ];
-        cmd = "${pkgs.flashfocus}/bin/focus_window";
+        cmd = lib.getExe' pkgs.flashfocus "focus_window";
         mode = "xserver";
       }];
       workstation.video.transparency = {

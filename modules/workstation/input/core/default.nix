@@ -94,8 +94,8 @@ in
         let xmodmaprc = pkgs.writeText "xmodmaprc" cfg.xmodmap.rc;
         in
         ''
-          ${pkgs.xmodmap}/bin/xmodmap ${xmodmaprc}
-          ${pkgs.xmodmap}/bin/xmodmap -e "clear Lock"
+          ${lib.getExe pkgs.xmodmap} ${xmodmaprc}
+          ${lib.getExe pkgs.xmodmap} -e "clear Lock"
         '';
     })
     (mkIf (cfg.enable && cfg.xcompose.enable) {

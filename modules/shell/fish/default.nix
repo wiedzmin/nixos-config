@@ -26,13 +26,13 @@ in
         programs.fish = {
           enable = true;
           shellAliases = {
-            cat = "${pkgs.bat}/bin/bat"; # use --plain in case of emergency
-            catb = "${pkgs.bat}/bin/bat -A";
+            cat = "${lib.getExe pkgs.bat}"; # use --plain in case of emergency
+            catb = "${lib.getExe pkgs.bat} -A";
 
             j = "br -s";
 
-            df = "${pkgs.duf}/bin/duf";
-            du = "${pkgs.dust}/bin/dust";
+            df = lib.getExe pkgs.duf;
+            du = lib.getExe pkgs.dust;
 
             rm = "rm -r";
           };

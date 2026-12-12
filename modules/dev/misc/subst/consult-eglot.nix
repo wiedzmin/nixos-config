@@ -5,7 +5,7 @@ with pkgs.unstable.commonutils;
   combyExcludes = lib.concatStringsSep "," config.dev.misc.comby.excludes;
   ditaaJar = "${pkgs.ditaa}/lib/ditaa.jar";
   plantumlJar = "${pkgs.plantuml}/lib/plantuml.jar";
-  justBinary = "${pkgs.just}/bin/just";
+  justBinary = "${lib.getExe pkgs.just}";
   lspStartFunctionYaml = emacsMkLspStartFunction [ "yaml-mode-hook" "yaml-ts-mode-hook" ] config.dev.misc.emacs.lsp.startFunction;
   lspModeYamlRegisterServer =
     if config.dev.misc.emacs.lsp.impl == "lsp-mode"

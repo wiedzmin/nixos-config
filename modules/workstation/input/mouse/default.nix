@@ -161,7 +161,7 @@ in
             serviceConfig = {
               Type = "simple";
               ExecStartPre = "${config.systemd.package}/bin/systemctl --user import-environment DISPLAY XAUTHORITY";
-              ExecStart = ''${pkgs.keynav}/bin/keynav "loadconfig ${keynavConfig}"'';
+              ExecStart = ''${lib.getExe pkgs.keynav} "loadconfig ${keynavConfig}"'';
             };
           }
         );
@@ -190,7 +190,7 @@ in
           Type = "simple";
           ExecStartPre = "${config.systemd.package}/bin/systemctl --user import-environment DISPLAY XAUTHORITY";
           ExecStart = ''
-            ${pkgs.xpointerbarrier}/bin/xpointerbarrier ${builtins.toString cfg.constraintMouse.top} \
+            ${lib.getExe pkgs.xpointerbarrier} ${builtins.toString cfg.constraintMouse.top} \
                                                         ${builtins.toString cfg.constraintMouse.left} \
                                                         ${builtins.toString cfg.constraintMouse.right} \
                                                         ${builtins.toString cfg.constraintMouse.bottom}

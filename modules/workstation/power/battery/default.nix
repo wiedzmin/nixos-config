@@ -46,21 +46,21 @@ in {
         description = "battery level notifier";
         serviceConfig.PassEnvironment = "DISPLAY";
         script = ''
-          export battery_capacity=$(${pkgs.coreutils}/bin/cat /sys/class/power_supply/${cfg.device}/capacity)
-          export battery_status=$(${pkgs.coreutils}/bin/cat /sys/class/power_supply/${cfg.device}/status)
+          export battery_capacity=$(${lib.getExe' pkgs.coreutils "cat"} /sys/class/power_supply/${cfg.device}/capacity)
+          export battery_status=$(${lib.getExe' pkgs.coreutils "cat"} /sys/class/power_supply/${cfg.device}/status)
           if [[ $battery_capacity -le ${
             builtins.toString cfg.dischargeNotificationPercents
           } && $battery_status = "Discharging" ]]; then
-              ${pkgs.libnotify}/bin/notify-send -u critical "Battery low, consider plugging in."
+              ${lib.getExe' pkgs.libnotify "notify-send"} -u critical "Battery low, consider plugging in."
           fi
 
           if [[ $battery_capacity -le ${
             builtins.toString cfg.suspension.percents
           } && $battery_status = "Discharging" ]]; then
-              ${pkgs.libnotify}/bin/notify-send -u critical -t 5000 "Battery CRITICALLY low, will suspend in ${cfg.suspension.timeout}."
+              ${lib.getExe' pkgs.libnotify "notify-send"} -u critical -t 5000 "Battery CRITICALLY low, will suspend in ${cfg.suspension.timeout}."
               sleep ${cfg.suspension.timeout}
 
-              battery_status=$(${pkgs.coreutils}/bin/cat /sys/class/power_supply/${cfg.device}/status)
+              battery_status=$(${lib.getExe' pkgs.coreutils "cat"} /sys/class/power_supply/${cfg.device}/status)
               if [[ $battery_status = "Discharging" ]]; then
                   ${cfg.suspension.command}
               fi

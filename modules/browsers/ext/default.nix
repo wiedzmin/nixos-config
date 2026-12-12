@@ -59,10 +59,10 @@ in
       ];
 
       workstation.systemtraits.instructions = with config.navigation.bookmarks; ''
-        ${pkgs.redis}/bin/redis-cli set nav/webjumps ${
+        ${lib.getExe' pkgs.redis "redis-cli"} set nav/webjumps ${
           mkRedisJSON (webjumpsMeta entries separator.fields separator.tags)
         }
-        ${pkgs.redis}/bin/redis-cli set nav/searchengines ${
+        ${lib.getExe' pkgs.redis "redis-cli"} set nav/searchengines ${
           mkRedisJSON (searchenginesMeta entries separator.fields separator.tags)
         }
       '';
@@ -87,25 +87,25 @@ in
       wmCommon.keybindings.entries = [
         {
           key = [ prefix "slash" ];
-          cmd = "${nurpkgs.toolbox}/bin/websearch";
+          cmd = lib.getExe' nurpkgs.toolbox "websearch";
           mode = "root";
           leaveFullscreen = true;
         }
         {
           key = [ prefix "Shift" "slash" ];
-          cmd = "${nurpkgs.toolbox}/bin/websearch -use-fallback";
+          cmd = "${lib.getExe' nurpkgs.toolbox "websearch"} -use-fallback";
           mode = "root";
           leaveFullscreen = true;
         }
         {
           key = [ prefix "Control" "slash" ];
-          cmd = "${nurpkgs.toolbox}/bin/websearch -prompt";
+          cmd = "${lib.getExe' nurpkgs.toolbox "websearch"} -prompt";
           mode = "root";
           leaveFullscreen = true;
         }
         {
           key = [ prefix "Control" "Shift" "slash" ];
-          cmd = "${nurpkgs.toolbox}/bin/websearch -prompt -use-fallback";
+          cmd = "${lib.getExe' nurpkgs.toolbox "websearch"} -prompt -use-fallback";
           mode = "root";
           leaveFullscreen = true;
         }
@@ -126,7 +126,7 @@ in
         })
         {
           key = [ "c" ];
-          cmd = "${nurpkgs.toolbox}/bin/links";
+          cmd = lib.getExe' nurpkgs.toolbox "links";
           mode = "browser";
         }
       ];

@@ -300,7 +300,7 @@ in
         };
         xdg.mimeApps.defaultApplications = mapMimesToApp config.attributes.mimetypes.images "vimiv.desktop";
         programs.zsh.shellAliases = {
-          viq = "${pkgs.vimiv-qt}/bin/vimiv";
+          viq = lib.getExe' vimiv-qt "vimiv";
         };
       };
     })

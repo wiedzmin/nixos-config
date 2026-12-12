@@ -159,7 +159,7 @@ in
           };
         };
         xdg.mimeApps.defaultApplications = mapMimesToApp config.attributes.mimetypes.video "mpv.desktop";
-        programs.zsh.shellAliases = { yg = "${pkgs.you-get}/bin/you-get"; };
+        programs.zsh.shellAliases = { yg = lib.getExe pkgs.you-get; };
       };
     })
     (mkIf (cfg.enable && cfg.downloads.ordering.enable) {
@@ -241,7 +241,7 @@ in
             serviceConfig = {
               Type = "oneshot";
               Environment = [ "DEBUG_MODE=1" ];
-              ExecStart = "${nurpkgs.toolbox}/bin/orderfiles --config ${xdgConfig user "/toolbox/${confName}.json"}";
+              ExecStart = "${lib.getExe' nurpkgs.toolbox "orderfiles"} --config ${xdgConfig user "/toolbox/${confName}.json"}";
               StandardOutput = "journal";
               StandardError = "journal";
             };
@@ -354,8 +354,8 @@ in
         programs.qutebrowser = {
           keyBindings = {
             normal = {
-              "ym" = "spawn ${pkgs.mpc}/bin/mpc add yt:{url}";
-              "нь" = "spawn ${pkgs.mpc}/bin/mpc add yt:{url}";
+              "ym" = "spawn ${lib.getExe pkgs.mpc} add yt:{url}";
+              "нь" = "spawn ${lib.getExe pkgs.mpc} add yt:{url}";
             };
           };
         };
@@ -384,66 +384,66 @@ in
       wmCommon.keybindings.entries = [
         {
           key = [ "XF86AudioRaiseVolume" ];
-          cmd = "${pkgs.playerctl}/bin/playerctl --all-players volume ${builtins.toString cfg.volume.deltaFraction}+";
+          cmd = "${lib.getExe pkgs.playerctl} --all-players volume ${builtins.toString cfg.volume.deltaFraction}+";
           mode = "root";
         }
         {
           key = [ "XF86AudioLowerVolume" ];
-          cmd = "${pkgs.playerctl}/bin/playerctl --all-players volume ${builtins.toString cfg.volume.deltaFraction}-";
+          cmd = "${lib.getExe pkgs.playerctl} --all-players volume ${builtins.toString cfg.volume.deltaFraction}-";
           mode = "root";
         }
         {
           key = [ "XF86AudioPrev" ];
-          cmd = "${pkgs.playerctl}/bin/playerctl --all-players previous";
+          cmd = "${lib.getExe pkgs.playerctl} --all-players previous";
           mode = "root";
         }
         {
           key = [ "XF86AudioPlay" ];
-          cmd = "${pkgs.playerctl}/bin/playerctl --all-players play-pause";
+          cmd = "${lib.getExe pkgs.playerctl} --all-players play-pause";
           mode = "root";
         }
         {
           key = [ "XF86AudioNext" ];
-          cmd = "${pkgs.playerctl}/bin/playerctl --all-players next";
+          cmd = "${lib.getExe pkgs.playerctl} --all-players next";
           mode = "root";
         }
         {
           key = [ prefixAlt "XF86AudioNext" ];
           cmd =
-            "${pkgs.playerctl}/bin/playerctl --all-players position ${builtins.toString cfg.playback.deltaSeconds}+";
+            "${lib.getExe pkgs.playerctl} --all-players position ${builtins.toString cfg.playback.deltaSeconds}+";
           mode = "root";
         }
         {
           key = [ prefixAlt "XF86AudioPrev" ];
           cmd =
-            "${pkgs.playerctl}/bin/playerctl --all-players position ${builtins.toString cfg.playback.deltaSeconds}-";
+            "${lib.getExe pkgs.playerctl} --all-players position ${builtins.toString cfg.playback.deltaSeconds}-";
           mode = "root";
         }
         # FIXME: split module in some way, primarily cmus and MPD (and maybe others in the future, if added)
         # FIXME: actualize MPD setup
         {
           key = [ prefix "Control" "z" ];
-          cmd = "${nixpkgs-last-unbroken.cmus}/bin/cmus-remote --prev"; # was: "${pkgs.mpc_cli}/bin/mpc prev"
+          cmd = "${lib.getExe' nixpkgs-last-unbroken.cmus "cmus-remote"} --prev"; # was: "${lib.getExe' pkgs.mpc_cli "mpc"} prev"
           mode = "root";
         }
         {
           key = [ prefix "Control" "x" ];
-          cmd = "${nixpkgs-last-unbroken.cmus}/bin/cmus-remote --play"; # was: "${pkgs.mpc_cli}/bin/mpc play"
+          cmd = "${lib.getExe' nixpkgs-last-unbroken.cmus "cmus-remote"} --play"; # was: "${lib.getExe' pkgs.mpc_cli "mpc"} play"
           mode = "root";
         }
         {
           key = [ prefix "Control" "c" ];
-          cmd = "${nixpkgs-last-unbroken.cmus}/bin/cmus-remote --pause"; # was: "${pkgs.mpc_cli}/bin/mpc toggle"
+          cmd = "${lib.getExe' nixpkgs-last-unbroken.cmus "cmus-remote"} --pause"; # was: "${lib.getExe' pkgs.mpc_cli "mpc"} toggle"
           mode = "root";
         }
         {
           key = [ prefix "Control" "v" ];
-          cmd = "${nixpkgs-last-unbroken.cmus}/bin/cmus-remote --stop"; # was: "${pkgs.mpc_cli}/bin/mpc stop"
+          cmd = "${lib.getExe' nixpkgs-last-unbroken.cmus "cmus-remote"} --stop"; # was: "${lib.getExe' pkgs.mpc_cli "mpc"} stop"
           mode = "root";
         }
         {
           key = [ prefix "Control" "b" ];
-          cmd = "${nixpkgs-last-unbroken.cmus}/bin/cmus-remote --next"; # was: "${pkgs.mpc_cli}/bin/mpc next"
+          cmd = "${lib.getExe' nixpkgs-last-unbroken.cmus "cmus-remote"} --next"; # was: "${lib.getExe' pkgs.mpc_cli "mpc"} next"
           mode = "root";
         }
       ];

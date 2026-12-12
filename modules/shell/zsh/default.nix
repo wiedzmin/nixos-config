@@ -103,7 +103,7 @@ in
 
             ${cfg.initExtraPrimary}
 
-            ${pkgs.any-nix-shell}/bin/any-nix-shell zsh --info-right | source /dev/stdin
+            ${lib.getExe pkgs.any-nix-shell} zsh --info-right | source /dev/stdin
 
             bindkey '\e[3~' delete-char # appropriate action for `delete` key
 
@@ -127,20 +127,20 @@ in
             YSU_MODE = "ALL";
           } // (foldl (a: b: a // (envVars b)) { } config.shell.core.variables);
           shellAliases = {
-            cat = "${pkgs.bat}/bin/bat"; # use --plain in case of emergency
-            catb = "${pkgs.bat}/bin/bat -A";
+            cat = lib.getExe pkgs.bat; # use --plain in case of emergency
+            catb = "${lib.getExe pkgs.bat} -A";
 
             j = "br -s";
 
-            df = "${pkgs.duf}/bin/duf";
-            du = "${pkgs.dust}/bin/dust";
+            df = lib.getExe pkgs.duf;
+            du = lib.getExe pkgs.dust;
 
             zr = ". ~/.zshrc";
 
             # FIXME: parameterize EDITOR setting according to the daemon enablement status
             # FIXME: review setup and applications, do we really need it, or could enhance workflow in some way?
             # TODO: review usage, consult https://github.com/vrothberg/vgrep for details
-            vg = "EDITOR=emacsclient ${pkgs.vgrep}/bin/vgrep --interactive --show c5";
+            vg = "EDITOR=emacsclient ${lib.getExe pkgs.vgrep} --interactive --show c5";
           };
           plugins = [
             {

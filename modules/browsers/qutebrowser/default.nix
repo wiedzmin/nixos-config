@@ -140,7 +140,7 @@ in
       browsers.qutebrowser.traits = rec {
         command = optionalAttrs (!cfg.useProxyBinary)
           {
-            binary = "${pkgs.qutebrowser}/bin/qutebrowser";
+            binary = lib.getExe pkgs.qutebrowser;
             type = "browser";
           } // optionalAttrs cfg.useProxyBinary {
           binary = goBinPrefix config.dev.golang.goPath "qbcli";
@@ -645,7 +645,7 @@ in
           mapMimesToApp config.attributes.mimetypes.browser "${cfg.desktopID}.desktop";
       };
       services.xserver.displayManager.sessionCommands = ''
-        ${pkgs.xdg-utils}/bin/xdg-settings set default-web-browser ${cfg.desktopID}.desktop
+        ${lib.getExe' pkgs.xdg-utils "xdg-settings"} set default-web-browser ${cfg.desktopID}.desktop
       '';
       shell.core.variables = [{
         TB_DEFAULT_BROWSER = appBrowserCmd cfg.traits;
@@ -720,7 +720,7 @@ in
           Type = "oneshot";
           Environment = [ "TB_QUTEBROWSER_SESSIONS_KEEP_MINUTES=${builtins.toString cfg.sessions.keepMinutes}" ];
           ExecStart = "${goBinPrefix config.dev.golang.goPath "qbcli"} save-session";
-          ExecStopPost = "${nurpkgs.toolbox}/bin/qbsessions -rotate";
+          ExecStopPost = "${lib.getExe' nurpkgs.toolbox "qbsessions"} -rotate";
           StandardOutput = "journal";
           StandardError = "journal";
         };
@@ -733,7 +733,7 @@ in
       wmCommon.keybindings.entries = [
         {
           key = [ "s" ];
-          cmd = "${nurpkgs.toolbox}/bin/qbsessions -export";
+          cmd = "${lib.getExe' nurpkgs.toolbox "qbsessions"} -export";
           mode = "browser";
         }
       ];

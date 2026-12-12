@@ -18,7 +18,7 @@ let
   keepassxcObjectPath = "/keepassxc";
   messageMessageDest = "org.keepassxc.KeePassXC.MainWindow";
   mkKeepassXCDBusSendCommand = cmd: params:
-    "${pkgs.dbus}/bin/dbus-send " +
+    "${lib.getExe' pkgs.dbus "dbus-send"} " +
     "--print-reply " +
     "--dest=${messageMessageDest} " +
     "${keepassxcObjectPath} " +
@@ -46,12 +46,12 @@ in
       };
       keepassxc.lockCommands = mkOption {
         type = types.listOf types.str;
-        default = [ "${pkgs.keepassxc-lock}/bin/keepassxc-lock" ];
+        default = [ (lib.getExe pkgs.keepassxc-lock) ];
         description = "KeePassXC CLI command(s) for database(s) locking";
       };
       keepassxc.unlockCommands = mkOption {
         type = types.listOf types.str;
-        default = [ "${pkgs.keepassxc-unlock}/bin/keepassxc-unlock" ];
+        default = [ (lib.getExe pkgs.keepassxc-unlock) ];
         description = "KeePassXC CLI command(s) for database(s) unlocking";
       };
       pinentry.package = mkOption {
@@ -193,7 +193,7 @@ in
           killGpgAgent = {
             after = [ ];
             before = [ "linkGeneration" ];
-            data = "${pkgs.gnupg}/bin/gpgconf --kill gpg-agent";
+            data = "${lib.getExe' pkgs.gnupg "gpgconf"} --kill gpg-agent";
           };
         };
         services.gpg-agent = {
@@ -212,8 +212,8 @@ in
       };
       workstation.lockscreen.commands.preLock = cfg.keepassxc.lockCommands;
       workstation.lockscreen.commands.postUnlock = cfg.keepassxc.unlockCommands;
-      wmCommon.autostart.entries = [{ cmd = "${pkgs.rook-serve}/bin/rook-serve"; }] ++
-        optionals cfg.keepassxc.autostart [{ cmd = "${pkgs.keepassxc-startup}/bin/keepassxc-startup"; }];
+      wmCommon.autostart.entries = [{ cmd = lib.getExe pkgs.rook-serve; }] ++
+        optionals cfg.keepassxc.autostart [{ cmd = lib.getExe pkgs.keepassxc-startup; }];
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
       # TODO: generalize for multiple WMs
@@ -229,12 +229,12 @@ in
       wmCommon.keybindings.entries = [
         {
           key = [ "Up" ];
-          cmd = "${pkgs.keepassxc-unlock}/bin/keepassxc-unlock";
+          cmd = lib.getExe pkgs.keepassxc-unlock;
           mode = "security";
         }
         {
           key = [ "Down" ];
-          cmd = "${pkgs.keepassxc-lock}/bin/keepassxc-lock";
+          cmd = lib.getExe pkgs.keepassxc-lock;
           mode = "security";
         }
       ];

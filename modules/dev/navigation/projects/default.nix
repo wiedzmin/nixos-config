@@ -86,7 +86,7 @@ in
         {
           key = [ "r" ];
           cmd = with config.dev.navigation.projects.fuzzySearch;
-            "${nurpkgs.toolbox}/bin/projects search --root ${root} --depth ${builtins.toString depth}";
+            "${lib.getExe' nurpkgs.toolbox "projects"} search --root ${root} --depth ${builtins.toString depth}";
           mode = "dev";
         }
         (goLocalDebugKeybinding config.dev.golang.goPath config.attributes.debug.useLocalGoBinaries {
