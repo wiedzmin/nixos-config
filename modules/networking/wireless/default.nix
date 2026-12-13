@@ -119,11 +119,6 @@ in
         };
       };
       services.blueman.enable = true;
-      wmCommon.wsMapping.rules = [{
-        class = ".*blueman-manager.*";
-        scratchpad = true;
-        key = [ "b" ];
-      }];
       home-manager.users."${user}" = { home.packages = with pkgs; [ bluetooth_battery ]; };
       workstation.systemtraits.instructions = ''
         ${lib.getExe' pkgs.redis "redis-cli"} set networking/wireless/headsets ${
@@ -134,8 +129,6 @@ in
     (mkIf (cfg.enable && cfg.tools.enable) { programs.wavemon.enable = true; })
     (mkIf (cfg.enable && cfg.wm.enable) {
       programs.nm-applet.enable = if (config.wm.i3.enable || !config.attributes.wms.enabled) then true else false;
-
-      wmCommon.autostart.entries = optionals cfg.bluetooth.enable [{ cmd = "blueman-manager"; }];
 
       home-manager.users."${user}" = {
         home.packages = with pkgs;
@@ -159,7 +152,7 @@ in
         {
           key = [ "b" ];
           mode = "network";
-          cmd = lib.getExe' pkgs.blueman "blueman-manager";
+          cmd = "${lib.getExe pkgs.bzmenu} --launcher rofi"; #  FIXME: parameterize launcher somehow
         }
         {
           key = [ "h" ];
@@ -180,11 +173,6 @@ in
           key = [ "." ];
           mode = "network";
           cmd = "${lib.getExe' pkgs.bluez "bluetoothctl"} power on";
-        }
-        {
-          key = [ "Shift" "1" ];
-          mode = "network";
-          cmd = "${lib.getExe pkgs.bzmenu} --launcher rofi"; #  FIXME: parameterize launcher somehow
         }
       ] ++ optionals (cfg.backend == "iwd") [
         {
