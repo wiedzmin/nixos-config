@@ -699,6 +699,8 @@ in
       browseWith = appBrowserCmd config.attributes.browser.fallback.traits;
     };
     xdg-config-path = { path = homePrefix user ".config"; };
+    trashed-files = { path = homePrefix user ".local/share/Trash/files"; };
+    desktop-folder = { path = homePrefix user "Desktop"; };
   };
   pim.timetracking.rules = mkArbttBrowserTitleRule [ "Facebook" ] "site:facebook" config.attributes.browser;
 }

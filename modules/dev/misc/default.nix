@@ -370,6 +370,9 @@ in
         linux_kernel_sources_2_6 = {
           path = "${config.navigation.bookmarks.workspaces.globalRoot}/git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux";
         };
+        lnav-tmp-data = {
+          path = "/tmp/lnav-user-${config.attributes.mainUser.ID}-work";
+        };
       };
     })
   ];
