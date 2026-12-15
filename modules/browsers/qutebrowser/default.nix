@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, inputs, lib, pkgs, ... }:
 with pkgs.unstable.commonutils;
 with lib;
 
@@ -8,6 +8,13 @@ let
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
   standardDesktopID = "org.qutebrowser.qutebrowser";
   windowedDesktopID = "org.custom.qutebrowser.windowed";
+  nixpkgs-qb-fix = import inputs.nixpkgs-qb-fix {
+    config = config.nixpkgs.config // {
+      allowUnfree = true;
+      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+    };
+    localSystem = { system = "x86_64-linux"; };
+  };
 in
 {
   options = {
@@ -244,6 +251,7 @@ in
         services.psd.browsers = [ cfg.psdToken ];
         programs.qutebrowser = {
           enable = true;
+          package = nixpkgs-qb-fix.qutebrowser;
           loadAutoconfig = false;
           aliases = {
             jsd = "set content.javascript.enabled false";

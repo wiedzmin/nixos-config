@@ -619,6 +619,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-qb-fix": {
+      "locked": {
+        "lastModified": 1797189117,
+        "narHash": "sha256-vrZ57D6py3H5lm1PIVOoIsn2MKetRMkXCz/YKuyb19A=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "39b5f66b5e5b20ccd09f8bb68dfb44126068fe94",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "39b5f66b5e5b20ccd09f8bb68dfb44126068fe94",
+        "type": "github"
+      }
+    },
     "nixpkgs-qtwebengine-bin": {
       "locked": {
         "lastModified": 1757347588,
@@ -751,6 +767,7 @@
         "nixpkgs-idafree-pinned": "nixpkgs-idafree-pinned",
         "nixpkgs-last-unbroken": "nixpkgs-last-unbroken",
         "nixpkgs-libreoffice": "nixpkgs-libreoffice",
+        "nixpkgs-qb-fix": "nixpkgs-qb-fix",
         "nixpkgs-qtwebengine-bin": "nixpkgs-qtwebengine-bin",
         "nur": "nur",
         "unstable": "unstable",
