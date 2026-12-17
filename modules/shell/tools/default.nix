@@ -91,12 +91,13 @@ in
             enable = true;
             enableFishIntegration = true;
             flavors = {
-              nord = pkgs.yaziPlugins.nord;
+              # TODO: select something for light theme
+              zenburn = ../../appearance/colorschemes/zenburn/assets/zenburn.yazi;
             };
             theme = {
               flavor = {
-                light = "nord";
-                dark = "nord";
+                light = "zenburn";
+                dark = "zenburn";
               };
             };
             extraPackages = with pkgs; [
