@@ -775,7 +775,6 @@
         "yasnippet-snippets": "yasnippet-snippets",
         "yazi-plugin-bunny": "yazi-plugin-bunny",
         "yazi-plugin-easyjump": "yazi-plugin-easyjump",
-        "yazi-plugin-eza-preview": "yazi-plugin-eza-preview",
         "yazi-plugin-faster-piper": "yazi-plugin-faster-piper",
         "yazi-plugin-pandoc": "yazi-plugin-pandoc",
         "yazi-plugin-starship": "yazi-plugin-starship",
@@ -908,22 +907,6 @@
       "original": {
         "owner": "mikavilpas",
         "repo": "easyjump.yazi",
-        "type": "github"
-      }
-    },
-    "yazi-plugin-eza-preview": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1719471170,
-        "narHash": "sha256-ncOOCj53wXPZvaPSoJ5LjaWSzw1omHadKDrXdIb7G5U=",
-        "owner": "sharklasers996",
-        "repo": "eza-preview.yazi",
-        "rev": "7ca4c2558e17bef98cacf568f10ec065a1e5fb9b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "sharklasers996",
-        "repo": "eza-preview.yazi",
         "type": "github"
       }
     },

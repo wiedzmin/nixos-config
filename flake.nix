@@ -48,7 +48,6 @@
     # Yazi plugins
     yazi-plugin-bunny = { url = "github:stelcodes/bunny.yazi"; flake = false; };
     yazi-plugin-easyjump = { url = "github:mikavilpas/easyjump.yazi"; flake = false; };
-    yazi-plugin-eza-preview = { url = "github:sharklasers996/eza-preview.yazi"; flake = false; };
     yazi-plugin-faster-piper = { url = "github:alberti42/faster-piper.yazi"; flake = false; };
     yazi-plugin-pandoc = { url = "github:lmnek/pandoc.yazi"; flake = false; };
     yazi-plugin-starship = { url = "github:Rolv-Apneseth/starship.yazi"; flake = false; };

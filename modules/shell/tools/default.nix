@@ -102,7 +102,6 @@ in
             };
             extraPackages = with pkgs; [
               # NOTE: some plugins do not watch here for used binaries, so those ones are placed into `home.packages`
-              eza
               fd
               glib
               imagemagick
@@ -119,7 +118,6 @@ in
               # TODO: try https://github.com/AnirudhG07/custom-shell.yazi
               chmod = { package = chmod; };
               diff = { package = diff; };
-              eza-preview = { package = inputs.yazi-plugin-eza-preview; setup = false; };
               faster-piper = { package = inputs.yazi-plugin-faster-piper; };
               mount = { package = mount; };
               nav-parent-panel = { package = nav-parent-panel; setup = false; };
@@ -253,7 +251,6 @@ in
                   { url = "*.csv"; run = ''faster-piper -- bat -p --color=always "$1"''; }
                   { url = "*.md"; run = ''faster-piper -- CLICOLOR_FORCE=1 ${lib.getExe pkgs.glow} -w=$w -s=dark "$1"''; }
                   { url = "application/sqlite3"; run = ''faster-piper -- sqlite3 "$1" ".schema --indent''; }
-                  { url = "*/"; run = ''eza-preview''; }
                 ]
                 ++ (arcMimeTypes |> map (mime: { inherit mime; run = lib.getExe pkgs.ouch; }))
                 ++ (arcGlobs |> map (url: { inherit url; run = lib.getExe pkgs.ouch; }));
@@ -382,22 +379,6 @@ in
                   { on = [ "\"" "ш" ]; run = "plugin dupes interactive"; desc = "Run dupes interactive"; }
                   { on = [ "@" "o" ]; run = "plugin dupes override"; desc = "Run dupes override"; }
                   { on = [ "\"" "щ" ]; run = "plugin dupes override"; desc = "Run dupes override"; }
-                ] ++ [
-                  # Eza
-                  { on = [ "e" "t" ]; run = "plugin eza-preview"; desc = "Eza-preview: toggle tree/list"; }
-                  { on = [ "у" "е" ]; run = "plugin eza-preview"; desc = "Eza-preview: toggle tree/list"; }
-                  { on = [ "e" "+" ]; run = "plugin eza-preview inc-level"; desc = "Eza-preview: tree level +"; }
-                  { on = [ "у" "+" ]; run = "plugin eza-preview inc-level"; desc = "Eza-preview: tree level +"; }
-                  { on = [ "e" "-" ]; run = "plugin eza-preview dec-level"; desc = "Eza-preview: tree level -"; }
-                  { on = [ "у" "-" ]; run = "plugin eza-preview dec-level"; desc = "Eza-preview: tree level -"; }
-                  { on = [ "e" "$" ]; run = "plugin eza-preview toggle-follow-symlinks"; desc = "Eza-preview: toggle follow symlinks"; }
-                  { on = [ "у" ";" ]; run = "plugin eza-preview toggle-follow-symlinks"; desc = "Eza-preview: toggle follow symlinks"; }
-                  { on = [ "e" "*" ]; run = "plugin eza-preview toggle-hidden"; desc = "Eza-preview: toggle hidden"; }
-                  { on = [ "у" "*" ]; run = "plugin eza-preview toggle-hidden"; desc = "Eza-preview: toggle hidden"; }
-                  { on = [ "e" "g" "i" ]; run = "plugin eza-preview toggle-git-ignore"; desc = "Eza-preview: toggle .gitignore"; }
-                  { on = [ "у" "п" "ш" ]; run = "plugin eza-preview toggle-git-ignore"; desc = "Eza-preview: toggle .gitignore"; }
-                  { on = [ "e" "g" "s" ]; run = "plugin eza-preview toggle-git-status"; desc = "Eza-preview: toggle git status"; }
-                  { on = [ "у" "п" "ы" ]; run = "plugin eza-preview toggle-git-status"; desc = "Eza-preview: toggle git status"; }
                 ] ++ [
                   # Preview scaling
                   { on = [ "=" ]; run = "plugin zoom 1"; desc = "Zoom in hovered file"; }
