@@ -135,6 +135,13 @@ in
           optionals (cfg.backend == "wireless") [ wpa_supplicant_gui ]
           ++ optionals (cfg.backend == "networkmanager" && cfg.wm.dmenu.enable) [ nurpkgs.dmenu-ng ];
       };
+      wmCommon.wsMapping.rules = [
+        {
+          class = appWindowClass config.attributes.vt.default.traits;
+          title = "bluetuith";
+          float = true;
+        }
+      ];
       wmCommon.keybindings.entries = optionals (cfg.backend == "networkmanager") [
         ({
           key = [ "Shift" "w" ];
@@ -153,6 +160,11 @@ in
           key = [ "b" ];
           mode = "network";
           cmd = "${lib.getExe pkgs.bzmenu} --launcher rofi"; #  FIXME: parameterize launcher somehow
+        }
+        {
+          key = [ "Shift" "b" ];
+          mode = "network";
+          cmd = appTUICmd "bluetuith" (lib.getExe pkgs.bluetuith) config.attributes.vt.default.traits.terminal.wrapper.template;
         }
         {
           key = [ "h" ];
