@@ -61,6 +61,8 @@
           "*_id*"
           "*.ppk"
           "*.yaml"
+          "**/*yazi/flavor.toml"
+          "**/*yazi/tmtheme.xml"
         ];
       };
     };
