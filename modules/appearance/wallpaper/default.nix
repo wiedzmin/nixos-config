@@ -6,7 +6,7 @@ let
   cfg = config.appearance.wallpaper;
   user = config.attributes.mainUser.name;
   rescale-wallpaper = pkgs.writeShellScriptBin "rescale-wallpaper" ''
-    ${lib.getExe pkgs.feh} --bg-${cfg.transform} ${cfg.rootDir}/${cfg.current}
+    ${lib.getExe pkgs.feh} --bg-${cfg.transform} --auto-zoom ${cfg.rootDir}/${cfg.current}
   '';
 in
 {
