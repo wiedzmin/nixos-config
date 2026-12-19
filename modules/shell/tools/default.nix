@@ -255,7 +255,6 @@ in
                 ++ (arcMimeTypes |> map (mime: { inherit mime; run = lib.getExe pkgs.ouch; }))
                 ++ (arcGlobs |> map (url: { inherit url; run = lib.getExe pkgs.ouch; }));
                 append_previewers = [
-                  { url = "*"; run = ''faster-piper -- ${lib.getExe pkgs.hexyl} --border=none --terminal-width=$w "$1"''; }
                   { url = "*"; run = ''faster-piper -- echo "$1"''; }
                 ];
                 prepend_fetchers = [
