@@ -140,6 +140,11 @@ in
         default = "top";
         description = "Where to place tabs";
       };
+      bookmarks.enable = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Whether to enable Qutebrowser-related bookmarks";
+      };
     };
   };
   config = mkMerge [
@@ -665,7 +670,8 @@ in
       attributes.browser.default.traits = cfg.traits;
 
       browsers.ext.emacs.browseUrlSetup = cfg.emacs.browseUrlSetup;
-
+    })
+    (mkIf (cfg.enable && cfg.bookmarks.enable) {
       navigation.bookmarks.entries = {
         "qutebrowser/sessions/raw" = { path = homePrefix user ".local/share/qutebrowser/sessions"; };
         "qutebrowser/sessions/exported" = { path = homePrefix user "docs/org/browser-sessions/qutebrowser"; };
@@ -694,6 +700,11 @@ in
           desc = "qutebrowser configuration overview";
           url = "https://qutebrowser.org/doc/help/configuring.html";
           browseWith = appBrowserCmd config.attributes.browser.default.traits;
+        };
+        "qute/log" = {
+          desc = "qutebrowser operations log";
+          url = "qute://log/";
+          browseWith = appBrowserCmd cfg.traits;
         };
       };
     })
