@@ -350,6 +350,11 @@ in
           cmd = "${lib.getExe pkgs.citron} uptime";
           mode = "root";
         }
+        {
+          key = [ "t" ];
+          cmd = appTUICmd "htop" (lib.getExe pkgs.htop) config.attributes.vt.default.traits.terminal.wrapper.template;
+          mode = "run";
+        }
       ] ++ optionals (cfg.launcher == "rofi") [
         {
           key = [ "XF86Launch1" ];
@@ -391,6 +396,13 @@ in
         cmd = ''${lib.getExe pkgs.rofi} -modi "clipboard:greenclip print" -show clipboard'';
         mode = "select";
       }];
+      wmCommon.wsMapping.rules = [
+        {
+          class = appWindowClass config.attributes.vt.default.traits;
+          title = "htop";
+          float = true;
+        }
+      ];
     })
     (mkIf (cfg.enable && config.completion.expansions.enable) {
       completion.expansions.espanso.matches = {
