@@ -54,6 +54,19 @@ in
         default = [ (lib.getExe pkgs.keepassxc-unlock) ];
         description = "KeePassXC CLI command(s) for database(s) unlocking";
       };
+      keepassxc.globalAutotype = mkOption {
+        type = types.attrs;
+        default = {
+          key = 89 /* y */;
+          modifiers = 201326592 /* Ctrl + Alt */;
+        };
+        description = ''
+          KeePassXC Global AutoType settings.
+
+          Search Qt::Key and Qt::KeyboardModifiers for reference.
+          Actual key code is better to figure out with AI :3
+        '';
+      };
       pinentry.package = mkOption {
         type = types.nullOr types.package;
         example = "pkgs.pinentry-gnome3";
@@ -137,7 +150,10 @@ in
               AutoGeneratePasswordForNewEntries = false;
               ConfigVersion = 2;
               MinimizeAfterUnlock = false;
-            };
+            } // (with cfg.keepassxc.globalAutotype; {
+              GlobalAutoTypeKey = key;
+              GlobalAutoTypeModifiers = modifiers;
+            });
             Browser = {
               Enabled = true;
               UnlockDatabase = true;
