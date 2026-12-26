@@ -22,6 +22,11 @@ in
         default = true;
         description = "Whether to enable core nix setup";
       };
+      cargo.home = mkOption {
+        type = types.str;
+        default = ''''${HOME}/.cargo'';
+        description = "Cargo home directory";
+      };
       gc.dates = mkOption {
         type = types.str;
         default = "weekly";
@@ -160,7 +165,7 @@ in
           nix-doc-lookup
           rollback
         ];
-        home.sessionPath = [ ''''${XDG_DATA_HOME}/cargo/bin'' ];
+        home.sessionPath = [ "${cfg.cargo.home}/bin" ];
         programs.television = {
           channels = {
             nixos-configurations = {
@@ -189,7 +194,7 @@ in
         };
       };
       shell.core.variables = [{
-        CARGO_HOME = ''''${XDG_DATA_HOME}/cargo'';
+        CARGO_HOME = cfg.cargo.home;
         global = true;
       }];
 
