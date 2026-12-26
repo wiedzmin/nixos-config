@@ -158,8 +158,9 @@ in
     wallpaper = {
       enable = true;
       boot.splashImage = "${inputs.nixos-artwork}/wallpapers/nix-wallpaper-mosaic-blue.png";
-      rootDir = homePrefix user "blobs/wallpaper/mongol/autumn";
-      current = "forest_pano.jpg";
+      rootDir = homePrefix user "blobs/wallpaper/mongol/winter";
+      current = "mongol-winter-2.jpg";
+      transform = "scale";
       wm.enable = true;
     };
     xresources = {
