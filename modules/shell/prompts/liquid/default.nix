@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.shell.prompts.liquid;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     shell.prompts.liquid = {
       enable = mkOption {
@@ -37,11 +40,13 @@ in
           ".liquidpromptrc".text = builtins.readFile ./assets/.liquidpromptrc;
         };
         programs.zsh = {
-          plugins = [{
-            name = "liquidprompt";
-            file = "liquidprompt.plugin.zsh";
-            src = pkgs.liquidprompt;
-          }];
+          plugins = [
+            {
+              name = "liquidprompt";
+              file = "liquidprompt.plugin.zsh";
+              src = pkgs.liquidprompt;
+            }
+          ];
         };
       };
     })

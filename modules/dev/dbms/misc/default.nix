@@ -1,17 +1,19 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # nsp>sq|sqlite|usql
 # nsp>sq npkg#sq
 # nsp>sqlite npkg#sqlite
 # nsp>usql npkg#usql
-
 let
   cfg = config.dbms.misc;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     dbms.misc = {
       controlCenter.enable = mkOption {
@@ -21,7 +23,7 @@ in
       };
       controlCenter.meta = mkOption {
         type = types.attrsOf types.attrs;
-        default = { };
+        default = {};
         description = "Various dbms access metadata.";
       };
       emacs.enable = mkOption {
@@ -49,7 +51,7 @@ in
         ${lib.getExe' pkgs.redis "redis-cli"} set misc/dbms_meta ${mkRedisJSON cfg.controlCenter.meta}
       '';
 
-      home-manager.users."${user}" = { home.packages = lib.optionals (cfg.controlCenter.meta != { }) (with pkgs; [ beekeeper-studio ]); };
+      home-manager.users."${user}" = { home.packages = lib.optionals (cfg.controlCenter.meta != {}) (with pkgs; [ beekeeper-studio ]); };
     })
     (mkIf cfg.emacs.enable {
       ide.emacs.core.treesitter.grammars = {

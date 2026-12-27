@@ -1,12 +1,14 @@
-{ config, lib, pkgs, ... }:
-
-let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: let
   cfg = config.workstation.power.auto-cpufreq;
   cfgFilename = "auto-cpufreq.conf";
   cfgFile = format.generate cfgFilename cfg.settings;
-  format = pkgs.formats.ini { };
-in
-{
+  format = pkgs.formats.ini {};
+in {
   options = {
     workstation.power.auto-cpufreq = {
       enable = lib.mkEnableOption "auto-cpufreq daemon";
@@ -24,7 +26,7 @@ in
           The available options can be found in [the example configuration file](https://github.com/AdnanHodzic/auto-cpufreq/blob/v${pkgs.auto-cpufreq.version}/auto-cpufreq.conf-example).
         '';
 
-        default = { };
+        default = {};
         type = lib.types.submodule { freeformType = format.type; };
       };
     };

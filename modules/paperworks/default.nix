@@ -1,7 +1,12 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # nsp>enca|ocamlPackages.cpdf|pdfchain|pdfcpu|pdfslicer|pdftk|unipicker
 # nsp>enca npkg#enca
 # nsp>ocamlPackages.cpdf npkg#ocamlPackages.cpdf
@@ -12,23 +17,26 @@ with lib;
 # nsp>unipicker npkg#unipicker
 # nsp>htmldoc npkg#htmldoc
 # nsp>wkhtmltopdf npkg#wkhtmltopdf
-
 let
   cfg = config.paperworks;
   user = config.attributes.mainUser.name;
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
   nixpkgs-libreoffice = import inputs.nixpkgs-libreoffice {
-    config = config.nixpkgs.config // {
-      allowUnfree = true;
-      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
-    };
+    config =
+      config.nixpkgs.config
+      // {
+        allowUnfree = true;
+        permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+      };
     localSystem = { system = "x86_64-linux"; };
   };
   nixpkgs-last-unbroken = import inputs.nixpkgs-last-unbroken {
-    config = config.nixpkgs.config // {
-      allowUnfree = true;
-      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
-    };
+    config =
+      config.nixpkgs.config
+      // {
+        allowUnfree = true;
+        permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+      };
     localSystem = { system = "x86_64-linux"; };
   };
 
@@ -39,13 +47,13 @@ let
       PAPERLESS_CONSUMPTION_DIR = cfg.scanning.paperless.consumptionDir;
       PAPERLESS_INLINE_DOC = "true";
       PAPERLESS_DISABLE_LOGIN = "true";
-    } // cfg.scanning.paperless.extraConfig;
+    }
+    // cfg.scanning.paperless.extraConfig;
     inherit (cfg.scanning.paperless) dataDir ocrLanguages;
     paperlessPkg = cfg.scanning.paperless.package;
   };
-  yaml = pkgs.formats.yaml { };
-in
-{
+  yaml = pkgs.formats.yaml {};
+in {
   options = {
     paperworks = {
       printing.enable = mkOption {
@@ -55,7 +63,7 @@ in
       };
       printing.drivers = mkOption {
         type = types.listOf types.path;
-        default = [ ];
+        default = [];
         example = [ pkgs.hplipWithPlugin ];
         description = "Printer drivers list.";
       };
@@ -66,7 +74,7 @@ in
       };
       scanning.extraBackends = mkOption {
         type = types.listOf types.path;
-        default = [ ];
+        default = [];
         example = [ pkgs.epkowa ];
         description = "Extra SANE backends list.";
       };
@@ -130,7 +138,7 @@ in
       };
       scanning.paperless.extraConfig = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = ''
           Extra paperless config options.
 
@@ -192,10 +200,12 @@ in
 
   config = mkMerge [
     (mkIf cfg.printing.enable {
-      assertions = [{
-        assertion = cfg.printing.enable && cfg.printing.drivers != [ ];
-        message = "paperwork: must provide at least one printer driver package.";
-      }];
+      assertions = [
+        {
+          assertion = cfg.printing.enable && cfg.printing.drivers != [];
+          message = "paperwork: must provide at least one printer driver package.";
+        }
+      ];
       services.printing = {
         enable = true;
         browsing = true;
@@ -214,31 +224,47 @@ in
       };
 
       environment.systemPackages = with pkgs;
-        [ deskew scantailor-advanced naps2 ] ++ lib.optionals (cfg.scanning.frontend == "skanlite") [ skanlite ]
+        [ deskew scantailor-advanced naps2 ]
+        ++ lib.optionals (cfg.scanning.frontend == "skanlite") [ skanlite ]
         ++ lib.optionals (cfg.scanning.frontend == "gscan2pdf") [ gscan2pdf ]
         ++ lib.optionals (cfg.scanning.frontend == "simple-scan") [ simple-scan ]
         ++ lib.optionals (cfg.scanning.frontend == "xsane") [ nixpkgs-last-unbroken.xsane ];
       users.users."${user}".extraGroups = [ "scanner" ];
 
-      wmCommon.wsMapping.rules = lib.optionals (cfg.scanning.frontend == "skanlite") [{
-        class = "skanlite";
-        desktop = "scan"; # [ref:desktop_scan]
-      }] ++ lib.optionals (cfg.scanning.frontend == "gscan2pdf") [{
-        class = "gscan2pdf-wrapped-wrapped";
-        desktop = "scan"; # [ref:desktop_scan]
-      }] ++ lib.optionals (cfg.scanning.frontend == "simple-scan") [{
-        class = "Simple-scan";
-        desktop = "scan"; # [ref:desktop_scan]
-      }] ++ lib.optionals (cfg.scanning.frontend == "xsane") [{
-        class = "Xsane";
-        desktop = "scan"; # [ref:desktop_scan]
-        float = false;
-        activate = true;
-      }] ++ lib.optionals (cfg.scanning.frontend == "xsane") [{
-        class = "scantailor-advanced";
-        desktop = "scan"; # [ref:desktop_scan]
-        activate = true;
-      }];
+      wmCommon.wsMapping.rules =
+        lib.optionals (cfg.scanning.frontend == "skanlite") [
+          {
+            class = "skanlite";
+            desktop = "scan"; # [ref:desktop_scan]
+          }
+        ]
+        ++ lib.optionals (cfg.scanning.frontend == "gscan2pdf") [
+          {
+            class = "gscan2pdf-wrapped-wrapped";
+            desktop = "scan"; # [ref:desktop_scan]
+          }
+        ]
+        ++ lib.optionals (cfg.scanning.frontend == "simple-scan") [
+          {
+            class = "Simple-scan";
+            desktop = "scan"; # [ref:desktop_scan]
+          }
+        ]
+        ++ lib.optionals (cfg.scanning.frontend == "xsane") [
+          {
+            class = "Xsane";
+            desktop = "scan"; # [ref:desktop_scan]
+            float = false;
+            activate = true;
+          }
+        ]
+        ++ lib.optionals (cfg.scanning.frontend == "xsane") [
+          {
+            class = "scantailor-advanced";
+            desktop = "scan"; # [ref:desktop_scan]
+            activate = true;
+          }
+        ];
     })
     (mkIf (cfg.scanning.enable && cfg.scanning.snapscan.enable) {
       assertions = [
@@ -254,15 +280,20 @@ in
       nixpkgs.config = { sane.snapscanFirmware = cfg.scanning.snapscan.firmware; };
     })
     (mkIf (cfg.scanning.enable && cfg.scanning.paperless.enable) {
-      assertions = [{
-        assertion = cfg.scanning.paperless.enable && cfg.scanning.paperless.consumptionDir != ""
-          && cfg.scanning.paperless.dataDir != "";
-        message = "paperless: must provide paths for consume and data directories.";
-      }];
+      assertions = [
+        {
+          assertion =
+            cfg.scanning.paperless.enable
+            && cfg.scanning.paperless.consumptionDir != ""
+            && cfg.scanning.paperless.dataDir != "";
+          message = "paperless: must provide paths for consume and data directories.";
+        }
+      ];
 
       systemd.tmpfiles.rules =
         [ "d '${cfg.scanning.paperless.dataDir}' - ${cfg.scanning.paperless.user} ${cfg.scanning.paperless.group} - -" ]
-        ++ (optional cfg.scanning.paperless.consumptionDirIsPublic
+        ++ (
+          optional cfg.scanning.paperless.consumptionDirIsPublic
           "d '${cfg.scanning.paperless.consumptionDir}' 777 ${cfg.scanning.paperless.user} ${cfg.scanning.paperless.group} - -"
           # If the consumption dir is not created here, it's automatically created by
           # 'manage' with the default permissions.
@@ -296,8 +327,8 @@ in
         serviceConfig = {
           User = cfg.scanning.paperless.user;
           ExecStart = "${paperlessManageScript} runserver --noreload ${cfg.scanning.paperless.address}:${
-              toString cfg.scanning.paperless.port
-            }";
+            toString cfg.scanning.paperless.port
+          }";
           Restart = "always";
         };
         # Bind to `paperless-consumer` so that the server never runs
@@ -308,51 +339,55 @@ in
       };
 
       users = optionalAttrs (cfg.scanning.paperless.user == paperlessDefaultUser) {
-        users = [{
-          name = paperlessDefaultUser;
-          group = paperlessDefaultUser;
-          uid = config.ids.uids.paperless;
-          home = cfg.scanning.paperless.dataDir;
-        }];
+        users = [
+          {
+            name = paperlessDefaultUser;
+            group = paperlessDefaultUser;
+            uid = config.ids.uids.paperless;
+            home = cfg.scanning.paperless.dataDir;
+          }
+        ];
 
-        groups = [{
-          name = paperlessDefaultUser;
-          gid = config.ids.gids.paperless;
-        }];
+        groups = [
+          {
+            name = paperlessDefaultUser;
+            gid = config.ids.gids.paperless;
+          }
+        ];
       };
     })
     (mkIf cfg.docflow.enable {
-      systemd.user.services = builtins.listToAttrs (forEach (localPathsByType "docs" config.navigation.bookmarks.entries) (root:
-        let
-          token = concatStringsSep "-" (takeLast 2 (splitString "/" root));
-        in
-        {
-          name = "update-docs-${token}";
-          value = {
-            description = "Update ${token} contents";
-            after = [ "graphical-session-pre.target" ];
-            partOf = [ "graphical-session.target" ];
-            wantedBy = [ "graphical-session.target" ];
-            path = [ pkgs.bash ];
-            serviceConfig = {
-              Type = "simple";
-              WorkingDirectory = root;
-              ExecStart = "${lib.getExe pkgs.watchexec} -r --exts ${
-                concatStringsSep "," cfg.docflow.extensions
-              } -- ${lib.getExe' nurpkgs.toolbox "collect"} --root ${root} --exts ${
-                concatStringsSep "," cfg.docflow.extensions
-              } --key paperworks/${token}/docs";
-              StandardOutput = "journal";
-              StandardError = "journal";
-            };
+      systemd.user.services = builtins.listToAttrs (forEach (localPathsByType "docs" config.navigation.bookmarks.entries) (root: let
+        token = concatStringsSep "-" (takeLast 2 (splitString "/" root));
+      in {
+        name = "update-docs-${token}";
+        value = {
+          description = "Update ${token} contents";
+          after = [ "graphical-session-pre.target" ];
+          partOf = [ "graphical-session.target" ];
+          wantedBy = [ "graphical-session.target" ];
+          path = [ pkgs.bash ];
+          serviceConfig = {
+            Type = "simple";
+            WorkingDirectory = root;
+            ExecStart = "${lib.getExe pkgs.watchexec} -r --exts ${
+              concatStringsSep "," cfg.docflow.extensions
+            } -- ${lib.getExe' nurpkgs.toolbox "collect"} --root ${root} --exts ${
+              concatStringsSep "," cfg.docflow.extensions
+            } --key paperworks/${token}/docs";
+            StandardOutput = "journal";
+            StandardError = "journal";
           };
-        }));
+        };
+      }));
 
-      wmCommon.keybindings.entries = [{
-        key = [ "d" ];
-        cmd = "${lib.getExe' nurpkgs.toolbox "insight"} docs";
-        mode = "select";
-      }];
+      wmCommon.keybindings.entries = [
+        {
+          key = [ "d" ];
+          cmd = "${lib.getExe' nurpkgs.toolbox "insight"} docs";
+          mode = "select";
+        }
+      ];
 
       home-manager.users."${user}" = {
         home.packages = with pkgs; [
@@ -383,7 +418,7 @@ in
       pim.timetracking.rules =
         mkArbttProgramMultipleTagsRule "libreoffice" [ "activity:docflow" "program:libreoffice" ];
       # TODO: consider using metadata similar to `config.attributes.ebookreader.default`
-      shell.core.variables = [{ TB_DOCS_VIEWER_COMMAND = "${cfg.docflow.libreoffice.package}/bin/soffice"; global = true; }];
+      shell.core.variables = [ { TB_DOCS_VIEWER_COMMAND = "${cfg.docflow.libreoffice.package}/bin/soffice"; global = true; } ];
     })
     (mkIf cfg.processors.enable {
       home-manager.users."${user}" = {

@@ -1,8 +1,13 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
-let cfg = config.workstation.power.battery; # TODO: consider checking if it is a laptop, or any similar check
+let
+  cfg = config.workstation.power.battery; # TODO: consider checking if it is a laptop, or any similar check
 in {
   options = {
     workstation.power.battery = {

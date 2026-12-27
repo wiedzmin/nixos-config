@@ -1,12 +1,16 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.dev.lisp;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     dev.lisp = {
       cl.enable = mkOption {
@@ -29,12 +33,14 @@ in
 
   config = mkMerge [
     (mkIf cfg.cl.enable {
-      ide.emacs.core.extraPackages = epkgs: [
-        epkgs.melpaStablePackages.slime
-      ] ++ optionals (config.ide.emacs.completion.snippets.backend == "yasnippet") [
-        epkgs.common-lisp-snippets
-      ];
-      ide.emacs.core.config = (readSubstituted config inputs pkgs [ ./subst/cl.nix ] [ ./elisp/cl.el ]);
+      ide.emacs.core.extraPackages = epkgs:
+        [
+          epkgs.melpaStablePackages.slime
+        ]
+        ++ optionals (config.ide.emacs.completion.snippets.backend == "yasnippet") [
+          epkgs.common-lisp-snippets
+        ];
+      ide.emacs.core.config = readSubstituted config inputs pkgs [ ./subst/cl.nix ] [ ./elisp/cl.el ];
     })
     (mkIf cfg.elisp.enable {
       ide.emacs.completion.tempel.snippets = ''

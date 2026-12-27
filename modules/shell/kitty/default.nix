@@ -1,7 +1,11 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # some hex ctrl-prefixed keycodes:
 # \x09 --> tab
 # \x15 --> ^U
@@ -10,14 +14,12 @@ with lib;
 # \x01 --> ^A
 # \x05 --> ^E
 # \x04 --> ^D
-
 let
   cfg = config.shell.vt.kitty;
   user = config.attributes.mainUser.name;
-  yaml = pkgs.formats.yaml { };
+  yaml = pkgs.formats.yaml {};
   remoteConnString = "tcp:localhost:${builtins.toString cfg.remote.port}";
-in
-{
+in {
   options = {
     shell.vt.kitty = {
       enable = mkOption {
@@ -83,7 +85,8 @@ in
 
       fonts.packages = with pkgs; [ powerline-fonts ];
 
-      pim.timetracking.rules = mkArbttProgramTitleRule [ (appWindowClass cfg.traits) ]
+      pim.timetracking.rules =
+        mkArbttProgramTitleRule [ (appWindowClass cfg.traits) ]
         [ "(?:~|home/${user})/workspace/repos/([a-zA-Z0-9]*)/([a-zA-Z0-9]*)/([a-zA-Z0-9]*)/" ] "project:$1-$2-$3";
 
       shell.core.variables = [
@@ -265,21 +268,25 @@ in
               "vertical"
               "stack"
             ];
-          } // {
+          }
+          // {
             # navigation
             visual_window_select_characters = "qwerasdfzxcv";
             scrollback_lines = "${builtins.toString cfg.scrollbackSize}";
             scrollback_pager = "bat"; # TODO: consider making module for `bat` and make respective option for `kitty`
-          } // {
+          }
+          // {
             # resize
             remember_window_size = "yes";
             window_resize_step_cells = "2";
             window_resize_step_lines = "2";
             resize_draw_strategy = "scale"; # NOTE: setting became ignored for some reason, though no signs of removal was spotted
-          } // {
+          }
+          // {
             # editing
             clipboard_control = "write-clipboard write-primary no-append";
-          } // {
+          }
+          // {
             # misc
             # kitty_mod = "ctrl+shift"; # TODO: play with this
             allow_hyperlinks = "yes";
@@ -301,12 +308,14 @@ in
             "f2>d" = "detach_window";
             "f2>shift+d" = "detach_window ask";
             "f2>e" = "launch --cwd=current emacsclient -c -s ${config.ide.emacs.core.serverSocket} -e \"(dired default-directory)\"";
-          } // {
+          }
+          // {
             # fonts
             "ctrl+minus" = "change_font_size all -0.5";
             "ctrl+equal" = "change_font_size all +0.5";
             "ctrl+0" = "change_font_size all 0";
-          } // {
+          }
+          // {
             # navigation
             "f2>w" = "focus_visible_window";
             "alt+s>w" = "focus_visible_window";
@@ -332,14 +341,16 @@ in
             # TODO: try https://github.com/yurikhan/kitty-smart-scroll, see example below:
             # map Ctrl+Shift+Home  kitten smart_scroll.py scroll_home Ctrl+Shift+Home
             # map Ctrl+Shift+End   kitten smart_scroll.py scroll_end  Ctrl+Shift+End
-          } // {
+          }
+          // {
             # resize
             "alt+shift+left" = "resize_window narrower";
             "alt+shift+right" = "resize_window wider";
             "alt+shift+down" = "resize_window shorter";
             "alt+shift+up" = "resize_window taller";
             "alt+shift+delete" = "resize_window reset";
-          } // {
+          }
+          // {
             # layouts
             "alt+x>2" = "launch --location=hsplit";
             "alt+x>minus" = "launch --location=hsplit";
@@ -353,7 +364,8 @@ in
             "ctrl+l>v" = "goto_layout vertical";
             "ctrl+z" = "toggle_layout stack";
             "ctrl+0x2e" = "toggle_layout stack";
-          } // {
+          }
+          // {
             # editing
             "ctrl+0x76" = "paste_from_clipboard";
             "ctrl+0x78" = "copy_to_clipboard";
@@ -371,7 +383,8 @@ in
             "alt+s>alt+k" = "kitten hints --type hyperlink --alphabet ${config.workstation.input.core.hints.alphabet} --program @";
             "alt+s>alt+i" = "kitten hints --type ip --alphabet ${config.workstation.input.core.hints.alphabet} --program @";
             "alt+s>alt+n" = "kitten hints --type linenum --alphabet ${config.workstation.input.core.hints.alphabet} --linenum-action background --program emacsclient";
-          } // {
+          }
+          // {
             # misc
             "ctrl+c" = "copy_or_interrupt";
             "alt+x>page_up" = "kitten grab/grab.py";
@@ -410,7 +423,7 @@ in
             K("M-Shift-dot"): K("M-Shift-RIGHT_BRACE"),
         }, "${appName cfg.traits}")
       ''; # NOTE: workarounds for some unexpectedly non-working prefixes
-      wmCommon.autostart.entries = optionals cfg.autostart [{ cmd = appBareTerminalCmd cfg.traits; }];
+      wmCommon.autostart.entries = optionals cfg.autostart [ { cmd = appBareTerminalCmd cfg.traits; } ];
     })
     (mkIf (cfg.enable && cfg.isDefault) {
       assertions = [
@@ -425,7 +438,7 @@ in
       ];
       attributes.vt.default.traits = cfg.traits;
 
-      shell.core.variables = [{ TB_DEFAULT_VT = appBareTerminalCmd cfg.traits; global = true; }];
+      shell.core.variables = [ { TB_DEFAULT_VT = appBareTerminalCmd cfg.traits; global = true; } ];
     })
     (mkIf (cfg.enable && cfg.isFallback) {
       assertions = [
@@ -440,7 +453,7 @@ in
       ];
       attributes.vt.fallback.traits = cfg.traits;
 
-      shell.core.variables = [{ TB_FALLBACK_VT = appBareTerminalCmd cfg.traits; global = true; }];
+      shell.core.variables = [ { TB_FALLBACK_VT = appBareTerminalCmd cfg.traits; global = true; } ];
     })
     (mkIf (cfg.enable && config.completion.expansions.enable) {
       home-manager.users."${user}" = {

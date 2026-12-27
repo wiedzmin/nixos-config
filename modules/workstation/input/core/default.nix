@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.workstation.input.core;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     workstation.input.core = {
       enable = mkOption {
@@ -76,7 +79,8 @@ in
         # TODO: consider moving to `video/backlight`
         enable = false; # because of input device names periodical skew, maybe because of dockstation usage
         # maybe could be re-enabled after multiple devices support addition
-        device = optionalString (config.attributes.hardware.inputDevices.keyboard != [ ])
+        device =
+          optionalString (config.attributes.hardware.inputDevices.keyboard != [])
           (builtins.head config.attributes.hardware.inputDevices.keyboard);
         # TODO: use full list + mouse devices after multiple devices support addition
         arguments = [
@@ -90,13 +94,12 @@ in
       '';
     })
     (mkIf (cfg.enable && cfg.xmodmap.enable) {
-      services.xserver.displayManager.sessionCommands =
-        let xmodmaprc = pkgs.writeText "xmodmaprc" cfg.xmodmap.rc;
-        in
-        ''
-          ${lib.getExe pkgs.xmodmap} ${xmodmaprc}
-          ${lib.getExe pkgs.xmodmap} -e "clear Lock"
-        '';
+      services.xserver.displayManager.sessionCommands = let
+        xmodmaprc = pkgs.writeText "xmodmaprc" cfg.xmodmap.rc;
+      in ''
+        ${lib.getExe pkgs.xmodmap} ${xmodmaprc}
+        ${lib.getExe pkgs.xmodmap} -e "clear Lock"
+      '';
     })
     (mkIf (cfg.enable && cfg.xcompose.enable) {
       services.xserver.xkb.options = "compose:${cfg.xcompose.key}";

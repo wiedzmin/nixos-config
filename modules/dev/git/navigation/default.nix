@@ -1,11 +1,14 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.dev.git.navigation;
-in
-{
+in {
   options = {
     dev.git.navigation = {
       enable = mkOption {

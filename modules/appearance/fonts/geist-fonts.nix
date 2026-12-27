@@ -1,9 +1,12 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # TODO: add `magnified` bool option, that will result in slightly incremented font sizes (for all fonts)
-
 let
   cfg = config.appearance.fonts.geist;
   user = config.attributes.mainUser.name;
@@ -13,7 +16,15 @@ let
     style = "Bold";
     size = 8;
   };
-  fontBeautified = baseFont // { family = "Geist Mono ${if beautify then "Nerd Font" else ""}"; };
+  fontBeautified =
+    baseFont
+    // {
+      family = "Geist Mono ${
+        if beautify
+        then "Nerd Font"
+        else ""
+      }";
+    };
   fontRofi = baseFont // { size = 9; };
   fontDunst = baseFont // { size = 9; };
   fontXresources = baseFont // { size = 12; };
@@ -21,8 +32,7 @@ let
   sizeKitty = 8.0;
   sizeXLFDLarge = 16;
   sizeFamilySizeLarge = 55;
-in
-{
+in {
   options = {
     appearance.fonts.geist = {
       enable = mkOption {
@@ -49,7 +59,7 @@ in
 
     wm.i3.statusbar.i3-rs.iconPadding = " ";
 
-    shell.core.variables = [{ TB_SELECTOR_FONT = makeFontStrColons baseFont; global = true; }];
+    shell.core.variables = [ { TB_SELECTOR_FONT = makeFontStrColons baseFont; global = true; } ];
     home-manager.users."${user}" = {
       programs.alacritty.settings.font = {
         normal = {

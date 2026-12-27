@@ -1,13 +1,16 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.history;
   user = config.attributes.mainUser.name;
-  toml = pkgs.formats.toml { };
-in
-{
+  toml = pkgs.formats.toml {};
+in {
   options = {
     history = {
       shell.enable = mkOption {
@@ -84,20 +87,25 @@ in
           workspaces = true;
           style = "compact";
         };
-      } // optionalAttrs (cfg.shell.backend == "mcfly") {
+      }
+      // optionalAttrs (cfg.shell.backend == "mcfly") {
         home.sessionVariables.MCFLY_RESULTS = builtins.toString cfg.shell.mcfly.resultsCount;
         home.sessionVariables.MCFLY_RESULTS_SORT = cfg.shell.mcfly.resultsSort;
-      } // optionalAttrs (cfg.shell.backend == "mcfly" && cfg.shell.mcfly.interfaceView != "TOP") {
+      }
+      // optionalAttrs (cfg.shell.backend == "mcfly" && cfg.shell.mcfly.interfaceView != "TOP") {
         home.sessionVariables.MCFLY_INTERFACE_VIEW = cfg.shell.mcfly.interfaceView;
-      } // optionalAttrs (cfg.shell.backend == "mcfly" && cfg.shell.mcfly.disableMenu) {
+      }
+      // optionalAttrs (cfg.shell.backend == "mcfly" && cfg.shell.mcfly.disableMenu) {
         home.sessionVariables.MCFLY_DISABLE_MENU = "TRUE";
       };
     })
     (mkIf (cfg.emacs.enable) {
-      assertions = [{
-        assertion = config.ide.emacs.core.enable;
-        message = "emacs/history: core configuration must be enabled.";
-      }];
+      assertions = [
+        {
+          assertion = config.ide.emacs.core.enable;
+          message = "emacs/history: core configuration must be enabled.";
+        }
+      ];
 
       ide.emacs.core.extraPackages = epkgs: [
         epkgs.recentf-ext

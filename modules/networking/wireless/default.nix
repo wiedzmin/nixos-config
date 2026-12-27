@@ -1,13 +1,16 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.ext.networking.wireless;
   user = config.attributes.mainUser.name;
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
-in
-{
+in {
   options = {
     ext.networking.wireless = {
       enable = mkOption {
@@ -31,7 +34,7 @@ in
       };
       ifacesMap = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "WLAN interface-to-device mapping";
       };
       wireless.driver = mkOption {
@@ -46,7 +49,7 @@ in
       };
       bluetooth.devices = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "Bluetooth devices metadata";
       };
       bluetooth.defaultHeadset = mkOption {
@@ -128,7 +131,10 @@ in
     })
     (mkIf (cfg.enable && cfg.tools.enable) { programs.wavemon.enable = true; })
     (mkIf (cfg.enable && cfg.wm.enable) {
-      programs.nm-applet.enable = if (config.wm.i3.enable || !config.attributes.wms.enabled) then true else false;
+      programs.nm-applet.enable =
+        if (config.wm.i3.enable || !config.attributes.wms.enabled)
+        then true
+        else false;
 
       home-manager.users."${user}" = {
         home.packages = with pkgs;
@@ -142,62 +148,70 @@ in
           float = true;
         }
       ];
-      wmCommon.keybindings.entries = optionals (cfg.backend == "networkmanager") [
-        ({
-          key = [ "Shift" "w" ];
-          mode = "network";
-        } // optionalAttrs (cfg.backend == "networkmanager") {
-          cmd = appTUICmd "nmtui" (lib.getExe' pkgs.networkmanager "nmtui") config.attributes.vt.default.traits.terminal.wrapper.template;
-        } // optionalAttrs (cfg.backend == "wireless") {
-          cmd = appTUICmd "wpa_cli" (lib.getExe' pkgs.wpa_supplicant "wpa_cli") config.attributes.vt.default.traits.terminal.wrapper.template;
-        })
-      ] ++ optionals (cfg.backend == "networkmanager" && cfg.wm.dmenu.enable) [{
-        key = [ "w" ];
-        cmd = ''${pkgs.runtimeShell} -l -c "exec ${lib.getExe pkgs.networkmanager_dmenu}"'';
-        mode = "network";
-      }] ++ optionals cfg.bluetooth.enable [
-        {
-          key = [ "b" ];
-          mode = "network";
-          cmd = "${lib.getExe pkgs.bzmenu} --launcher rofi"; #  FIXME: parameterize launcher somehow
-        }
-        {
-          key = [ "Shift" "b" ];
-          mode = "network";
-          cmd = appTUICmd "bluetuith" (lib.getExe pkgs.bluetuith) config.attributes.vt.default.traits.terminal.wrapper.template;
-        }
-        {
-          key = [ "h" ];
-          mode = "network";
-          cmd = "${lib.getExe' pkgs.bluez "bluetoothctl"} connect ${with cfg.bluetooth; devices.${defaultHeadset}}";
-        }
-        {
-          key = [ "Shift" "h" ];
-          mode = "network";
-          cmd = "${lib.getExe' pkgs.bluez "bluetoothctl"} disconnect ${with cfg.bluetooth; devices.${defaultHeadset}}";
-        }
-        {
-          key = [ "," ];
-          mode = "network";
-          cmd = "${lib.getExe' pkgs.bluez "bluetoothctl"} power off";
-        }
-        {
-          key = [ "." ];
-          mode = "network";
-          cmd = "${lib.getExe' pkgs.bluez "bluetoothctl"} power on";
-        }
-      ] ++ optionals (cfg.backend == "iwd") [
-        {
-          key = [ "i" ];
-          mode = "network";
-          cmd = lib.getExe pkgs.iwgtk;
-        }
-        {
-          key = [ "w" ];
-          mode = "network";
-          cmd = "${lib.getExe pkgs.iwmenu} --launcher rofi"; #  FIXME: parameterize launcher somehow
-        }
-      ];
+      wmCommon.keybindings.entries =
+        optionals (cfg.backend == "networkmanager") [
+          ({
+              key = [ "Shift" "w" ];
+              mode = "network";
+            }
+            // optionalAttrs (cfg.backend == "networkmanager") {
+              cmd = appTUICmd "nmtui" (lib.getExe' pkgs.networkmanager "nmtui") config.attributes.vt.default.traits.terminal.wrapper.template;
+            }
+            // optionalAttrs (cfg.backend == "wireless") {
+              cmd = appTUICmd "wpa_cli" (lib.getExe' pkgs.wpa_supplicant "wpa_cli") config.attributes.vt.default.traits.terminal.wrapper.template;
+            })
+        ]
+        ++ optionals (cfg.backend == "networkmanager" && cfg.wm.dmenu.enable) [
+          {
+            key = [ "w" ];
+            cmd = ''${pkgs.runtimeShell} -l -c "exec ${lib.getExe pkgs.networkmanager_dmenu}"'';
+            mode = "network";
+          }
+        ]
+        ++ optionals cfg.bluetooth.enable [
+          {
+            key = [ "b" ];
+            mode = "network";
+            cmd = "${lib.getExe pkgs.bzmenu} --launcher rofi"; #  FIXME: parameterize launcher somehow
+          }
+          {
+            key = [ "Shift" "b" ];
+            mode = "network";
+            cmd = appTUICmd "bluetuith" (lib.getExe pkgs.bluetuith) config.attributes.vt.default.traits.terminal.wrapper.template;
+          }
+          {
+            key = [ "h" ];
+            mode = "network";
+            cmd = "${lib.getExe' pkgs.bluez "bluetoothctl"} connect ${with cfg.bluetooth; devices.${defaultHeadset}}";
+          }
+          {
+            key = [ "Shift" "h" ];
+            mode = "network";
+            cmd = "${lib.getExe' pkgs.bluez "bluetoothctl"} disconnect ${with cfg.bluetooth; devices.${defaultHeadset}}";
+          }
+          {
+            key = [ "," ];
+            mode = "network";
+            cmd = "${lib.getExe' pkgs.bluez "bluetoothctl"} power off";
+          }
+          {
+            key = [ "." ];
+            mode = "network";
+            cmd = "${lib.getExe' pkgs.bluez "bluetoothctl"} power on";
+          }
+        ]
+        ++ optionals (cfg.backend == "iwd") [
+          {
+            key = [ "i" ];
+            mode = "network";
+            cmd = lib.getExe pkgs.iwgtk;
+          }
+          {
+            key = [ "w" ];
+            mode = "network";
+            cmd = "${lib.getExe pkgs.iwmenu} --launcher rofi"; #  FIXME: parameterize launcher somehow
+          }
+        ];
     })
     (mkIf (cfg.enable && config.attributes.debug.exposeScripts) {
       home-manager.users."${user}" = { home.packages = with pkgs; [ wifi-status ]; };

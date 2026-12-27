@@ -1,9 +1,12 @@
-{ config, lib, ... }:
-with lib;
-
-let cfg = config.appearance.emacs.themes.zenburn;
-in
 {
+  config,
+  lib,
+  ...
+}:
+with lib;
+let
+  cfg = config.appearance.emacs.themes.zenburn;
+in {
   options = {
     appearance.emacs.themes.zenburn = {
       enable = mkOption {

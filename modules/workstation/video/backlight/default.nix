@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.workstation.video.backlight;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     workstation.video.backlight = {
       enable = mkOption {
@@ -64,10 +67,12 @@ in
 
   config = mkMerge [
     (mkIf cfg.enable {
-      assertions = [{
-        assertion = cfg.redshift.latitude != "" && cfg.redshift.longitude != "";
-        message = "backlight/redshift: no location provided.";
-      }];
+      assertions = [
+        {
+          assertion = cfg.redshift.latitude != "" && cfg.redshift.longitude != "";
+          message = "backlight/redshift: no location provided.";
+        }
+      ];
 
       users.users."${user}".extraGroups = [ "video" ];
       hardware.acpilight.enable = true;

@@ -1,11 +1,14 @@
-{ config, lib, ... }:
-with lib;
-
 {
+  config,
+  lib,
+  ...
+}:
+with lib; {
   options = {
     hardware.heads._27U411A-B-HDMI = {
       EDID = mkOption {
         type = types.str;
+        # alejandra-disable-start
         default =
           "00ffffffffffff001e6dd95c36780000" +
           "03240103803c2278ea6015ab514b9d24" +
@@ -23,6 +26,7 @@ with lib;
           "56502100001a396c80a070381e403020" +
           "350056502100001a0000000000000000" +
           "000000000000000000000000000000bd";
+        # alejandra-disable-end
         description = "EDID value";
       };
       output = mkOption {

@@ -1,15 +1,18 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # TODO: https://github.com/graysky2/pulseaudio-ctl
 # TODO: https://gitlab.com/DamienCassou/rofi-pulse-select
 let
   cfg = config.workstation.sound;
   user = config.attributes.mainUser.name;
   inherit (config.wmCommon) prefix;
-in
-{
+in {
   options = {
     workstation.sound = {
       enable = mkOption {

@@ -1,17 +1,19 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # nsp>usbview|lsb-release
 # nsp>usbview npkg#usbview
 # nsp>lsb-release npkg#lsb-release
-
 let
   cfg = config.workstation.systemtraits;
   user = config.attributes.mainUser.name;
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
-in
-{
+in {
   options = {
     workstation.systemtraits = {
       enable = mkOption {

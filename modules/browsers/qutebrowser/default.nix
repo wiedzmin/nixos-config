@@ -1,7 +1,12 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.browsers.qutebrowser;
   user = config.attributes.mainUser.name;
@@ -9,14 +14,15 @@ let
   standardDesktopID = "org.qutebrowser.qutebrowser";
   windowedDesktopID = "org.custom.qutebrowser.windowed";
   nixpkgs-qb-fix = import inputs.nixpkgs-qb-fix {
-    config = config.nixpkgs.config // {
-      allowUnfree = true;
-      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
-    };
+    config =
+      config.nixpkgs.config
+      // {
+        allowUnfree = true;
+        permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+      };
     localSystem = { system = "x86_64-linux"; };
   };
-in
-{
+in {
   options = {
     browsers.qutebrowser = {
       enable = mkOption {
@@ -106,7 +112,7 @@ in
             (setq browse-url-qutebrowser-new-window-is-tab
               (string-suffix-p "tab\n" (f-read-text "${cfg.qbtarget.watchhfile}")))
             (setq browse-url-generic-program "${cfg.traits.command.binary}")
-            ${optionalString (cfg.traits.command.parameters != [ ]) "(setq browse-url-generic-args '(${appCmdParametersQuotedSpaced cfg.traits}))"})
+            ${optionalString (cfg.traits.command.parameters != []) "(setq browse-url-generic-args '(${appCmdParametersQuotedSpaced cfg.traits}))"})
         '';
         visible = false;
         internal = true;
@@ -150,14 +156,16 @@ in
   config = mkMerge [
     (mkIf cfg.enable {
       browsers.qutebrowser.traits = rec {
-        command = optionalAttrs (!cfg.useProxyBinary)
+        command =
+          optionalAttrs (!cfg.useProxyBinary)
           {
             binary = lib.getExe pkgs.qutebrowser;
             type = "browser";
-          } // optionalAttrs cfg.useProxyBinary {
-          binary = goBinPrefix config.dev.golang.goPath "qbcli";
-          parameters = [ "-oneshot" "open" "-url" ];
-        };
+          }
+          // optionalAttrs cfg.useProxyBinary {
+            binary = goBinPrefix config.dev.golang.goPath "qbcli";
+            parameters = [ "-oneshot" "open" "-url" ];
+          };
         wmClass = [ "qutebrowser" "qutebrowser" ];
       };
       nixpkgs.config.packageOverrides = _: {
@@ -224,7 +232,7 @@ in
         })
       ];
 
-      wmCommon = { autostart.entries = [{ cmd = "touch /tmp/qbtarget"; restart = true; }]; };
+      wmCommon = { autostart.entries = [ { cmd = "touch /tmp/qbtarget"; restart = true; } ]; };
 
       wm.i3.statusbar.i3-rs.customBlocks = [
         {
@@ -288,11 +296,12 @@ in
                   policy.images = "smart";
                   policy.page = "smart";
                   threshold.background = 128;
-                } // optionalAttrs
-                  (cfg.darkmode.algorithm == "lightness-hsl" || cfg.darkmode.algorithm == "brightness-rgb")
-                  {
-                    contrast = -2.5e-2; # 0.0 0.5 0.9 1.0
-                  };
+                }
+                // optionalAttrs
+                (cfg.darkmode.algorithm == "lightness-hsl" || cfg.darkmode.algorithm == "brightness-rgb")
+                {
+                  contrast = -2.5e-2; # 0.0 0.5 0.9 1.0
+                };
               };
             };
             completion = {
@@ -314,7 +323,7 @@ in
               geolocation = "ask";
               headers = {
                 do_not_track = true;
-                custom = { };
+                custom = {};
                 accept_language = "en-US,en";
               };
               javascript.enabled = true;
@@ -361,8 +370,7 @@ in
                 "\\\\b(>>|»)\\\\b"
                 "\\\\bcontinue\\\\b"
               ];
-              prev_regexes =
-                [ "\\\\bprev(ious)?\\\\b" "\\\\bback\\\\b" "\\\\bolder\\\\b" "\\\\b[<←≪]\\\\b" "\\\\b(<<|«)\\\\b" ];
+              prev_regexes = [ "\\\\bprev(ious)?\\\\b" "\\\\bback\\\\b" "\\\\bolder\\\\b" "\\\\b[<←≪]\\\\b" "\\\\b(<<|«)\\\\b" ];
               scatter = false;
               uppercase = false;
             };
@@ -443,121 +451,121 @@ in
               default = "100%";
             };
           };
-          keyBindings =
-            {
-              normal = {
-                "<Alt-,>" = "back";
-                "<Alt-.>" = "forward";
-                "<ctrl+shift+tab>" = "tab-prev";
-                "<ctrl+tab>" = "tab-next";
-                "b" = "cmd-set-text -s :tab-select";
-                "t" = "cmd-set-text -s :open -t";
-                "<Ctrl-Return>" = "selection-follow";
-                "<Ctrl-Shift-Return>" = "selection-follow -t";
-                "<Ctrl-F5>" = "reload -f";
-                "u" = "undo";
-                "U" = "undo --window";
-                "<F12>" = "inspector";
-                "<F5>" = "reload";
-                "Sh" = "open qute://history";
-                "Ss" = "open qute://settings";
-                "ct" = "open -t -- {clipboard}";
-                "cw" = "open -w -- {clipboard}";
-                "d" = "tab-close";
-                "g$" = "tab-focus last";
-                "g0" = "tab-focus 1";
-                "gc" = "tab-clone";
-                "gj" = "tab-move +";
-                "gk" = "tab-move -";
-                "go" = "spawn ${appBrowserCmd config.attributes.browser.fallback.traits} {url}";
-                "gw" = ''spawn emacsclient --eval '(eww "{url}")' '';
-                "ge" = "cmd-set-text :open {url}";
-                "gl" = "open {url:scheme}://${config.controlcenter.substitutions."lists.gnu.org"}{url:path}";
-                "gs" = "view-source";
-                "g." = "cmd-set-text -s :tab-give";
-                "g," = "cmd-set-text -s :tab-take";
-                "pt" = "open -t -- {primary}";
-                "pw" = "open -w -- {primary}";
-                "yy" = "yank";
-                "yd" = "yank domain";
-                "yM" = "spawn mpv {url}";
-                "yo" = "yank inline [[{url}][{title}]]";
-                "yp" = "yank pretty-url";
-                "yt" = "yank title";
-                ";;" = "hint links download";
-                ";I" = "hint images tab";
-                ";O" = "hint links fill :open -t -r {hint-url}";
-                ";R" = "hint --rapid links window";
-                ";b" = "hint all tab-bg";
-                ";d" = "hint links download";
-                ";f" = "hint all tab-fg";
-                ";h" = "hint all hover";
-                ";i" = "hint images";
-                ";c" = "hint images spawn yank-image {hint-url}";
-                ";o" = "hint links fill :open {hint-url}";
-                ";r" = "hint --rapid links tab-bg";
-                ";t" = "hint inputs";
-                ";v" = ''
-                  hint links spawn --detach mpv --ytdl-format="bestvideo[height<=1000][vcodec!=vp9]+bestaudio/best" --force-window yes {hint-url}'';
-                ";y" = "hint links yank";
-                "ad" = "download-cancel";
-                "cd" = "download-clear";
-                "gd" = "download";
-                "xp" = "spawn --userscript qute-keepassxc --key ${config.attributes.mainUser.gpgKeyID}";
-                "@" = "macro-run";
-                "\\\"" = "macro-run";
-                "AD" = "adblock-update";
-                "CH" = "history-clear";
-                "cr" = "config-source";
-                "sf" = "save";
-                "ws" = "config-write-py --force --defaults config.current.py";
-                "i" = "mode-enter insert";
-                "e" = "cmd-set-text \/rror loading http"; # NOTE: for searching url parts in windows, where renderer process was killed
-              } // optionalAttrs (cfg.emacsKeys.enable) {
-                "<Ctrl-s>" = "cmd-set-text /";
-                "<Ctrl-r>" = "cmd-set-text ?";
-                "<Ctrl-W>" = "tab-close";
-                "<Ctrl-g>" = "stop";
-                "<Ctrl-p>" = "tab-pin";
-                "<Ctrl-Shift-_>" = "undo";
-                "<Ctrl-u><Ctrl-Shift-_>" = "undo --window";
-                "<Ctrl-x><Ctrl-r>" = "config-source";
-                "<Ctrl-x>k" = "tab-close";
-                "<Ctrl-x>1" = "tab-only";
-                "<Ctrl-x>r" = "reload";
-                "<Alt-w>" = "yank";
-                "<Ctrl-u><Alt-w>d" = "yank domain";
-                "<Ctrl-u><Alt-w>p" = "yank pretty-url";
-                "<Ctrl-u><Alt-w>t" = "yank title";
-                "<Alt-x>" = "cmd-set-text :";
-                "<Alt-b>" = "back";
-                "<Alt-f>" = "forward";
-                "<Ctrl-e>" = "tab-next";
-                "<Ctrl-a>" = "tab-prev";
-                "<Ctrl-x><Ctrl-f>" = "cmd-set-text -s :open";
-                "<Ctrl-u><Ctrl-x><Ctrl-f>" = "cmd-set-text -s :open -t";
-                "<Alt-Shift-,>" = "scroll-to-perc 0";
-                "<Alt-Shift-.>" = "scroll-to-perc";
-                "<Ctrl-x><Ctrl-c>" = "quit";
-                "<Ctrl-x>e" = "cmd-set-text \/rror loading http"; # NOTE: for searching url parts in windows, where renderer process was killed
-                "<Alt-s>" = "hint all";
-                "<Ctrl-u><Alt-s>" = "hint all tab-bg";
-              };
-              insert = optionalAttrs (cfg.emacsKeys.enable) {
-                "<Ctrl-e>" = "edit-text";
-                "<Ctrl-y>" = "insert-text -- {clipboard}";
-                "<Shift-y>" = "insert-text -- {primary}";
-                "<Ctrl-Shift-k>" = "spawn --userscript qute-keepassxc --key ${config.attributes.mainUser.gpgKeyID}";
-              };
-              command = optionalAttrs (cfg.emacsKeys.enable) {
-                "<Ctrl-s>" = "search-next";
-                "<Ctrl-r>" = "search-prev";
-              };
-              prompt = optionalAttrs (cfg.emacsKeys.enable) {
-                "<Ctrl-s>" = "search-next";
-                "<Ctrl-r>" = "search-prev";
-              };
+          keyBindings = {
+            normal = {
+              "<Alt-,>" = "back";
+              "<Alt-.>" = "forward";
+              "<ctrl+shift+tab>" = "tab-prev";
+              "<ctrl+tab>" = "tab-next";
+              "b" = "cmd-set-text -s :tab-select";
+              "t" = "cmd-set-text -s :open -t";
+              "<Ctrl-Return>" = "selection-follow";
+              "<Ctrl-Shift-Return>" = "selection-follow -t";
+              "<Ctrl-F5>" = "reload -f";
+              "u" = "undo";
+              "U" = "undo --window";
+              "<F12>" = "inspector";
+              "<F5>" = "reload";
+              "Sh" = "open qute://history";
+              "Ss" = "open qute://settings";
+              "ct" = "open -t -- {clipboard}";
+              "cw" = "open -w -- {clipboard}";
+              "d" = "tab-close";
+              "g$" = "tab-focus last";
+              "g0" = "tab-focus 1";
+              "gc" = "tab-clone";
+              "gj" = "tab-move +";
+              "gk" = "tab-move -";
+              "go" = "spawn ${appBrowserCmd config.attributes.browser.fallback.traits} {url}";
+              "gw" = ''spawn emacsclient --eval '(eww "{url}")' '';
+              "ge" = "cmd-set-text :open {url}";
+              "gl" = "open {url:scheme}://${config.controlcenter.substitutions."lists.gnu.org"}{url:path}";
+              "gs" = "view-source";
+              "g." = "cmd-set-text -s :tab-give";
+              "g," = "cmd-set-text -s :tab-take";
+              "pt" = "open -t -- {primary}";
+              "pw" = "open -w -- {primary}";
+              "yy" = "yank";
+              "yd" = "yank domain";
+              "yM" = "spawn mpv {url}";
+              "yo" = "yank inline [[{url}][{title}]]";
+              "yp" = "yank pretty-url";
+              "yt" = "yank title";
+              ";;" = "hint links download";
+              ";I" = "hint images tab";
+              ";O" = "hint links fill :open -t -r {hint-url}";
+              ";R" = "hint --rapid links window";
+              ";b" = "hint all tab-bg";
+              ";d" = "hint links download";
+              ";f" = "hint all tab-fg";
+              ";h" = "hint all hover";
+              ";i" = "hint images";
+              ";c" = "hint images spawn yank-image {hint-url}";
+              ";o" = "hint links fill :open {hint-url}";
+              ";r" = "hint --rapid links tab-bg";
+              ";t" = "hint inputs";
+              ";v" = ''
+                hint links spawn --detach mpv --ytdl-format="bestvideo[height<=1000][vcodec!=vp9]+bestaudio/best" --force-window yes {hint-url}'';
+              ";y" = "hint links yank";
+              "ad" = "download-cancel";
+              "cd" = "download-clear";
+              "gd" = "download";
+              "xp" = "spawn --userscript qute-keepassxc --key ${config.attributes.mainUser.gpgKeyID}";
+              "@" = "macro-run";
+              "\\\"" = "macro-run";
+              "AD" = "adblock-update";
+              "CH" = "history-clear";
+              "cr" = "config-source";
+              "sf" = "save";
+              "ws" = "config-write-py --force --defaults config.current.py";
+              "i" = "mode-enter insert";
+              "e" = "cmd-set-text \/rror loading http"; # NOTE: for searching url parts in windows, where renderer process was killed
+            }
+            // optionalAttrs (cfg.emacsKeys.enable) {
+              "<Ctrl-s>" = "cmd-set-text /";
+              "<Ctrl-r>" = "cmd-set-text ?";
+              "<Ctrl-W>" = "tab-close";
+              "<Ctrl-g>" = "stop";
+              "<Ctrl-p>" = "tab-pin";
+              "<Ctrl-Shift-_>" = "undo";
+              "<Ctrl-u><Ctrl-Shift-_>" = "undo --window";
+              "<Ctrl-x><Ctrl-r>" = "config-source";
+              "<Ctrl-x>k" = "tab-close";
+              "<Ctrl-x>1" = "tab-only";
+              "<Ctrl-x>r" = "reload";
+              "<Alt-w>" = "yank";
+              "<Ctrl-u><Alt-w>d" = "yank domain";
+              "<Ctrl-u><Alt-w>p" = "yank pretty-url";
+              "<Ctrl-u><Alt-w>t" = "yank title";
+              "<Alt-x>" = "cmd-set-text :";
+              "<Alt-b>" = "back";
+              "<Alt-f>" = "forward";
+              "<Ctrl-e>" = "tab-next";
+              "<Ctrl-a>" = "tab-prev";
+              "<Ctrl-x><Ctrl-f>" = "cmd-set-text -s :open";
+              "<Ctrl-u><Ctrl-x><Ctrl-f>" = "cmd-set-text -s :open -t";
+              "<Alt-Shift-,>" = "scroll-to-perc 0";
+              "<Alt-Shift-.>" = "scroll-to-perc";
+              "<Ctrl-x><Ctrl-c>" = "quit";
+              "<Ctrl-x>e" = "cmd-set-text \/rror loading http"; # NOTE: for searching url parts in windows, where renderer process was killed
+              "<Alt-s>" = "hint all";
+              "<Ctrl-u><Alt-s>" = "hint all tab-bg";
             };
+            insert = optionalAttrs (cfg.emacsKeys.enable) {
+              "<Ctrl-e>" = "edit-text";
+              "<Ctrl-y>" = "insert-text -- {clipboard}";
+              "<Shift-y>" = "insert-text -- {primary}";
+              "<Ctrl-Shift-k>" = "spawn --userscript qute-keepassxc --key ${config.attributes.mainUser.gpgKeyID}";
+            };
+            command = optionalAttrs (cfg.emacsKeys.enable) {
+              "<Ctrl-s>" = "search-next";
+              "<Ctrl-r>" = "search-prev";
+            };
+            prompt = optionalAttrs (cfg.emacsKeys.enable) {
+              "<Ctrl-s>" = "search-next";
+              "<Ctrl-r>" = "search-prev";
+            };
+          };
           keyMappings = {
             "<Alt-б>" = "<Alt-,>";
             "<Alt-ю>" = "<Alt-.>";
@@ -648,7 +656,9 @@ in
           message = "browsers: qutebrowser: cannot be the default and fallback at the same time.";
         }
         {
-          assertion = !config.browsers.chromium.isDefault && !config.browsers.nyxt.isDefault
+          assertion =
+            !config.browsers.chromium.isDefault
+            && !config.browsers.nyxt.isDefault
             && !config.browsers.firefox.isDefault;
           message = "browsers: qutebrowser: there should be exactly one default.";
         }
@@ -660,12 +670,14 @@ in
       services.xserver.displayManager.sessionCommands = ''
         ${lib.getExe' pkgs.xdg-utils "xdg-settings"} set default-web-browser ${cfg.desktopID}.desktop
       '';
-      shell.core.variables = [{
-        TB_DEFAULT_BROWSER = appBrowserCmd cfg.traits;
-        TB_DEFAULT_BROWSER_SESSIONS_STORE = cfg.sessions.path;
-        TB_QUTEBROWSER_SESSIONS_KEEP_MINUTES = builtins.toString cfg.sessions.keepMinutes;
-        global = true;
-      }];
+      shell.core.variables = [
+        {
+          TB_DEFAULT_BROWSER = appBrowserCmd cfg.traits;
+          TB_DEFAULT_BROWSER_SESSIONS_STORE = cfg.sessions.path;
+          TB_QUTEBROWSER_SESSIONS_KEEP_MINUTES = builtins.toString cfg.sessions.keepMinutes;
+          global = true;
+        }
+      ];
 
       attributes.browser.default.traits = cfg.traits;
 
@@ -715,19 +727,21 @@ in
           message = "browsers: qutebrowser: cannot be the default and fallback at the same time.";
         }
         {
-          assertion = !config.browsers.chromium.isFallback && !config.browsers.nyxt.isFallback
+          assertion =
+            !config.browsers.chromium.isFallback
+            && !config.browsers.nyxt.isFallback
             && !config.browsers.firefox.isFallback;
           message = "browsers: qutebrowser: there should be exactly one fallback.";
         }
       ];
       attributes.browser.fallback.traits = cfg.traits;
 
-      shell.core.variables = [{ TB_FALLBACK_BROWSER = appBrowserCmd cfg.traits; global = true; }];
+      shell.core.variables = [ { TB_FALLBACK_BROWSER = appBrowserCmd cfg.traits; global = true; } ];
     })
     (mkIf (cfg.enable && cfg.sessions.backup.enable) {
       home-manager.users."${user}" = {
         home.activation.ensureQutebrowserSessionsPath = {
-          after = [ ];
+          after = [];
           before = [ "linkGeneration" ];
           data = "mkdir -p ${cfg.sessions.path}";
         };
@@ -746,7 +760,7 @@ in
       };
       systemd.user.timers."backup-current-session-qutebrowser" =
         renderTimer "Backup current qutebrowser session (tabs)" cfg.sessions.saveFrequency cfg.sessions.saveFrequency ""
-          false "";
+        false "";
     })
     (mkIf (cfg.enable && cfg.sessions.backup.enable && cfg.isDefault) {
       wmCommon.keybindings.entries = [

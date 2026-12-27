@@ -1,14 +1,17 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.dbms.pgsql;
   user = config.attributes.mainUser.name;
   hm = config.home-manager.users."${user}";
   inherit (hm.xdg) dataHome;
-in
-{
+in {
   options = {
     dbms.pgsql = {
       enable = mkOption {
@@ -29,7 +32,7 @@ in
       };
       pgcli.namedQueries = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "PgCLI named queries inventory.";
       };
     };
@@ -39,7 +42,7 @@ in
     (mkIf cfg.enable {
       home-manager.users."${user}" = {
         home.packages = with pkgs; [ pgcenter cfg.pgcli.package ];
-        xdg.configFile.".pgclirc".text = generators.toINI { } {
+        xdg.configFile.".pgclirc".text = generators.toINI {} {
           main = {
             asterisk_column_order = "table_order";
             auto_expand = "False";
@@ -97,7 +100,7 @@ in
             "selected" = "'#ffffff bg:#6666aa'";
             "system-toolbar" = "'noinherit bold'";
           };
-          "alias_dsn" = { };
+          "alias_dsn" = {};
           "data_formats" = {
             decimal = "";
             float = "";

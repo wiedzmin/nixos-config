@@ -1,15 +1,18 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.browsers.chromium;
   user = config.attributes.mainUser.name;
   standardDesktopID = "chromium";
   windowedDesktopID = "org.custom.chromium.windowed";
-  yaml = pkgs.formats.yaml { };
-in
-{
+  yaml = pkgs.formats.yaml {};
+in {
   options = {
     browsers.chromium = {
       enable = mkOption {
@@ -67,7 +70,7 @@ in
             :config
             (setq browse-url-browser-function 'browse-url-chromium)
             (setq browse-url-chromium-program "${cfg.traits.command.binary}")
-            ${optionalString (cfg.traits.command.parameters != [ ]) "(setq browse-url-chromium-arguments '(${appCmdParametersQuotedSpaced cfg.traits}))"})
+            ${optionalString (cfg.traits.command.parameters != []) "(setq browse-url-chromium-arguments '(${appCmdParametersQuotedSpaced cfg.traits}))"})
         '';
         visible = false;
         internal = true;
@@ -97,7 +100,8 @@ in
             # "ogfcmafjalglgifnmanfmnieipoejdcf" # uMatrix
             "oboonakemofpalcgghocfoadofidjkkk" # KeePassXC-Browser
             # "fngmhnnpilhplaeedifhccceomclgfbg" # EditThisCookie
-          ] ++ optionals cfg.keyboardCentric [
+          ]
+          ++ optionals cfg.keyboardCentric [
             "dbepggeogbaibhgnhhndojpepiihcmeb" # Vimium
             # "gfbliohnnapiefjpjlpjnehglfpaknnc" # Surfingkeys
           ];
@@ -147,7 +151,9 @@ in
     (mkIf (cfg.enable && cfg.isDefault) {
       assertions = [
         {
-          assertion = !config.browsers.firefox.isDefault && !config.browsers.nyxt.isDefault
+          assertion =
+            !config.browsers.firefox.isDefault
+            && !config.browsers.nyxt.isDefault
             && !config.browsers.qutebrowser.isDefault;
           message = "browsers: chromium: there should be exactly one default.";
         }
@@ -158,7 +164,7 @@ in
       services.xserver.displayManager.sessionCommands = ''
         ${lib.getExe' pkgs.xdg-utils "xdg-settings"} set default-web-browser ${cfg.desktopID}.desktop
       '';
-      shell.core.variables = [{ TB_DEFAULT_BROWSER = appBrowserCmd cfg.traits; global = true; }];
+      shell.core.variables = [ { TB_DEFAULT_BROWSER = appBrowserCmd cfg.traits; global = true; } ];
 
       attributes.browser.default.traits = cfg.traits;
 
@@ -167,13 +173,15 @@ in
     (mkIf (cfg.enable && cfg.isFallback) {
       assertions = [
         {
-          assertion = !config.browsers.firefox.isFallback && !config.browsers.nyxt.isFallback
+          assertion =
+            !config.browsers.firefox.isFallback
+            && !config.browsers.nyxt.isFallback
             && !config.browsers.qutebrowser.isFallback;
           message = "browsers: chromium: there should be exactly one fallback.";
         }
       ];
       attributes.browser.fallback.traits = cfg.traits;
-      shell.core.variables = [{ TB_FALLBACK_BROWSER = appBrowserCmd cfg.traits; global = true; }];
+      shell.core.variables = [ { TB_FALLBACK_BROWSER = appBrowserCmd cfg.traits; global = true; } ];
     })
   ];
 }

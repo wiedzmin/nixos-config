@@ -1,11 +1,14 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.ext.virtualization.docker.devdns;
-in
-{
+in {
   options = {
     ext.virtualization.docker.devdns = {
       enable = mkOption {
@@ -43,10 +46,12 @@ in
 
   config = mkMerge [
     (mkIf cfg.enable {
-      assertions = [{
-        assertion = config.ext.virtualization.docker.core.enable;
-        message = "virt/docker/devdns: enable docker/core first.";
-      }];
+      assertions = [
+        {
+          assertion = config.ext.virtualization.docker.core.enable;
+          message = "virt/docker/devdns: enable docker/core first.";
+        }
+      ];
 
       systemd.services."docker-devdns" = {
         description = "Dev DNS for docker containers";
@@ -70,7 +75,8 @@ in
           TimeoutStopSec = 120;
           Restart = "always";
         };
-      } // optionalAttrs (cfg.autoStart) {
+      }
+      // optionalAttrs (cfg.autoStart) {
         wantedBy = [ "multi-user.target" ];
       };
     })

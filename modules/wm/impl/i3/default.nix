@@ -1,26 +1,32 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.wm.i3;
   user = config.attributes.mainUser.name;
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
   nixpkgs-last-unbroken = import inputs.nixpkgs-last-unbroken {
-    config = config.nixpkgs.config // {
-      allowUnfree = true;
-      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
-    };
+    config =
+      config.nixpkgs.config
+      // {
+        allowUnfree = true;
+        permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+      };
     localSystem = { system = "x86_64-linux"; };
   };
   statusBarImplToCmd = {
     "py3" = "py3status";
     "i3-rs" = "i3status-rs";
   };
-  toml = pkgs.formats.toml { };
+  toml = pkgs.formats.toml {};
   inherit (config.wmCommon) prefix;
-in
-{
+in {
   options = {
     wm.i3 = {
       enable = mkOption {
@@ -170,7 +176,7 @@ in
       };
       statusbar.i3-rs.customBlocks = mkOption {
         type = with types; listOf attrs;
-        default = [ ];
+        default = [];
         description = "Statusbar custom blocks metadata";
       };
       statusbar.i3-rs.iconPadding = mkOption {
@@ -212,7 +218,7 @@ in
       };
       theme.i3status-rs = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "i3status-rust theming";
       };
       emacs.enable = mkOption {
@@ -230,281 +236,287 @@ in
           "Passthrough Mode - Press M+S+F11 to exit" = [ prefix "Shift" "F11" ];
           "scratchpad" = [ prefix "F8" ];
         };
-        keybindings.entries = (forEach [
-          {
-            key = [ prefix "Shift" "backspace" ];
-            cmd = "restart";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ "Control" "backslash" ];
-            cmd = "nop";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Left" ];
-            cmd = "focus left";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Down" ];
-            cmd = "focus down";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Up" ];
-            cmd = "focus up";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Right" ];
-            cmd = "focus right";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Shift" "Left" ];
-            cmd = "move left";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Shift" "Down" ];
-            cmd = "move down";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Shift" "Up" ];
-            cmd = "move up";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Shift" "Right" ];
-            cmd = "move right";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "bar" ];
-            cmd = "split h";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "minus" ];
-            cmd = "split v";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "f" ];
-            cmd = "fullscreen toggle";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Shift" "l" ];
-            cmd = "floating toggle";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Shift" "s" ];
-            cmd = "sticky toggle";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "grave" ];
-            cmd = "focus mode_toggle";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Shift" "t" ];
-            cmd = "split toggle";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Prior" ];
-            cmd = "focus parent";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Next" ];
-            cmd = "focus child";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "F12" ];
-            cmd = "kill";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ "s" ];
-            cmd = "layout stacking";
-            mode = "layout";
-            raw = true;
-          }
-          {
-            key = [ "t" ];
-            cmd = "layout tabbed";
-            mode = "layout";
-            raw = true;
-          }
-          {
-            key = [ prefix "semicolon" ];
-            cmd = "layout stacking";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "apostrophe" ];
-            cmd = "layout tabbed";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ "=" ];
-            cmd = lib.getExe pkgs.i3-balance-workspace;
-            mode = "resize";
-            sticky = true;
-          }
-          {
-            key = [ prefix "Shift" "bracketleft" ];
-            cmd = ''move workspace to output left'';
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Shift" "bracketright" ];
-            cmd = ''move workspace to output down'';
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Shift" "backslash" ];
-            cmd = ''move workspace to output right'';
-            mode = "root";
-            raw = true;
-          }
+        keybindings.entries =
+          (forEach [
+              {
+                key = [ prefix "Shift" "backspace" ];
+                cmd = "restart";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ "Control" "backslash" ];
+                cmd = "nop";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Left" ];
+                cmd = "focus left";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Down" ];
+                cmd = "focus down";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Up" ];
+                cmd = "focus up";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Right" ];
+                cmd = "focus right";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Shift" "Left" ];
+                cmd = "move left";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Shift" "Down" ];
+                cmd = "move down";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Shift" "Up" ];
+                cmd = "move up";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Shift" "Right" ];
+                cmd = "move right";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "bar" ];
+                cmd = "split h";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "minus" ];
+                cmd = "split v";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "f" ];
+                cmd = "fullscreen toggle";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Shift" "l" ];
+                cmd = "floating toggle";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Shift" "s" ];
+                cmd = "sticky toggle";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "grave" ];
+                cmd = "focus mode_toggle";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Shift" "t" ];
+                cmd = "split toggle";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Prior" ];
+                cmd = "focus parent";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Next" ];
+                cmd = "focus child";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "F12" ];
+                cmd = "kill";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ "s" ];
+                cmd = "layout stacking";
+                mode = "layout";
+                raw = true;
+              }
+              {
+                key = [ "t" ];
+                cmd = "layout tabbed";
+                mode = "layout";
+                raw = true;
+              }
+              {
+                key = [ prefix "semicolon" ];
+                cmd = "layout stacking";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "apostrophe" ];
+                cmd = "layout tabbed";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ "=" ];
+                cmd = lib.getExe pkgs.i3-balance-workspace;
+                mode = "resize";
+                sticky = true;
+              }
+              {
+                key = [ prefix "Shift" "bracketleft" ];
+                cmd = ''move workspace to output left'';
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Shift" "bracketright" ];
+                cmd = ''move workspace to output down'';
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Shift" "backslash" ];
+                cmd = ''move workspace to output right'';
+                mode = "root";
+                raw = true;
+              }
 
-          {
-            key = [ prefix "Shift" "equal" ];
-            cmd = ''move workspace to output up'';
-            mode = "root";
-            raw = true;
-          }
+              {
+                key = [ prefix "Shift" "equal" ];
+                cmd = ''move workspace to output up'';
+                mode = "root";
+                raw = true;
+              }
 
-          {
-            key = [ prefix "," ];
-            cmd = "layout toggle split";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "Shift" "," ];
-            cmd = "layout toggle stacking tabbed";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ prefix "0" ];
-            cmd = "layout toggle all";
-            mode = "root";
-            raw = true;
-          }
-          {
-            key = [ "Left" ];
-            cmd = "resize grow width 10 px or 10 ppt";
-            mode = "resize";
-            raw = true;
-            sticky = true;
-          }
-          {
-            key = [ "Down" ];
-            cmd = "resize shrink height 10 px or 10 ppt";
-            mode = "resize";
-            raw = true;
-            sticky = true;
-          }
-          {
-            key = [ "Up" ];
-            cmd = "resize grow height 10 px or 10 ppt";
-            mode = "resize";
-            raw = true;
-            sticky = true;
-          }
-          {
-            key = [ "Right" ];
-            cmd = "resize shrink width 10 px or 10 ppt";
-            mode = "resize";
-            raw = true;
-            sticky = true;
-          }
-          {
-            key = [ prefix "Shift" "F11" ];
-            cmd = ''mode "default"'';
-            mode = "Passthrough Mode - Press M+S+F11 to exit";
-            raw = true;
-          }
-          {
-            key = [ "h" ];
-            cmd = "move scratchpad";
-            mode = "scratchpad";
-            raw = true;
-          }
-          {
-            key = [ "m" ];
-            cmd = "[title=\"mpv$\"] scratchpad show";
-            mode = "scratchpad";
-            raw = true;
-          }
-          {
-            key = [ "s" ];
-            cmd = "scratchpad show";
-            mode = "scratchpad";
-            raw = true;
-          }
-          {
-            key = [ prefix "y" ];
-            cmd = "fullscreen disable; floating enable; resize set 40 ppt 40 ppt; sticky enable; move position 60 ppt 4 ppt";
-            mode = "root";
-            raw = true;
-          }
-        ]
-          (e: e // { wm = "i3"; })) ++ optionals (cfg.windowFocus.impl == "wmfocus") [
-          {
-            key = [ prefix "Tab" ];
-            cmd = ''${lib.getExe pkgs.wmfocus} --halign ${cfg.windowFocus.wmfocus.halign} --valign ${cfg.windowFocus.wmfocus.valign} --chars ${
-              config.workstation.input.core.hints.alphabet} --font ${
-                config.wmCommon.fonts.family.size.large} --textcolor "${cfg.windowFocus.wmfocus.textcolor}" --textcoloralt "${cfg.windowFocus.wmfocus.textcoloralt}"'';
-            mode = "root";
-          }
-        ] ++ optionals (cfg.windowFocus.impl == "easyfocus") [
-          {
-            key = [ prefix "Tab" ];
-            cmd = ''${lib.getExe pkgs.i3-easyfocus} --all --keys alpha --font "${config.wmCommon.fonts.xlfd.large}"'';
-            mode = "root";
-          }
-        ] ++ optionals (config.wmCommon.focus.list.useWMSpecific) [
-          {
-            key = [ "w" ];
-            cmd = lib.getExe pkgs.list-windows-i3;
-            mode = "select";
-          }
-        ];
+              {
+                key = [ prefix "," ];
+                cmd = "layout toggle split";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "Shift" "," ];
+                cmd = "layout toggle stacking tabbed";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ prefix "0" ];
+                cmd = "layout toggle all";
+                mode = "root";
+                raw = true;
+              }
+              {
+                key = [ "Left" ];
+                cmd = "resize grow width 10 px or 10 ppt";
+                mode = "resize";
+                raw = true;
+                sticky = true;
+              }
+              {
+                key = [ "Down" ];
+                cmd = "resize shrink height 10 px or 10 ppt";
+                mode = "resize";
+                raw = true;
+                sticky = true;
+              }
+              {
+                key = [ "Up" ];
+                cmd = "resize grow height 10 px or 10 ppt";
+                mode = "resize";
+                raw = true;
+                sticky = true;
+              }
+              {
+                key = [ "Right" ];
+                cmd = "resize shrink width 10 px or 10 ppt";
+                mode = "resize";
+                raw = true;
+                sticky = true;
+              }
+              {
+                key = [ prefix "Shift" "F11" ];
+                cmd = ''mode "default"'';
+                mode = "Passthrough Mode - Press M+S+F11 to exit";
+                raw = true;
+              }
+              {
+                key = [ "h" ];
+                cmd = "move scratchpad";
+                mode = "scratchpad";
+                raw = true;
+              }
+              {
+                key = [ "m" ];
+                cmd = "[title=\"mpv$\"] scratchpad show";
+                mode = "scratchpad";
+                raw = true;
+              }
+              {
+                key = [ "s" ];
+                cmd = "scratchpad show";
+                mode = "scratchpad";
+                raw = true;
+              }
+              {
+                key = [ prefix "y" ];
+                cmd = "fullscreen disable; floating enable; resize set 40 ppt 40 ppt; sticky enable; move position 60 ppt 4 ppt";
+                mode = "root";
+                raw = true;
+              }
+            ]
+            (e: e // { wm = "i3"; }))
+          ++ optionals (cfg.windowFocus.impl == "wmfocus") [
+            {
+              key = [ prefix "Tab" ];
+              cmd = ''${lib.getExe pkgs.wmfocus} --halign ${cfg.windowFocus.wmfocus.halign} --valign ${cfg.windowFocus.wmfocus.valign} --chars ${
+                  config.workstation.input.core.hints.alphabet
+                } --font ${
+                  config.wmCommon.fonts.family.size.large
+                } --textcolor "${cfg.windowFocus.wmfocus.textcolor}" --textcoloralt "${cfg.windowFocus.wmfocus.textcoloralt}"'';
+              mode = "root";
+            }
+          ]
+          ++ optionals (cfg.windowFocus.impl == "easyfocus") [
+            {
+              key = [ prefix "Tab" ];
+              cmd = ''${lib.getExe pkgs.i3-easyfocus} --all --keys alpha --font "${config.wmCommon.fonts.xlfd.large}"'';
+              mode = "root";
+            }
+          ]
+          ++ optionals (config.wmCommon.focus.list.useWMSpecific) [
+            {
+              key = [ "w" ];
+              cmd = lib.getExe pkgs.list-windows-i3;
+              mode = "select";
+            }
+          ];
       };
 
       navigation.bookmarks.entries = {
@@ -548,12 +560,15 @@ in
 
             ${cfg.settings}
             ${bindkeysI3 config.wmCommon.keybindings.entries config.wmCommon.modeBindings cfg.modeExitBindings
-            config.wmCommon.workspaces config.controlcenter.commandsDebugLogRoot}
+              config.wmCommon.workspaces
+              config.controlcenter.commandsDebugLogRoot}
             ${mkWorkspacesI3 config.wmCommon.workspaces prefix}
 
             ${optionalString (cfg.windowRules.method == "internal")
-              (with config.wmCommon; genPlacementRulesI3
-                (windowRulesFromBookmarks config.navigation.bookmarks.entries ++ wsMapping.rules) workspaces)}
+              (with config.wmCommon;
+                genPlacementRulesI3
+                (windowRulesFromBookmarks config.navigation.bookmarks.entries ++ wsMapping.rules)
+                workspaces)}
 
             for_window [class="Rofi"] floating enable
 
@@ -568,12 +583,12 @@ in
 
             ${lib.concatStringsSep "\n"
               (lib.forEach (builtins.filter (e: !builtins.hasAttr "restart" e || (builtins.hasAttr "restart" e && !e.restart))
-                config.wmCommon.autostart.entries)
+                  config.wmCommon.autostart.entries)
                 (e: "exec --no-startup-id ${e.cmd}"))}
 
             ${lib.concatStringsSep "\n"
               (lib.forEach (builtins.filter (e: builtins.hasAttr "restart" e && e.restart)
-                config.wmCommon.autostart.entries)
+                  config.wmCommon.autostart.entries)
                 (e: "exec_always --no-startup-id ${e.cmd}"))}
 
             ${optionalString (cfg.theme.client != "") cfg.theme.client}
@@ -581,12 +596,12 @@ in
             bar {
                 position bottom
                 ${lib.concatStringsSep "\n${mkIndent 4}"
-                  (lib.forEach
-                    (lib.reverseList
-                      (lib.sortOn
-                        builtins.stringLength
-                        (lib.uniqueStrings config.wmCommon.statusbar.outputs)))
-                    (o: "tray_output ${o}"))}
+              (lib.forEach
+                (lib.reverseList
+                  (lib.sortOn
+                    builtins.stringLength
+                    (lib.uniqueStrings config.wmCommon.statusbar.outputs)))
+                (o: "tray_output ${o}"))}
                 mode dock
                 modifier ${prefix}
                 workspace_buttons yes
@@ -594,14 +609,15 @@ in
                 font ${config.wmCommon.fonts.statusbar}
                 status_command ${statusBarImplToCmd."${cfg.statusbar.impl}"}
                 ${optionalString (cfg.theme.bar != "") ''
-                colors {
-                ${cfg.theme.bar}
-                ${mkIndent 4}}''}
+              colors {
+              ${cfg.theme.bar}
+              ${mkIndent 4}}''}
                 bindsym button4 nop
                 bindsym button5 nop
             }
           '';
-        } // optionalAttrs (cfg.statusbar.impl == "py3") {
+        }
+        // optionalAttrs (cfg.statusbar.impl == "py3") {
           "i3status/config".text = ''
             general {
               colors = true
@@ -649,76 +665,83 @@ in
               layouts = ['us', 'ru']
             }
           '';
-        } // lib.optionalAttrs (cfg.statusbar.impl == "i3-rs") {
+        }
+        // lib.optionalAttrs (cfg.statusbar.impl == "i3-rs") {
           "i3status-rust/config.toml".source = toml.generate "config.toml" ({
-            icons = {
-              icons = "material-nf";
-            };
-            block = [
-              {
-                block = "cpu";
-                interval = 1;
-                format = " $icon $utilization ";
-                format_alt = " $icon $barchart $frequency{ $boost|} ";
-              }
-              {
-                block = "load";
-                interval = 1;
-                format = " $icon ${cfg.statusbar.i3-rs.iconPadding}$1m.eng(w:4) ";
-              }
-              ({
-                block = "memory";
-                format = " $icon ${cfg.statusbar.i3-rs.iconPadding}$mem_free.eng(w:3,u:B,p:M) ";
-                format_alt = " $icon ${cfg.statusbar.i3-rs.iconPadding}$mem_avail.eng(w:3,u:B,p:M) ";
-                interval = 5;
-                warning_mem = 80;
-                critical_mem = 95;
-              } // optionalAttrs (config.attributes.hardware.memory.swap.enable) {
-                warning_swap = 80;
-                critical_swap = 95;
-              })
-              {
-                block = "disk_space";
-                path = "/";
-                format = " $icon ${cfg.statusbar.i3-rs.iconPadding}$available ";
-                format_alt = " $icon ${cfg.statusbar.i3-rs.iconPadding}$available / $total ";
-                info_type = "available";
-                alert_unit = "GB";
-                alert = 10.0;
-                warning = 15.0;
-                interval = 20;
-              }
-              {
-                block = "net";
-                device = "wlan0";
-                format = " $icon ${cfg.statusbar.i3-rs.iconPadding}$ssid $signal_strength ";
-                format_alt = " $icon $device $frequency $bitrate $ip";
-                interval = 5;
-              }
-            ] ++ (mapAttrsToList
-              (vpn: meta: {
-                block = "service_status";
-                service = "openvpn-${vpn}";
-                active_format = " ${meta.title} 🔒";
-                inactive_format = " ${meta.title} 🔒";
-                active_state = "Good";
-                inactive_state = "Warning";
-              })
-              config.ext.networking.vpn.meta)
-            ++ [
-              ({
-                block = "battery";
-                format = " $icon ${cfg.statusbar.i3-rs.iconPadding}$percentage $time $power ";
-                missing_format = "";
-              } // optionalAttrs config.services.upower.enable {
-                driver = "upower";
-              } // optionalAttrs (with config; services.upower.enable && attributes.hardware.dmiSystemVersion == "ThinkPad X270") {
-                device = "DisplayDevice";
-              } // optionalAttrs (!config.services.upower.enable) {
-                driver = "sysfs";
-                device = "BAT0";
-              })
-            ] ++ lib.optionals true mapAttrsToList
+              icons = {
+                icons = "material-nf";
+              };
+              block = [
+                {
+                  block = "cpu";
+                  interval = 1;
+                  format = " $icon $utilization ";
+                  format_alt = " $icon $barchart $frequency{ $boost|} ";
+                }
+                {
+                  block = "load";
+                  interval = 1;
+                  format = " $icon ${cfg.statusbar.i3-rs.iconPadding}$1m.eng(w:4) ";
+                }
+                ({
+                    block = "memory";
+                    format = " $icon ${cfg.statusbar.i3-rs.iconPadding}$mem_free.eng(w:3,u:B,p:M) ";
+                    format_alt = " $icon ${cfg.statusbar.i3-rs.iconPadding}$mem_avail.eng(w:3,u:B,p:M) ";
+                    interval = 5;
+                    warning_mem = 80;
+                    critical_mem = 95;
+                  }
+                  // optionalAttrs (config.attributes.hardware.memory.swap.enable) {
+                    warning_swap = 80;
+                    critical_swap = 95;
+                  })
+                {
+                  block = "disk_space";
+                  path = "/";
+                  format = " $icon ${cfg.statusbar.i3-rs.iconPadding}$available ";
+                  format_alt = " $icon ${cfg.statusbar.i3-rs.iconPadding}$available / $total ";
+                  info_type = "available";
+                  alert_unit = "GB";
+                  alert = 10.0;
+                  warning = 15.0;
+                  interval = 20;
+                }
+                {
+                  block = "net";
+                  device = "wlan0";
+                  format = " $icon ${cfg.statusbar.i3-rs.iconPadding}$ssid $signal_strength ";
+                  format_alt = " $icon $device $frequency $bitrate $ip";
+                  interval = 5;
+                }
+              ]
+              ++ (mapAttrsToList
+                (vpn: meta: {
+                  block = "service_status";
+                  service = "openvpn-${vpn}";
+                  active_format = " ${meta.title} 🔒";
+                  inactive_format = " ${meta.title} 🔒";
+                  active_state = "Good";
+                  inactive_state = "Warning";
+                })
+                config.ext.networking.vpn.meta)
+              ++ [
+                ({
+                    block = "battery";
+                    format = " $icon ${cfg.statusbar.i3-rs.iconPadding}$percentage $time $power ";
+                    missing_format = "";
+                  }
+                  // optionalAttrs config.services.upower.enable {
+                    driver = "upower";
+                  }
+                  // optionalAttrs (with config; services.upower.enable && attributes.hardware.dmiSystemVersion == "ThinkPad X270") {
+                    device = "DisplayDevice";
+                  }
+                  // optionalAttrs (!config.services.upower.enable) {
+                    driver = "sysfs";
+                    device = "BAT0";
+                  })
+              ]
+              ++ lib.optionals true mapAttrsToList
               (d: m: {
                 block = "bluetooth";
                 mac = m;
@@ -726,52 +749,57 @@ in
                 disconnected_format = "";
               })
               config.ext.networking.wireless.bluetooth.devices
-            ++ [
-              {
-                block = "sound";
-                format = " $output_name{ $volume|} ";
-                headphones_indicator = true;
-                # FIXME: unhardcode mappings: rename devices, parameterize names and use them here
-                # see https://unix.stackexchange.com/questions/648666/rename-devices-in-pipewire for details
-                # see https://nixos.wiki/wiki/PipeWire for NixOS-specific information
-                mappings = {
-                  "alsa_output.pci-0000_00_1f.3.analog-stereo" = "🔈";
-                  "alsa_output.pci-0000_00_1b.0.analog-stereo" = "🎧";
-                  "bluez_sink.${macUnderscore config.ext.networking.wireless.bluetooth.defaultHeadset}.a2dp_sink" = "🎧";
-                };
-              }
-              {
-                block = "time";
-                interval = 60;
-                format = " $icon ${cfg.statusbar.i3-rs.iconPadding}$timestamp.datetime(f:'%a %d-%m-%Y %R', l:ru_RU) ";
-                timezone = config.time.timeZone;
-              }
-            ] ++ cfg.statusbar.i3-rs.customBlocks ++ [
-              {
-                block = "keyboard_layout";
-                driver = "kbddbus";
-                mappings = {
-                  "English (US)" = "en";
-                  "Russian (N/A)" = "ru";
-                };
-              }
-            ];
-          } // lib.optionalAttrs (cfg.theme.i3status-rs != "") {
-            theme = cfg.theme.i3status-rs;
-          });
+              ++ [
+                {
+                  block = "sound";
+                  format = " $output_name{ $volume|} ";
+                  headphones_indicator = true;
+                  # FIXME: unhardcode mappings: rename devices, parameterize names and use them here
+                  # see https://unix.stackexchange.com/questions/648666/rename-devices-in-pipewire for details
+                  # see https://nixos.wiki/wiki/PipeWire for NixOS-specific information
+                  mappings = {
+                    "alsa_output.pci-0000_00_1f.3.analog-stereo" = "🔈";
+                    "alsa_output.pci-0000_00_1b.0.analog-stereo" = "🎧";
+                    "bluez_sink.${macUnderscore config.ext.networking.wireless.bluetooth.defaultHeadset}.a2dp_sink" = "🎧";
+                  };
+                }
+                {
+                  block = "time";
+                  interval = 60;
+                  format = " $icon ${cfg.statusbar.i3-rs.iconPadding}$timestamp.datetime(f:'%a %d-%m-%Y %R', l:ru_RU) ";
+                  timezone = config.time.timeZone;
+                }
+              ]
+              ++ cfg.statusbar.i3-rs.customBlocks
+              ++ [
+                {
+                  block = "keyboard_layout";
+                  driver = "kbddbus";
+                  mappings = {
+                    "English (US)" = "en";
+                    "Russian (N/A)" = "ru";
+                  };
+                }
+              ];
+            }
+            // lib.optionalAttrs (cfg.theme.i3status-rs != "") {
+              theme = cfg.theme.i3status-rs;
+            });
         };
       };
     })
     (mkIf (cfg.enable && cfg.isDefault) {
-      assertions = [{
-        assertion = !config.wm.awesome.isDefault && !config.wm.qtile.isDefault && !config.wm.herbstluft.isDefault;
-        message = "i3: exactly one WM could be the default.";
-      }];
+      assertions = [
+        {
+          assertion = !config.wm.awesome.isDefault && !config.wm.qtile.isDefault && !config.wm.herbstluft.isDefault;
+          message = "i3: exactly one WM could be the default.";
+        }
+      ];
 
-      shell.core.variables = [{ CURRENT_WM = "i3"; global = true; emacs = true; }];
+      shell.core.variables = [ { CURRENT_WM = "i3"; global = true; emacs = true; } ];
 
       wmCommon = {
-        autostart.entries = [{ cmd = lib.getExe pkgs.i3-auto-layout; restart = true; }];
+        autostart.entries = [ { cmd = lib.getExe pkgs.i3-auto-layout; restart = true; } ];
       };
 
       workstation.systemtraits.instructions = ''

@@ -1,15 +1,18 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.ext.virtualization.core;
   user = config.attributes.mainUser.name;
   vdi2qcow2 = pkgs.writeShellScriptBin "vdi2qcow2" ''
     ${lib.getExe' pkgs.qemu "qemu-img"} convert -f vdi -O qcow2 $1 "''${1%.*}.qcow2"
   '';
-in
-{
+in {
   options = {
     ext.virtualization.core = {
       enable = mkOption {
@@ -61,12 +64,14 @@ in
       '';
 
       users.users."${user}".extraGroups = [ "libvirtd" ];
-      shell.core.variables = [{ LIBVIRT_DEFAULT_URI = "qemu:///system"; global = true; }];
+      shell.core.variables = [ { LIBVIRT_DEFAULT_URI = "qemu:///system"; global = true; } ];
 
-      wmCommon.wsMapping.rules = [{
-        class = "Virt-manager";
-        desktop = "tools"; # [ref:desktop_tools]
-      }];
+      wmCommon.wsMapping.rules = [
+        {
+          class = "Virt-manager";
+          desktop = "tools"; # [ref:desktop_tools]
+        }
+      ];
     })
     (mkIf (cfg.enable && config.completion.expansions.enable) {
       completion.expansions.espanso.matches = {

@@ -1,13 +1,16 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.workstation.video.transparency;
   user = config.attributes.mainUser.name;
   inherit (config.wmCommon) prefix;
-in
-{
+in {
   options = {
     workstation.video.transparency = {
       enable = mkOption {
@@ -17,7 +20,7 @@ in
       };
       opacityRules = mkOption {
         type = types.listOf types.str;
-        default = [ ];
+        default = [];
         description = "View <home-manager.services.picom.description>";
       };
       wm.enable = mkOption {

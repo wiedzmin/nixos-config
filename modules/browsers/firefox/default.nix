@@ -1,15 +1,18 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.browsers.firefox;
   user = config.attributes.mainUser.name;
   nurpkgs = pkgs.unstable.nur.repos;
   standardDesktopID = "firefox";
   windowedDesktopID = "org.custom.firefox.windowed";
-in
-{
+in {
   options = {
     browsers.firefox = {
       enable = mkOption {
@@ -50,7 +53,7 @@ in
             :config
             (setq browse-url-browser-function 'browse-url-firefox)
             (setq browse-url-firefox-program "${cfg.traits.command.binary}")
-            ${optionalString (cfg.traits.command.parameters != [ ]) "(setq browse-url-firefox-arguments '(${appCmdParametersQuotedSpaced cfg.traits}))"})
+            ${optionalString (cfg.traits.command.parameters != []) "(setq browse-url-firefox-arguments '(${appCmdParametersQuotedSpaced cfg.traits}))"})
         '';
         visible = false;
         internal = true;
@@ -165,18 +168,17 @@ in
       '';
 
       home-manager.users."${user}" = {
-        home.packages = with pkgs;
-          [
-            xsel # for firefox native clients
-            (makeDesktopItem {
-              name = windowedDesktopID;
-              type = "Application";
-              exec = "${appBrowserCmd cfg.traits} %U";
-              comment = "Firefox that opens links preferably in new windows";
-              desktopName = "Firefox";
-              categories = [ "Network" "WebBrowser" ];
-            })
-          ];
+        home.packages = with pkgs; [
+          xsel # for firefox native clients
+          (makeDesktopItem {
+            name = windowedDesktopID;
+            type = "Application";
+            exec = "${appBrowserCmd cfg.traits} %U";
+            comment = "Firefox that opens links preferably in new windows";
+            desktopName = "Firefox";
+            categories = [ "Network" "WebBrowser" ];
+          })
+        ];
         services.psd.browsers = [ cfg.psdToken ];
         programs.firefox = {
           enable = true;
@@ -203,7 +205,8 @@ in
                 "extensions.update.url" = "";
                 "lightweightThemes.selectedThemeID" = "firefox-compact-dark@mozilla.org";
                 "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
-              } // lib.optionalAttrs cfg.staging.enableSettings {
+              }
+              // lib.optionalAttrs cfg.staging.enableSettings {
                 # entries picked from https://github.com/ilya-fedin/user-js/blob/master/user.js
                 "browser.cache.disk.enable" = false;
                 "browser.cache.memory.enable" = false;
@@ -267,12 +270,11 @@ in
                 "security.sandbox.content.level" = 2;
                 "urlclassifier.trackingTable" = ""; # because 2nd layer list blocks google captcha, use 1st layer
               };
-              extensions.packages = with nurpkgs.rycee.firefox-addons;
-                [
-                  clearurls
-                  greasemonkey
-                  keepassxc-browser
-                ];
+              extensions.packages = with nurpkgs.rycee.firefox-addons; [
+                clearurls
+                greasemonkey
+                keepassxc-browser
+              ];
               userChrome = ''
                 #TabsToolbar { visibility: collapse !important; }
                 #titlebar { visibility: collapse !important; }
@@ -297,7 +299,9 @@ in
           message = "browsers: firefox: cannot be the default and fallback at the same time.";
         }
         {
-          assertion = !config.browsers.chromium.isDefault && !config.browsers.nyxt.isDefault
+          assertion =
+            !config.browsers.chromium.isDefault
+            && !config.browsers.nyxt.isDefault
             && !config.browsers.qutebrowser.isDefault;
           message = "browsers: firefox: there should be exactly one default.";
         }
@@ -313,12 +317,14 @@ in
 
       browsers.ext.emacs.browseUrlSetup = cfg.emacs.browseUrlSetup;
 
-      shell.core.variables = [{
-        TB_DEFAULT_BROWSER = appBrowserCmd cfg.traits;
-        TB_DEFAULT_BROWSER_SESSIONS_STORE = cfg.sessions.path;
-        TB_FIREFOX_SESSIONS_KEEP_MINUTES = builtins.toString cfg.sessions.keepMinutes;
-        global = true;
-      }];
+      shell.core.variables = [
+        {
+          TB_DEFAULT_BROWSER = appBrowserCmd cfg.traits;
+          TB_DEFAULT_BROWSER_SESSIONS_STORE = cfg.sessions.path;
+          TB_FIREFOX_SESSIONS_KEEP_MINUTES = builtins.toString cfg.sessions.keepMinutes;
+          global = true;
+        }
+      ];
 
       workstation.performance.warmup.paths = [ (homePrefix user ".mozilla") ];
 
@@ -333,19 +339,21 @@ in
           message = "browsers: firefox: cannot be the default and fallback at the same time.";
         }
         {
-          assertion = !config.browsers.chromium.isFallback && !config.browsers.nyxt.isFallback
+          assertion =
+            !config.browsers.chromium.isFallback
+            && !config.browsers.nyxt.isFallback
             && !config.browsers.qutebrowser.isFallback;
           message = "browsers: firefox: there should be exactly one fallback.";
         }
       ];
       attributes.browser.fallback.traits = cfg.traits;
 
-      shell.core.variables = [{ TB_FALLBACK_BROWSER = appBrowserCmd cfg.traits; global = true; }];
+      shell.core.variables = [ { TB_FALLBACK_BROWSER = appBrowserCmd cfg.traits; global = true; } ];
     })
     (mkIf (cfg.enable && cfg.sessions.backup.enable) {
       home-manager.users."${user}" = {
         home.activation.ensureFirefoxExportedSessionsPath = {
-          after = [ ];
+          after = [];
           before = [ "linkGeneration" ];
           data = "mkdir -p ${cfg.sessions.path}";
         };
@@ -357,7 +365,10 @@ in
           Type = "oneshot";
           Environment = [ "TB_FIREFOX_SESSIONS_KEEP_MINUTES=${builtins.toString cfg.sessions.keepMinutes}" ];
           ExecStart = ''${lib.getExe' nurpkgs.wiedzmin.toolbox "ffsessions"} --dumps-path ${cfg.sessions.path} dump ${
-              if cfg.sessions.keepHistory then "-k" else ""}'';
+              if cfg.sessions.keepHistory
+              then "-k"
+              else ""
+            }'';
           ExecStopPost = ''${lib.getExe' nurpkgs.wiedzmin.toolbox "ffsessions"} --dumps-path ${cfg.sessions.path} rotate'';
           StandardOutput = "journal";
           StandardError = "journal";
@@ -365,14 +376,17 @@ in
       };
       systemd.user.timers."backup-current-session-firefox" =
         renderTimer "Backup current firefox session (tabs)" cfg.sessions.saveFrequency cfg.sessions.saveFrequency ""
-          false "";
+        false "";
     })
     (mkIf (cfg.enable && cfg.sessions.backup.enable && cfg.isDefault) {
       wmCommon.keybindings.entries = [
         {
           key = [ "s" ];
           cmd = "${lib.getExe' nurpkgs.wiedzmin.toolbox "ffsessions"} --dumps-path ${cfg.sessions.path} dump ${
-              if cfg.sessions.keepHistory then "-k" else ""}";
+            if cfg.sessions.keepHistory
+            then "-k"
+            else ""
+          }";
           mode = "browser";
         }
         {

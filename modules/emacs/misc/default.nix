@@ -1,11 +1,14 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.ide.emacs.misc;
-in
-{
+in {
   options = {
     ide.emacs.misc = {
       enable = mkOption {

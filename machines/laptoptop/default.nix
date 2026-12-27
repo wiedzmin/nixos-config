@@ -1,11 +1,14 @@
-{ config, inputs, pkgs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
-
 let
   user = config.attributes.mainUser.name;
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
-in
-{
+in {
   imports = [
     "${inputs.nixos-hardware}/common/pc/ssd"
     ../../modules
@@ -29,7 +32,7 @@ in
     fsType = "vfat";
   };
 
-  swapDevices = [ ];
+  swapDevices = [];
 
   environment.etc.current-configuration.source = ../../.;
 
@@ -773,7 +776,13 @@ in
   home-manager = {
     useGlobalPkgs = true;
     users."${user}" = {
-      home.packages = with pkgs; [ xkb-switch ] ++ [ nurpkgs.dmenu-ng rofi /* NOTE: temp, until publishing upstream */ ];
+      home.packages = with pkgs;
+        [ xkb-switch ]
+        ++ [
+          nurpkgs.dmenu-ng
+          rofi
+          /* NOTE: temp, until publishing upstream */
+        ];
       xdg.enable = true;
       home.stateVersion = "26.05";
     };

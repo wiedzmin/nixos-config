@@ -1,8 +1,6 @@
-{ lib, ... }:
-let
+{ lib, ... }: let
   inherit (lib) mkOption types;
-in
-{
+in {
   options = {
     command.binary = mkOption {
       type = types.str;
@@ -15,7 +13,7 @@ in
     };
     command.parameters = mkOption {
       type = types.listOf types.str;
-      default = [ ];
+      default = [];
       description = "X application command parameters list";
     };
     terminal.wrapper.template = mkOption {
@@ -35,12 +33,12 @@ in
     };
     wmClass = mkOption {
       type = types.listOf types.str;
-      default = [ ];
+      default = [];
       description = "X window class, as stated by WM_CLASS property";
     };
     runtimeInputs = mkOption {
       type = types.listOf types.package;
-      default = [ ];
+      default = [];
       description = "Runtime inputs for selected application";
     };
   };

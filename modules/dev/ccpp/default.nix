@@ -1,13 +1,17 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with config.navigation.bookmarks.workspaces;
 with lib;
-
 let
   cfg = config.dev.ccpp;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     dev.ccpp = {
       enable = mkOption {
@@ -30,7 +34,7 @@ in
 
   config = mkMerge [
     (mkIf cfg.enable {
-      shell.core.variables = [{ _RR_TRACE_DIR = "${homePrefix user config.navigation.bookmarks.workspaces.globalRoot}/rr"; }];
+      shell.core.variables = [ { _RR_TRACE_DIR = "${homePrefix user config.navigation.bookmarks.workspaces.globalRoot}/rr"; } ];
       home-manager.users."${user}" = {
         home.packages = with pkgs; [ gdb rr ccls neocmakelsp ];
       };
@@ -52,16 +56,19 @@ in
       dev.navigation.projects.markers.root = [ "CMakeLists.txt" "Makefile" ];
     })
     (mkIf (cfg.enable && cfg.emacs.enable) {
-      ide.emacs.core.extraPackages = epkgs: [
-        epkgs.cmake-font-lock
-        epkgs.cmake-mode
-        epkgs.modern-cpp-font-lock
-      ] ++ optionals (!config.ide.emacs.core.treesitter.enable) [
-        epkgs.ccls
-      ];
-      ide.emacs.core.config = readSubstituted config inputs pkgs [ ./subst/common.nix ] [ ./elisp/common.el ] +
-        optionalString (!config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/non-ts.nix ] [ ./elisp/non-ts.el ]) +
-        optionalString (config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/ts.nix ] [ ./elisp/ts.el ]);
+      ide.emacs.core.extraPackages = epkgs:
+        [
+          epkgs.cmake-font-lock
+          epkgs.cmake-mode
+          epkgs.modern-cpp-font-lock
+        ]
+        ++ optionals (!config.ide.emacs.core.treesitter.enable) [
+          epkgs.ccls
+        ];
+      ide.emacs.core.config =
+        readSubstituted config inputs pkgs [ ./subst/common.nix ] [ ./elisp/common.el ]
+        + optionalString (!config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/non-ts.nix ] [ ./elisp/non-ts.el ])
+        + optionalString (config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/ts.nix ] [ ./elisp/ts.el ]);
       ide.emacs.completion.tempel.snippets = ''
         c-mode
 

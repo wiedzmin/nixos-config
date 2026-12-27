@@ -1,14 +1,18 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.dev.git.core;
   user = config.attributes.mainUser.name;
   hm = config.home-manager.users."${user}";
   inherit (hm.xdg) dataHome;
-in
-{
+in {
   options = {
     dev.git.core = {
       enable = mkOption {
@@ -87,7 +91,7 @@ in
             };
           };
           delta = {
-            enable = (cfg.pager == "delta");
+            enable = cfg.pager == "delta";
             enableGitIntegration = true;
             options = {
               dark = true;
@@ -110,9 +114,9 @@ in
               };
             };
           };
-          diff-so-fancy.enable = (cfg.pager == "diff-so-fancy");
+          diff-so-fancy.enable = cfg.pager == "diff-so-fancy";
           riff = {
-            enable = (cfg.pager == "riff");
+            enable = cfg.pager == "riff";
             enableGitIntegration = true;
           };
           mergiraf = {
@@ -144,10 +148,11 @@ in
         };
       };
 
-      attributes.gitPager.cmd = optionalString (cfg.pager == "delta") (lib.getExe pkgs.delta)
+      attributes.gitPager.cmd =
+        optionalString (cfg.pager == "delta") (lib.getExe pkgs.delta)
         + optionalString (cfg.pager == "diff-so-fancy") (lib.getExe pkgs.diff-so-fancy)
         + optionalString (cfg.pager == "riff") (lib.getExe' pkgs.riffdiff "riff");
-      shell.core.variables = [{ GIT_PAGER = config.attributes.gitPager.cmd; }];
+      shell.core.variables = [ { GIT_PAGER = config.attributes.gitPager.cmd; } ];
     })
     (mkIf (cfg.enable && config.completion.expansions.enable) {
       completion.expansions.espanso.matches = {
@@ -172,29 +177,30 @@ in
       };
     })
     (mkIf (cfg.enable && cfg.emacs.enable) {
-      ide.emacs.core.extraPackages = epkgs: [
-        epkgs.blamer
-        epkgs.git-modes
-        epkgs.magit
-        epkgs.magit-commit-mark
-        epkgs.magit-filenotify
-        epkgs.magit-popup # *
-      ] ++ optionals cfg.emacs.delta.enable epkgs.magit-delta;
-      ide.emacs.core.config = readSubstituted config inputs pkgs [ ./subst/core.nix ] [ ./elisp/core.el ]
+      ide.emacs.core.extraPackages = epkgs:
+        [
+          epkgs.blamer
+          epkgs.git-modes
+          epkgs.magit
+          epkgs.magit-commit-mark
+          epkgs.magit-filenotify
+          epkgs.magit-popup # *
+        ]
+        ++ optionals cfg.emacs.delta.enable epkgs.magit-delta;
+      ide.emacs.core.config =
+        readSubstituted config inputs pkgs [ ./subst/core.nix ] [ ./elisp/core.el ]
         + readSubstituted config inputs pkgs [ ./subst/navigation.nix ] [ ./elisp/navigation.el ]
         + optionalString cfg.emacs.delta.enable ''
-        (use-package magit-delta
-          :disabled
-          :hook (magit-mode-hook . magit-delta-mode))
-      '';
+          (use-package magit-delta
+            :disabled
+            :hook (magit-mode-hook . magit-delta-mode))
+        '';
       ide.emacs.core.customKeymaps = { "custom-git-map" = "C-'"; };
     })
   ];
 }
-
 # * it seems some magit-dependent packages yet depend on magit-popup in some path, so we introduced
 #   this explicit dependency and will keep it until transition to "transient" library is fully done
 #   by all affected packages. (or some other root cause of "magit-popup"" will pop up)
-
 # think of automation (maybe using existing tools) for providing branch name for Jira-managed (and
 # maybe not only) projects

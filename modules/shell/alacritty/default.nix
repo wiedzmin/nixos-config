@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.shell.vt.alacritty;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     shell.vt.alacritty = {
       enable = mkOption {
@@ -31,7 +34,10 @@ in
       };
       package = mkOption {
         type = types.package;
-        default = if cfg.graphics.enable then pkgs.alacritty-graphics else pkgs.alacritty;
+        default =
+          if cfg.graphics.enable
+          then pkgs.alacritty-graphics
+          else pkgs.alacritty;
       };
       socket = mkOption {
         type = types.str;
@@ -80,7 +86,8 @@ in
         };
       };
 
-      pim.timetracking.rules = mkArbttProgramTitleRule [ (appWindowClass cfg.traits) ]
+      pim.timetracking.rules =
+        mkArbttProgramTitleRule [ (appWindowClass cfg.traits) ]
         [ "(?:~|home/${user})/workspace/repos/([a-zA-Z0-9]*)/([a-zA-Z0-9]*)/([a-zA-Z0-9]*)/" ] "project:$1-$2-$3";
 
       shell.core.variables = [
@@ -109,10 +116,12 @@ in
               animation = "EaseOutExpo";
               duration = 0;
             };
-            mouse.bindings = [{
-              mouse = "Middle";
-              action = "PasteSelection";
-            }];
+            mouse.bindings = [
+              {
+                mouse = "Middle";
+                action = "PasteSelection";
+              }
+            ];
             selection = { semantic_escape_chars = '',│`|:"' ()[]{}<>''; };
             cursor = { style = "Beam"; };
             general.live_config_reload = true;
@@ -149,7 +158,7 @@ in
             },
         }, "${appName cfg.traits}")
       '';
-      wmCommon.autostart.entries = optionals cfg.autostart [{ cmd = cfg.traits.command.binary; }];
+      wmCommon.autostart.entries = optionals cfg.autostart [ { cmd = cfg.traits.command.binary; } ];
     })
     (mkIf (cfg.enable && cfg.isDefault) {
       assertions = [
@@ -165,7 +174,7 @@ in
 
       attributes.vt.default.traits = cfg.traits;
 
-      shell.core.variables = [{ TB_DEFAULT_VT = appBareTerminalCmd cfg.traits; global = true; }];
+      shell.core.variables = [ { TB_DEFAULT_VT = appBareTerminalCmd cfg.traits; global = true; } ];
     })
     (mkIf (cfg.enable && cfg.isFallback) {
       assertions = [
@@ -180,7 +189,7 @@ in
       ];
       attributes.vt.fallback.traits = cfg.traits;
 
-      shell.core.variables = [{ TB_FALLBACK_VT = appBareTerminalCmd cfg.traits; global = true; }];
+      shell.core.variables = [ { TB_FALLBACK_VT = appBareTerminalCmd cfg.traits; global = true; } ];
     })
   ];
 }

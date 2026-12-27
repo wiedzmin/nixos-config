@@ -1,19 +1,25 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.pim.timetracking;
   user = config.attributes.mainUser.name;
   nixpkgs-last-unbroken = import inputs.nixpkgs-last-unbroken {
-    config = config.nixpkgs.config // {
-      allowUnfree = true;
-      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
-    };
+    config =
+      config.nixpkgs.config
+      // {
+        allowUnfree = true;
+        permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+      };
     localSystem = { system = "x86_64-linux"; };
   };
-in
-{
+in {
   options = {
     pim.timetracking = {
       enable = mkOption {

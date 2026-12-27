@@ -1,17 +1,20 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # npkg#clapgrep
 # npkg#pipet
-
 # nsp>recode|rep-grep|ren-find|mmv-go|ugrep
 # nsp>recode npkg#recode
 # nsp>rep-grep npkg#rep-grep
 # nsp>ren-find npkg#ren-find
 # nsp>mmv-go npkg#mmv-go
 # nsp>ugrep npkg#ugrep
-
 let
   cfg = config.content.misc;
   user = config.attributes.mainUser.name;
@@ -69,8 +72,7 @@ let
       id = "3months";
     }
   ];
-in
-{
+in {
   options = {
     content.misc = {
       enable = mkOption {
@@ -367,7 +369,6 @@ in
                 }
               ];
             }
-
           ];
         };
       };
@@ -392,11 +393,13 @@ in
       };
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
-      wmCommon.wsMapping.rules = [{
-        class = "index";
-        desktop = "tools"; # [ref:desktop_tools]
-        activate = true;
-      }];
+      wmCommon.wsMapping.rules = [
+        {
+          class = "index";
+          desktop = "tools"; # [ref:desktop_tools]
+          activate = true;
+        }
+      ];
     })
     (mkIf (cfg.enable && config.navigation.bookmarks.enable) {
       navigation.bookmarks.entries = {

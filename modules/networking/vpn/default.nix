@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.ext.networking.vpn;
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
-in
-{
+in {
   options = {
     ext.networking.vpn = {
       enable = mkOption {
@@ -17,7 +20,7 @@ in
       meta = mkOption {
         type = types.attrs;
         description = "VPN metadata.";
-        default = { };
+        default = {};
       };
       wm.enable = mkOption {
         type = types.bool;

@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.dev.editorconfig;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     dev.editorconfig = {
       enable = mkOption {
@@ -16,7 +19,7 @@ in
       };
       rules = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "Editorconfig global rules";
       };
       basicRules = mkOption {
@@ -43,12 +46,15 @@ in
       home-manager.users."${user}" = {
         home.packages = with pkgs; [ editorconfig-checker ];
         home.file = {
-          "${config.navigation.bookmarks.workspaces.globalRoot}/.editorconfig".text = ''
-            root = true
+          "${config.navigation.bookmarks.workspaces.globalRoot}/.editorconfig".text =
+            ''
+              root = true
 
-          '' + generators.toINI { } ({
-            "*" = cfg.basicRules;
-          } // cfg.rules);
+            ''
+            + generators.toINI {} ({
+                "*" = cfg.basicRules;
+              }
+              // cfg.rules);
         };
       };
     })

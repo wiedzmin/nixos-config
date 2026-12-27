@@ -1,11 +1,14 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.dev.ml;
-in
-{
+in {
   options = {
     dev.ml = {
       enable = mkOption {
@@ -28,12 +31,15 @@ in
 
   config = mkMerge [
     (mkIf cfg.emacs.enable {
-      ide.emacs.core.extraPackages = epkgs: optionals (config.ide.emacs.core.treesitter.enable) [ epkgs.ocaml-ts-mode ]
+      ide.emacs.core.extraPackages = epkgs:
+        optionals (config.ide.emacs.core.treesitter.enable) [ epkgs.ocaml-ts-mode ]
         ++ optionals (!config.ide.emacs.core.treesitter.enable) [ epkgs.tuareg ];
       ide.emacs.core.config =
-        if config.ide.emacs.core.treesitter.enable then ''
+        if config.ide.emacs.core.treesitter.enable
+        then ''
           (use-package ocaml-ts-mode)
-        '' else ''
+        ''
+        else ''
           (use-package tuareg
             :mode ("\\.ml[4ilpy]?$" . tuareg-mode))
         '';

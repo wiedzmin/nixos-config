@@ -1,16 +1,18 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # nsp>gpg-tui|mkpasswd|paperkey|passphrase2pgp|senv|ssh-to-pgp
 # nsp>gpg-tui npkg#gpg-tui
 # nsp>mkpasswd npkg#mkpasswd
 # nsp>paperkey npkg#paperkey
-
 # nsp>passphrase2pgp npkg#passphrase2pgp
 # nsp>senv npkg#senv
 # nsp>ssh-to-pgp npkg#ssh-to-pgp
-
 let
   cfg = config.ext.security;
   user = config.attributes.mainUser.name;
@@ -18,14 +20,13 @@ let
   keepassxcObjectPath = "/keepassxc";
   messageMessageDest = "org.keepassxc.KeePassXC.MainWindow";
   mkKeepassXCDBusSendCommand = cmd: params:
-    "${lib.getExe' pkgs.dbus "dbus-send"} " +
-    "--print-reply " +
-    "--dest=${messageMessageDest} " +
-    "${keepassxcObjectPath} " +
-    "${messageMessageDest}.${cmd}${lib.optionalString
-      (params != [ ]) (" " + lib.concatStringsSep " " (lib.forEach params (p: ''string:"${p}"'')))}";
-in
-{
+    "${lib.getExe' pkgs.dbus "dbus-send"} "
+    + "--print-reply "
+    + "--dest=${messageMessageDest} "
+    + "${keepassxcObjectPath} "
+    + "${messageMessageDest}.${cmd}${lib.optionalString
+      (params != []) (" " + lib.concatStringsSep " " (lib.forEach params (p: ''string:"${p}"'')))}";
+in {
   options = {
     ext.security = {
       enable = mkOption {
@@ -56,10 +57,12 @@ in
       };
       keepassxc.globalAutotype = mkOption {
         type = types.attrs;
+        # alejandra-disable-start
         default = {
           key = 89 /* y */;
           modifiers = 201326592 /* Ctrl + Alt */;
         };
+        # alejandra-disable-end
         description = ''
           KeePassXC Global AutoType settings.
 
@@ -92,10 +95,12 @@ in
 
   config = mkMerge [
     (mkIf cfg.enable {
-      assertions = [{
-        assertion = cfg.pinentry.package != null;
-        message = "security: Must select exactly one pinentry package.";
-      }];
+      assertions = [
+        {
+          assertion = cfg.pinentry.package != null;
+          message = "security: Must select exactly one pinentry package.";
+        }
+      ];
 
       security = {
         sudo.wheelNeedsPassword = false;
@@ -115,7 +120,7 @@ in
         };
         keepassxc-lock = pkgs.writeShellApplication {
           name = "keepassxc-lock";
-          text = mkKeepassXCDBusSendCommand "lockAllDatabases" [ ];
+          text = mkKeepassXCDBusSendCommand "lockAllDatabases" [];
         };
         keepassxc-startup = pkgs.writeShellApplication {
           name = "keepassxc-startup";
@@ -128,7 +133,7 @@ in
         };
         rook-serve = pkgs.writeShellApplication {
           name = "rook-serve";
-          runtimeInputs = with pkgs; [ ];
+          runtimeInputs = with pkgs; [];
           text = with config.attributes.keepassxc; ''
             secret-tool lookup ${meta."mine".libsecretKV} | rook serve --detach --stdin ${meta."mine".path}
           '';
@@ -136,10 +141,12 @@ in
       };
 
       home-manager.users."${user}" = {
+        # alejandra-disable-start
         home.packages = with pkgs; [
-          gcr_4 /*# Provides org.gnome.keyring.SystemPrompter*/
+          gcr_4 /* Provides org.gnome.keyring.SystemPrompter*/
           libsecret
         ];
+        # alejandra-disable-end
         services.gnome-keyring.enable = true;
         programs.keepassxc = {
           enable = true;
@@ -150,7 +157,8 @@ in
               AutoGeneratePasswordForNewEntries = false;
               ConfigVersion = 2;
               MinimizeAfterUnlock = false;
-            } // (with cfg.keepassxc.globalAutotype; {
+            }
+            // (with cfg.keepassxc.globalAutotype; {
               GlobalAutoTypeKey = key;
               GlobalAutoTypeModifiers = modifiers;
             });
@@ -207,7 +215,7 @@ in
         };
         home.activation = {
           killGpgAgent = {
-            after = [ ];
+            after = [];
             before = [ "linkGeneration" ];
             data = "${lib.getExe' pkgs.gnupg "gpgconf"} --kill gpg-agent";
           };
@@ -228,15 +236,18 @@ in
       };
       workstation.lockscreen.commands.preLock = cfg.keepassxc.lockCommands;
       workstation.lockscreen.commands.postUnlock = cfg.keepassxc.unlockCommands;
-      wmCommon.autostart.entries = [{ cmd = lib.getExe pkgs.rook-serve; }] ++
-        optionals cfg.keepassxc.autostart [{ cmd = lib.getExe pkgs.keepassxc-startup; }];
+      wmCommon.autostart.entries =
+        [ { cmd = lib.getExe pkgs.rook-serve; } ]
+        ++ optionals cfg.keepassxc.autostart [ { cmd = lib.getExe pkgs.keepassxc-startup; } ];
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
       # TODO: generalize for multiple WMs
-      wmCommon.wsMapping.rules = optionals (config.wm.i3.popupDuringFullscreen != "leave_fullscreen") [{
-        class = ".*pinentry.*";
-        fullscreen = true;
-      }];
+      wmCommon.wsMapping.rules = optionals (config.wm.i3.popupDuringFullscreen != "leave_fullscreen") [
+        {
+          class = ".*pinentry.*";
+          fullscreen = true;
+        }
+      ];
 
       wmCommon.modeBindings = {
         "security" = [ prefix "s" ];
@@ -256,7 +267,7 @@ in
       ];
     })
     (mkIf (cfg.enable && cfg.emacs.enable) {
-      ide.emacs.core.config = (builtins.readFile ./elisp/security.el);
+      ide.emacs.core.config = builtins.readFile ./elisp/security.el;
     })
     (mkIf cfg.polkit.silentAuth {
       security.polkit.extraConfig = ''

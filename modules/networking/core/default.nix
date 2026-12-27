@@ -1,19 +1,19 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  ...
+}:
 with lib;
-
 # npkg#somo
-
 # nsp>anydesk|ipinfo|socat
 # nsp>anydesk npkg#anydesk
 # nsp>ipinfo npkg#ipinfo
 # nsp>socat npkg#socat
-
 let
   cfg = config.ext.networking.core;
   user = config.attributes.mainUser.name;
   inherit (config.wmCommon) prefix;
-in
-{
+in {
   options = {
     ext.networking.core = {
       enable = mkOption {
@@ -71,11 +71,13 @@ in
       wmCommon.modeBindings = {
         "network" = [ prefix "n" ];
       };
-      wmCommon.wsMapping.rules = [{
-        class = "Anydesk";
-        desktop = "tools"; # [ref:desktop_tools]
-        activate = true;
-      }];
+      wmCommon.wsMapping.rules = [
+        {
+          class = "Anydesk";
+          desktop = "tools"; # [ref:desktop_tools]
+          activate = true;
+        }
+      ];
     })
     (mkIf (cfg.enable && config.completion.expansions.enable) {
       completion.expansions.espanso.matches = {

@@ -1,6 +1,4 @@
-{ inputs, ... }:
-
-{
+{ inputs, ... }: {
   imports = [
     "${inputs.nixos-hardware}/common/gpu/intel/kaby-lake"
     "${inputs.nixos-hardware}/lenovo/thinkpad/x270"

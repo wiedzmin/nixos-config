@@ -1,7 +1,12 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # TODO: add options for styling (colorscheme, font) and relay these settings to `appearance` submodules
 # examples:
 # (define-configuration prompt-buffer
@@ -25,18 +30,15 @@ with lib;
 # #selection { background-color: 575757; color: white; }
 # .marked { background-color: darkgray; font-weight: bold; color: white; }
 # .selected { background-color: gray; color: white; }")))
-
 # ~/.local/share/nyxt/history/default.lisp - history
 # ~/.local/share/nyxt/sessions/default.lisp - sessions
-
 # TODO: play with customizations from https://github.com/bqv/rc/blob/d1aecf3d4243fadcf9874c23909160d808072674/users/browsers/nyxt/default.nix
 let
   cfg = config.browsers.nyxt;
   user = config.attributes.mainUser.name;
   standardDesktopID = "nyxt";
   customDesktopID = "org.custom.nyxt.custom";
-in
-{
+in {
   options = {
     browsers.nyxt = {
       enable = mkOption {
@@ -135,7 +137,9 @@ in
           message = "browsers: nyxt: cannot be the default and fallback at the same time.";
         }
         {
-          assertion = !config.browsers.chromium.isDefault && !config.browsers.qutebrowser.isDefault
+          assertion =
+            !config.browsers.chromium.isDefault
+            && !config.browsers.qutebrowser.isDefault
             && !config.browsers.firefox.isDefault;
           message = "browsers: nyxt: there should be exactly one default.";
         }
@@ -146,7 +150,7 @@ in
       services.xserver.displayManager.sessionCommands = ''
         ${lib.getExe' pkgs.xdg-utils "xdg-settings"} set default-web-browser ${cfg.desktopID}.desktop
       '';
-      shell.core.variables = [{ TB_DEFAULT_BROWSER = appBrowserCmd cfg.traits; global = true; }];
+      shell.core.variables = [ { TB_DEFAULT_BROWSER = appBrowserCmd cfg.traits; global = true; } ];
 
       attributes.browser.default.traits = cfg.traits;
 
@@ -159,21 +163,25 @@ in
           message = "browsers: nyxt: cannot be the default and fallback at the same time.";
         }
         {
-          assertion = !config.browsers.chromium.isFallback && !config.browsers.qutebrowser.isFallback
+          assertion =
+            !config.browsers.chromium.isFallback
+            && !config.browsers.qutebrowser.isFallback
             && !config.browsers.firefox.isFallback;
           message = "browsers: nyxt: there should be exactly one fallback.";
         }
       ];
       attributes.browser.fallback.traits = cfg.traits;
-      shell.core.variables = [{ TB_FALLBACK_BROWSER = appBrowserCmd cfg.traits; global = true; }];
+      shell.core.variables = [ { TB_FALLBACK_BROWSER = appBrowserCmd cfg.traits; global = true; } ];
     })
     (mkIf (cfg.enable && cfg.bookmarks.enable) {
       navigation.bookmarks.entries = {
-        "nyxt" = mkGithubBookmark "atlas-engineer" "nyxt" roots // {
-          tags = [ "nyxt" "repo" ];
-          browseWith = appBrowserCmd config.attributes.browser.default.traits;
-          transient = true;
-        };
+        "nyxt" =
+          mkGithubBookmark "atlas-engineer" "nyxt" roots
+          // {
+            tags = [ "nyxt" "repo" ];
+            browseWith = appBrowserCmd config.attributes.browser.default.traits;
+            transient = true;
+          };
         "nyxt/discourse" = {
           tags = [ "nyxt" "forum" ];
           url = "https://discourse.atlas.engineer/";

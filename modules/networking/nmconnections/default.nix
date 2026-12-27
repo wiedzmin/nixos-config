@@ -1,7 +1,11 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.ext.networking.nmconnections;
   wifiModule = types.submodule {
@@ -120,17 +124,17 @@ let
       };
       wifi = mkOption {
         type = types.nullOr wifiModule;
-        default = { };
+        default = {};
         description = "Generic WiFi settings";
       };
       wifiEap = mkOption {
         type = types.nullOr wifi802_1xModule;
-        default = { };
+        default = {};
         description = "802-1x settings";
       };
       l2vpn = mkOption {
         type = types.nullOr l2tpModule;
-        default = { };
+        default = {};
         description = "L2 VPN settings";
       };
       dns = mkOption {
@@ -150,8 +154,10 @@ let
       wifi-security = {
         auth-alg = "open";
         key-mgmt = attrs.keyManagement;
-      } // lib.optionalAttrs (attrs.keyManagement == "wpa-psk") { psk = attrs.password; };
-    } // lib.optionalAttrs (attrs.keyManagement == "wpa-eap") {
+      }
+      // lib.optionalAttrs (attrs.keyManagement == "wpa-psk") { psk = attrs.password; };
+    }
+    // lib.optionalAttrs (attrs.keyManagement == "wpa-eap") {
       inherit (eapAttrs) eap identity password phase2Auth;
     };
   genVPNAttrs = attrs: {
@@ -169,30 +175,31 @@ let
     vpn-secrets = { inherit (attrs) password; };
   };
   genNMConn = conn: {
-    text = lib.generators.toINI { } ({
-      connection = {
-        inherit (conn) id uuid type;
-        permissions = ""; # "user:alex3rd:;"
-      } // lib.optionalAttrs (conn.type == "vpn") { autoconnect = builtins.toString conn.l2vpn.autoconnect; }
-      // lib.optionalAttrs (conn.type == "wifi") { interface-name = conn.wifi.iface; };
-      ipv4 = {
-        inherit (conn) dns;
-        dns-search = "";
-        method = "auto";
-      };
-      ipv6 = {
-        addr-gen-mode = "stable-privacy";
-        dns-search = "";
-        ip6-privacy = "0";
-        method = "auto";
-      };
-      proxy = { };
-    } // lib.optionalAttrs (conn.type == "vpn") (genVPNAttrs conn.l2vpn)
-    // lib.optionalAttrs (conn.type == "wifi") (genWifiAttrs conn.wifi conn.wifiEap));
+    text = lib.generators.toINI {} ({
+        connection = {
+          inherit (conn) id uuid type;
+          permissions = ""; # "user:alex3rd:;"
+        }
+        // lib.optionalAttrs (conn.type == "vpn") { autoconnect = builtins.toString conn.l2vpn.autoconnect; }
+        // lib.optionalAttrs (conn.type == "wifi") { interface-name = conn.wifi.iface; };
+        ipv4 = {
+          inherit (conn) dns;
+          dns-search = "";
+          method = "auto";
+        };
+        ipv6 = {
+          addr-gen-mode = "stable-privacy";
+          dns-search = "";
+          ip6-privacy = "0";
+          method = "auto";
+        };
+        proxy = {};
+      }
+      // lib.optionalAttrs (conn.type == "vpn") (genVPNAttrs conn.l2vpn)
+      // lib.optionalAttrs (conn.type == "wifi") (genWifiAttrs conn.wifi conn.wifiEap));
     mode = "0600";
   };
-in
-{
+in {
   options = {
     ext.networking.nmconnections = {
       enable = mkOption {
@@ -202,7 +209,7 @@ in
       };
       connections = mkOption {
         type = types.listOf connModule;
-        default = [ ];
+        default = [];
         description = "Connections metadata";
       };
     };
@@ -212,18 +219,23 @@ in
     (mkIf cfg.enable {
       environment.etc = builtins.listToAttrs (lib.forEach
         (builtins.filter
-          (conn: (conn.type == "wifi" && conn.id != "" && conn.uuid != "" && conn.wifi.ssid != "" && conn.wifi.password != "") ||
-            (conn.type == "vpn" && conn.l2vpn.ipsec.psk != "" &&
-              conn.l2vpn.user != "" && conn.l2vpn.password != "" && conn.l2vpn.gateway != ""))
+          (conn:
+            (conn.type == "wifi" && conn.id != "" && conn.uuid != "" && conn.wifi.ssid != "" && conn.wifi.password != "")
+            || (conn.type == "vpn"
+              && conn.l2vpn.ipsec.psk != ""
+              && conn.l2vpn.user != ""
+              && conn.l2vpn.password != ""
+              && conn.l2vpn.gateway != ""))
           cfg.connections)
         (conn: lib.nameValuePair "NetworkManager/system-connections/${conn.id}.nmconnection" (genNMConn conn)));
     })
-    (mkIf ((builtins.filter (c: c.type == "vpn") cfg.connections) != [ ]) {
+    (mkIf ((builtins.filter (c: c.type == "vpn") cfg.connections) != []) {
       networking.networkmanager.enableStrongSwan = true;
       environment.etc = {
         "ipsec.secrets" = {
-          text = lib.concatStringsSep "\n" (lib.forEach (builtins.filter (c: c.type == "vpn") cfg.connections)
-            (conn: "${conn.l2vpn.gateway} : PSK ${conn.l2vpn.ipsec.psk}"));
+          text =
+            lib.concatStringsSep "\n" (lib.forEach (builtins.filter (c: c.type == "vpn") cfg.connections)
+              (conn: "${conn.l2vpn.gateway} : PSK ${conn.l2vpn.ipsec.psk}"));
           mode = "0600";
         };
       };

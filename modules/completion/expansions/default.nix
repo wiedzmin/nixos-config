@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.completion.expansions;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     completion.expansions = {
       enable = mkOption {
@@ -18,7 +21,7 @@ in
       expansions.entries = mkOption {
         type = types.listOf types.attrs;
         description = "Various expandable text snippets, mostly for development automation.";
-        default = [ ];
+        default = [];
       };
       espanso.toggleKey = mkOption {
         type = types.enum [
@@ -65,12 +68,12 @@ in
       };
       espanso.configs = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "Espanso per-app configs collection";
       };
       espanso.matches = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "Espanso per-app matches collection";
       };
       wm.enable = mkOption {
@@ -88,29 +91,32 @@ in
           enable = true;
           configs = {
             default = cfg.espanso.config.default;
-          } // cfg.espanso.configs;
+          }
+          // cfg.espanso.configs;
           matches = cfg.espanso.matches;
         };
         home.activation = {
           ensureEspansoConfigPath = {
-            after = [ ];
+            after = [];
             before = [ "linkGeneration" ];
             data = ''mkdir -p /home/alex3rd/.config/espanso/config'';
           };
           restartEspanso = {
             after = [ "linkGeneration" ];
-            before = [ ];
+            before = [];
             data = "${lib.getExe' pkgs.systemd "systemctl"} --user restart espanso.service";
           };
         };
       };
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
-      wmCommon.keybindings.entries = [{
-        key = [ "l" ];
-        cmd = appTUICmd "espanso" "${lib.getExe pkgs.espanso} log" config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
-        mode = "dev";
-      }];
+      wmCommon.keybindings.entries = [
+        {
+          key = [ "l" ];
+          cmd = appTUICmd "espanso" "${lib.getExe pkgs.espanso} log" config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
+          mode = "dev";
+        }
+      ];
     })
   ];
 }

@@ -65,111 +65,112 @@
     nixpkgs-qb-fix.url = "github:nixos/nixpkgs/39b5f66b5e5b20ccd09f8bb68dfb44126068fe94";
   };
 
-  outputs = { self, unstable, ... }@inputs:
-    let
-      lib = unstable.lib;
-      system = "x86_64-linux";
-      overlays = {
-        unstable = _: _: {
-          unstable = import inputs.unstable {
-            overlays = with inputs; [ emacs.overlay nur.overlay self.overlay ];
-            inherit system;
-          };
+  outputs = {
+    self,
+    unstable,
+    ...
+  } @ inputs: let
+    lib = unstable.lib;
+    system = "x86_64-linux";
+    overlays = {
+      unstable = _: _: {
+        unstable = import inputs.unstable {
+          overlays = with inputs; [ emacs.overlay nur.overlay self.overlay ];
+          inherit system;
         };
       };
-    in
-    rec {
-      overlay = import ./overlay.nix inputs;
+    };
+  in rec {
+    overlay = import ./overlay.nix inputs;
 
-      nixosConfigurations = {
-        laptoptop = lib.nixosSystem {
-          inherit system;
-          modules = [
-            {
-              nixpkgs.overlays = [
-                overlays.unstable
-                (_: old: {
-                  i3lock-color = old.i3lock-color.overrideAttrs (_: rec {
-                    version = "2.13.c.4";
-                    src = old.fetchFromGitHub {
-                      owner = "PandorasFox";
-                      repo = "i3lock-color";
-                      rev = version;
-                      sha256 = "sha256-bbjkvgSKD57sdOtPYGLAKpQoIsJnF6s6ySq4dTWC3tI=";
-                    };
+    nixosConfigurations = {
+      laptoptop = lib.nixosSystem {
+        inherit system;
+        modules = [
+          {
+            nixpkgs.overlays = [
+              overlays.unstable
+              (_: old: {
+                i3lock-color = old.i3lock-color.overrideAttrs (_: rec {
+                  version = "2.13.c.4";
+                  src = old.fetchFromGitHub {
+                    owner = "PandorasFox";
+                    repo = "i3lock-color";
+                    rev = version;
+                    sha256 = "sha256-bbjkvgSKD57sdOtPYGLAKpQoIsJnF6s6ySq4dTWC3tI=";
+                  };
+                  patches = [
+                    ./modules/workstation/lockscreen/patches/i3lock-color-pass-layout-switching.patch
+                    ./modules/workstation/lockscreen/patches/i3lock-color-pass-some-dunst-keybindings-through.patch
+                  ];
+                });
+                tabnine = old.tabnine.overrideAttrs (_: {
+                  installPhase = ''
+                    mkdir -p $out/bin
+                    cp $src $out/bin/TabNine
+                    chmod a+x $out/bin/TabNine
+                  '';
+                });
+                moor = old.moor.overrideAttrs (_: {
+                  postPatch = ''
+                    sed -i "s,^\trussiaNotSupported(),,g" cmd/moor/moor.go
+                    cat cmd/moor/moor.go
+                  '';
+                });
+                kitty-themes = old.kitty-themes.overrideAttrs (_: {
+                  postPatch = ''
+                    sed -i "s,^background                      #404040,background                      #313131,g" themes/zenburned.conf
+                    sed -i "s,^color0 #404040,color0 #313131,g" themes/zenburned.conf
+                    cat themes/zenburned.conf
+                  '';
+                });
+                vaapiIntel = old.vaapiIntel.override { enableHybridCodec = true; };
+                nyxt = let
+                  nyxt' = old.lispPackages.nyxt.overrideAttrs (_: {
                     patches = [
-                      ./modules/workstation/lockscreen/patches/i3lock-color-pass-layout-switching.patch
-                      ./modules/workstation/lockscreen/patches/i3lock-color-pass-some-dunst-keybindings-through.patch
+                      (old.fetchpatch {
+                        url = "https://github.com/atlas-engineer/nyxt/commit/0786ee9fd80bf47827b6a9858895663db8498d12.patch";
+                        sha256 = "sha256-lF5Ue6XhjfcqfXKpelUlVWlvl2Dq8IMNmCYZGYTdA38=";
+                      })
                     ];
                   });
-                  tabnine = old.tabnine.overrideAttrs (_: {
-                    installPhase = ''
-                      mkdir -p $out/bin
-                      cp $src $out/bin/TabNine
-                      chmod a+x $out/bin/TabNine
-                    '';
-                  });
-                  moor = old.moor.overrideAttrs (_: {
-                    postPatch = ''
-                      sed -i "s,^\trussiaNotSupported(),,g" cmd/moor/moor.go
-                      cat cmd/moor/moor.go
-                    '';
-                  });
-                  kitty-themes = old.kitty-themes.overrideAttrs (_: {
-                    postPatch = ''
-                      sed -i "s,^background                      #404040,background                      #313131,g" themes/zenburned.conf
-                      sed -i "s,^color0 #404040,color0 #313131,g" themes/zenburned.conf
-                      cat themes/zenburned.conf
-                    '';
-                  });
-                  vaapiIntel = old.vaapiIntel.override { enableHybridCodec = true; };
-                  nyxt =
-                    let
-                      nyxt' = old.lispPackages.nyxt.overrideAttrs (_: {
-                        patches = [
-                          (old.fetchpatch {
-                            url = "https://github.com/atlas-engineer/nyxt/commit/0786ee9fd80bf47827b6a9858895663db8498d12.patch";
-                            sha256 = "sha256-lF5Ue6XhjfcqfXKpelUlVWlvl2Dq8IMNmCYZGYTdA38=";
-                          })
-                        ];
-                      });
-                    in
-                    old.nyxt.overrideAttrs
-                      (_: { src = nyxt'; });
-                  kitty_grab = unstable.legacyPackages.${system}.applyPatches {
-                    patches = [ ./modules/shell/kitty/patches/fixed-ui-module-accessibility.patch ];
-                    name = "kitty_grab";
-                    src = inputs.kitty-grab;
-                  };
-                  kitty_search = unstable.legacyPackages.${system}.applyPatches {
-                    patches = [ ];
-                    name = "kitty_search";
-                    src = inputs.kitty-search;
-                  };
-                })
-              ];
-            }
-            (import ./machines/laptoptop)
-            inputs.home-manager.nixosModules.home-manager
-            inputs.unstable.nixosModules.notDetected
-          ];
-          specialArgs = { inherit inputs; };
-        };
-        momcat = lib.nixosSystem {
-          inherit system;
-          modules = [
-            { nixpkgs.overlays = [ overlays.unstable ]; }
-            (import ./machines/momcat)
-            inputs.home-manager.nixosModules.home-manager
-            inputs.unstable.nixosModules.notDetected
-          ];
-          specialArgs = { inherit inputs; };
-        };
+                in
+                  old.nyxt.overrideAttrs
+                  (_: { src = nyxt'; });
+                kitty_grab = unstable.legacyPackages.${system}.applyPatches {
+                  patches = [ ./modules/shell/kitty/patches/fixed-ui-module-accessibility.patch ];
+                  name = "kitty_grab";
+                  src = inputs.kitty-grab;
+                };
+                kitty_search = unstable.legacyPackages.${system}.applyPatches {
+                  patches = [];
+                  name = "kitty_search";
+                  src = inputs.kitty-search;
+                };
+              })
+            ];
+          }
+          (import ./machines/laptoptop)
+          inputs.home-manager.nixosModules.home-manager
+          inputs.unstable.nixosModules.notDetected
+        ];
+        specialArgs = { inherit inputs; };
       };
-
-      laptoptop = inputs.self.nixosConfigurations.laptoptop.config.system.build.toplevel;
-      momcat = inputs.self.nixosConfigurations.momcat.config.system.build.toplevel;
-
-      defaultPackage.x86_64-linux = nixosConfigurations.laptoptop.config.system.build.toplevel;
+      momcat = lib.nixosSystem {
+        inherit system;
+        modules = [
+          { nixpkgs.overlays = [ overlays.unstable ]; }
+          (import ./machines/momcat)
+          inputs.home-manager.nixosModules.home-manager
+          inputs.unstable.nixosModules.notDetected
+        ];
+        specialArgs = { inherit inputs; };
+      };
     };
+
+    laptoptop = inputs.self.nixosConfigurations.laptoptop.config.system.build.toplevel;
+    momcat = inputs.self.nixosConfigurations.momcat.config.system.build.toplevel;
+
+    defaultPackage.x86_64-linux = nixosConfigurations.laptoptop.config.system.build.toplevel;
+  };
 }

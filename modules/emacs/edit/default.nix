@@ -1,11 +1,15 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.ide.emacs.edit;
-in
-{
+in {
   options = {
     ide.emacs.edit = {
       enable = mkOption {
@@ -23,40 +27,46 @@ in
 
   config = mkMerge [
     (mkIf cfg.enable {
-      assertions = [{
-        assertion = config.ide.emacs.core.enable;
-        message = "emacs/edit: core configuration must be enabled.";
-      }];
-
-      ide.emacs.core.extraPackages = epkgs: [
-        epkgs.aggressive-indent
-        epkgs.drag-stuff
-        epkgs.edit-indirect
-        epkgs.evil-nerd-commenter
-        epkgs.focus
-        epkgs.highlight-numbers
-        epkgs.multiple-cursors
-        epkgs.region-bindings-mode
-        epkgs.shift-number
-        epkgs.smartparens
-        epkgs.string-inflection
-        epkgs.symbol-overlay
-        epkgs.symbol-overlay-mc
-        epkgs.undo-tree
-        epkgs.wgrep
-        epkgs.whole-line-or-region
-      ] ++ optionals (!config.ide.emacs.core.treesitter.enable && !config.pim.core.emacs.automation.enable) [
-        epkgs.expand-region
-      ] ++ optionals (config.ide.emacs.core.treesitter.enable && !config.pim.core.emacs.automation.enable) [
-        epkgs.expreg
-      ] ++ optionals (config.ide.emacs.core.treesitter.enable) [
-        epkgs.treesit-fold
+      assertions = [
+        {
+          assertion = config.ide.emacs.core.enable;
+          message = "emacs/edit: core configuration must be enabled.";
+        }
       ];
+
+      ide.emacs.core.extraPackages = epkgs:
+        [
+          epkgs.aggressive-indent
+          epkgs.drag-stuff
+          epkgs.edit-indirect
+          epkgs.evil-nerd-commenter
+          epkgs.focus
+          epkgs.highlight-numbers
+          epkgs.multiple-cursors
+          epkgs.region-bindings-mode
+          epkgs.shift-number
+          epkgs.smartparens
+          epkgs.string-inflection
+          epkgs.symbol-overlay
+          epkgs.symbol-overlay-mc
+          epkgs.undo-tree
+          epkgs.wgrep
+          epkgs.whole-line-or-region
+        ]
+        ++ optionals (!config.ide.emacs.core.treesitter.enable && !config.pim.core.emacs.automation.enable) [
+          epkgs.expand-region
+        ]
+        ++ optionals (config.ide.emacs.core.treesitter.enable && !config.pim.core.emacs.automation.enable) [
+          epkgs.expreg
+        ]
+        ++ optionals (config.ide.emacs.core.treesitter.enable) [
+          epkgs.treesit-fold
+        ];
       ide.emacs.core.config =
-        readSubstituted config inputs pkgs [ ./subst/edit.nix ] [ ./elisp/edit.el ] +
-        optionalString (!config.ide.emacs.core.treesitter.enable) (builtins.readFile ./elisp/non-ts.el) +
-        optionalString (config.ide.emacs.core.treesitter.enable) (builtins.readFile ./elisp/ts.el) +
-        optionalString (!config.ide.emacs.core.treesitter.enable && !config.pim.core.emacs.automation.enable) ''
+        readSubstituted config inputs pkgs [ ./subst/edit.nix ] [ ./elisp/edit.el ]
+        + optionalString (!config.ide.emacs.core.treesitter.enable) (builtins.readFile ./elisp/non-ts.el)
+        + optionalString (config.ide.emacs.core.treesitter.enable) (builtins.readFile ./elisp/ts.el)
+        + optionalString (!config.ide.emacs.core.treesitter.enable && !config.pim.core.emacs.automation.enable) ''
           (use-package expand-region
             :bind
             ("C-," . er/expand-region)
@@ -64,8 +74,8 @@ in
             :config
             (add-to-list 'expand-region-exclude-text-mode-expansions 'org-mode)
             (add-to-list 'expand-region-exclude-text-mode-expansions 'LaTeX-mode))
-        '' +
-        optionalString (config.ide.emacs.core.treesitter.enable && !config.pim.core.emacs.automation.enable) ''
+        ''
+        + optionalString (config.ide.emacs.core.treesitter.enable && !config.pim.core.emacs.automation.enable) ''
           (use-package expreg
             :bind
             ("C-," . expreg-expand)

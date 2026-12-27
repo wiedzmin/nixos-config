@@ -1,13 +1,16 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with config.navigation.bookmarks.workspaces;
 with lib;
-
 let
   cfg = config.pim.core;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     pim.core = {
       enable = mkOption {

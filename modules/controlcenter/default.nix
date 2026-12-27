@@ -1,20 +1,24 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # nsp>btop|fastfetch|inotify-info|sysz
 # nsp>btop npkg#btop
 # nsp>fastfetch npkg#fastfetch
 # nsp>inotify-info npkg#inotify-info
 # nsp>sysz npkg#sysz
 # nsp>xosd-xft npkg#xosd-xft
-
 let
   cfg = config.controlcenter;
   user = config.attributes.mainUser.name;
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
   inherit (config.wmCommon) prefix;
-  yaml = pkgs.formats.yaml { };
+  yaml = pkgs.formats.yaml {};
   lncThemeModule = types.submodule {
     options = {
       foregroundNormal = mkOption {
@@ -59,8 +63,7 @@ let
       };
     };
   };
-in
-{
+in {
   options = {
     controlcenter = {
       enable = mkOption {
@@ -149,12 +152,12 @@ in
         home.activation = {
           uncacheServices = {
             after = [ "linkGeneration" ];
-            before = [ ];
+            before = [];
             data = ''${lib.getExe' nurpkgs.toolbox "services"} --invalidate-cache'';
           };
           ensureDebugLogsRoot = {
             after = [ "linkGeneration" ];
-            before = [ ];
+            before = [];
             data = "mkdir -p ${cfg.commandsDebugLogRoot}";
           };
         };
@@ -231,7 +234,7 @@ in
         # (or something like this)
         home.activation.stop_lnc = {
           after = [ "linkGeneration" ];
-          before = [ ];
+          before = [];
           data = "${config.systemd.package}/bin/systemctl --user stop linux_notification_center.service || exit 0";
         };
       };
@@ -295,7 +298,7 @@ in
         };
         home.activation.stop_dunst = {
           after = [ "linkGeneration" ];
-          before = [ ];
+          before = [];
           data = "${config.systemd.package}/bin/systemctl --user stop dunst.service || exit 0";
         };
       };
@@ -355,7 +358,8 @@ in
           cmd = appTUICmd "htop" (lib.getExe pkgs.htop) config.attributes.vt.default.traits.terminal.wrapper.template;
           mode = "run";
         }
-      ] ++ optionals (cfg.launcher == "rofi") [
+      ]
+      ++ optionals (cfg.launcher == "rofi") [
         {
           key = [ "XF86Launch1" ];
           cmd = "${lib.getExe pkgs.rofi} -modi combi -show combi -combi-modi run#drun";
@@ -366,11 +370,15 @@ in
           cmd = "${lib.getExe pkgs.rofi} -modi combi -show combi -combi-modi run#drun";
           mode = "root";
         }
-      ] ++ optionals (cfg.launcher == "gmrun") [{
-        key = [ prefix "Shift" "p" ];
-        cmd = lib.getExe pkgs.gmrun;
-        mode = "root";
-      }] ++ optionals (cfg.notifications.backend == "dunst") [
+      ]
+      ++ optionals (cfg.launcher == "gmrun") [
+        {
+          key = [ prefix "Shift" "p" ];
+          cmd = lib.getExe pkgs.gmrun;
+          mode = "root";
+        }
+      ]
+      ++ optionals (cfg.notifications.backend == "dunst") [
         {
           key = [ "Control" "space" ];
           cmd = "${lib.getExe' pkgs.dunst "dunstctl"} close";
@@ -391,11 +399,14 @@ in
           cmd = "${lib.getExe' pkgs.dunst "dunstctl"} context";
           mode = "root";
         }
-      ] ++ optionals cfg.clipboard.enable [{
-        key = [ "c" ];
-        cmd = ''${lib.getExe pkgs.rofi} -modi "clipboard:greenclip print" -show clipboard'';
-        mode = "select";
-      }];
+      ]
+      ++ optionals cfg.clipboard.enable [
+        {
+          key = [ "c" ];
+          cmd = ''${lib.getExe pkgs.rofi} -modi "clipboard:greenclip print" -show clipboard'';
+          mode = "select";
+        }
+      ];
       wmCommon.wsMapping.rules = [
         {
           class = appWindowClass config.attributes.vt.default.traits;

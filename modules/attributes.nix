@@ -1,8 +1,5 @@
 { lib, ... }:
-
-with lib;
-
-{
+with lib; {
   options.attributes = {
     machine.name = mkOption {
       description = "Name of configuration under <config root>/machines";
@@ -80,7 +77,7 @@ with lib;
     };
     download.sortingRules = mkOption {
       type = types.attrs;
-      default = { };
+      default = {};
       description = "Rules for sorting downloaded content";
     };
     ebookreader.default.cmd = mkOption {
@@ -91,7 +88,7 @@ with lib;
     ebookreader.default.windowClass = mkOption {
       description = "Default ebook reader window class";
       type = types.listOf types.str;
-      default = [ ];
+      default = [];
     };
     ebookreader.fallback.cmd = mkOption {
       description = "Fallback ebook reader command";
@@ -101,7 +98,7 @@ with lib;
     ebookreader.fallback.windowClass = mkOption {
       description = "Fallback ebook reader window class";
       type = types.listOf types.str;
-      default = [ ];
+      default = [];
     };
     pager.cmd = mkOption {
       description = "Pager command";
@@ -239,7 +236,7 @@ with lib;
     };
     hardware.inputDevices.keyboard = mkOption {
       type = types.listOf types.str;
-      default = [ ];
+      default = [];
       example = literalExpression ''
         [
           "/dev/input/event3"
@@ -249,7 +246,7 @@ with lib;
     };
     hardware.inputDevices.mouse = mkOption {
       type = types.listOf types.str;
-      default = [ ];
+      default = [];
       example = literalExpression ''
         [
           "/dev/input/event16"
@@ -273,7 +270,7 @@ with lib;
     };
     transientPackages = mkOption {
       type = types.listOf types.package;
-      default = [ ];
+      default = [];
       example = literalExpression ''
         with pkgs; [
           hello
@@ -284,12 +281,12 @@ with lib;
     keepassxc.meta = mkOption {
       type = types.attrs;
       description = "Metadata for various KeePassXC databases";
-      default = { };
+      default = {};
     };
     keepassxc.gitCredentialsHelper.meta = mkOption {
       type = types.attrs;
       description = "`git-credentials-keepassxc` metadata";
-      default = { };
+      default = {};
     };
   };
 }

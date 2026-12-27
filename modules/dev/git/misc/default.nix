@@ -1,20 +1,21 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # <[github backup]> - <consult-ripgrep "/home/alex3rd/workspace/repos/github.com/NixOS/nixpkgs/" "github backup description">
-
 # nsp>gitleaks|gitnuro|mgitstatus|sourcegit
 # nsp>gitleaks npkg#gitleaks
 # nsp>gitnuro npkg#gitnuro
 # nsp>mgitstatus npkg#mgitstatus
 # nsp>sourcegit npkg#sourcegit
-
 let
   cfg = config.dev.git.misc;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     dev.git.misc = {
       enable = mkOption {
@@ -106,7 +107,7 @@ in
           };
         };
         home.activation.ensureWorktreesRoot = {
-          after = [ ];
+          after = [];
           before = [ "linkGeneration" ];
           data = "mkdir -p ${cfg.worktreesRoot}";
         };

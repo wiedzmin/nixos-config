@@ -1,14 +1,17 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.browsers.ext;
   user = config.attributes.mainUser.name;
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
   inherit (config.wmCommon) prefix;
-in
-{
+in {
   options = {
     browsers.ext = {
       enable = mkOption {
@@ -69,16 +72,19 @@ in
 
       pim.timetracking.rules =
         mkArbttProgramRule (with config.attributes.browser; [ default.traits.wmClass fallback.traits.wmClass ]) "activity:web"
-        + "\n" + mkArbttBrowserTitleRule [ "Gmail" ] "web:email" config.attributes.browser + "\n"
-        + mkArbttBrowserTitleRule [ "Google" "DuckDuckGo" ] "web:search" config.attributes.browser + "\n"
+        + "\n"
+        + mkArbttBrowserTitleRule [ "Gmail" ] "web:email" config.attributes.browser
+        + "\n"
+        + mkArbttBrowserTitleRule [ "Google" "DuckDuckGo" ] "web:search" config.attributes.browser
+        + "\n"
         + mkArbttBrowserTitleRule [ "wikipedia" ] "site:wikipedia" config.attributes.browser;
 
       home-manager.users."${user}".services.psd.enable = cfg.psd.enable;
     })
     (mkIf (cfg.enable && cfg.emacs.enable) {
       ide.emacs.core.config =
-        config.browsers.ext.emacs.browseUrlSetup +
-        builtins.readFile ./elisp/browsers-ext.el;
+        config.browsers.ext.emacs.browseUrlSetup
+        + builtins.readFile ./elisp/browsers-ext.el;
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
       wmCommon.modeBindings = {

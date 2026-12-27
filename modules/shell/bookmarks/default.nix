@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.shell.bookmarks;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     shell.bookmarks = {
       enable = mkOption {
@@ -32,7 +35,7 @@ in
       home-manager.users."${user}" = {
         home.activation = {
           populateShellBookmarks = {
-            after = [ ];
+            after = [];
             before = [ "linkGeneration" ];
             data = ''
               echo "${localBookmarksKVText config.navigation.bookmarks.entries}" > ${

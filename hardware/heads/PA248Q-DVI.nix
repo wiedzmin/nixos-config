@@ -1,11 +1,14 @@
-{ config, lib, ... }:
-with lib;
-
 {
+  config,
+  lib,
+  ...
+}:
+with lib; {
   options = {
     hardware.heads.PA248Q-DVI = {
       EDID = mkOption {
         type = types.str;
+        # alejandra-disable-start
         default =
           "00ffffffffffff000469b12401010101" +
           "0f17010380372378ea3d15a3544da027" +
@@ -15,6 +18,7 @@ with lib;
           "5311000a202020202020000000fc0050" +
           "413234380a20202020202020000000ff" +
           "0044344c4d51533034313530370a003e";
+        # alejandra-disable-end
         description = "EDID value";
       };
       output = mkOption {

@@ -1,27 +1,31 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # nsp>exiv2|mediainfo|imagemagick
 # nsp>exiv2 npkg#exiv2
 # nsp>mediainfo npkg#mediainfo
-
 let
   cfg = config.content.images;
   user = config.attributes.mainUser.name;
-  mkKeyValue = key: value:
-    let
-      mvalue =
-        if builtins.isBool value then
-          (if value then "True" else "False")
-        else
-          builtins.toString value;
-    in
-    "${key}=${mvalue}";
-  toINIColon = generators.toINI { mkKeyValue = generators.mkKeyValueDefault { } ":"; };
+  mkKeyValue = key: value: let
+    mvalue =
+      if builtins.isBool value
+      then
+        (
+          if value
+          then "True"
+          else "False"
+        )
+      else builtins.toString value;
+  in "${key}=${mvalue}";
+  toINIColon = generators.toINI { mkKeyValue = generators.mkKeyValueDefault {} ":"; };
   toINICustom = generators.toINI { inherit mkKeyValue; };
-in
-{
+in {
   options = {
     content.images = {
       enable = mkOption {
@@ -205,9 +209,9 @@ in
           PLUGINS = {
             print = "default";
           };
-          ALIASES = { };
+          ALIASES = {};
         };
-        xdg.configFile."vimiv/styles/custom".text = lib.generators.toINI { } {
+        xdg.configFile."vimiv/styles/custom".text = lib.generators.toINI {} {
           STYLE = {
             base00 = "#ffffff";
             base01 = "#e0e0e0";

@@ -1,6 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
-
 let
   profileName = "docked-office-dualhead";
   user = config.attributes.mainUser.name;
@@ -10,8 +13,7 @@ let
     "secondary" = config.hardware.heads.PA248Q-DVI;
     "tertiary" = config.hardware.heads.internal-x270-SL10M37887;
   };
-in
-{
+in {
   nixpkgs.config.packageOverrides = _: {
     "rescreen-${profileName}-i3" = pkgs.writeShellApplication {
       name = "rescreen-${profileName}-i3";

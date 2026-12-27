@@ -1,7 +1,10 @@
-{ config, lib, pkgs, ... }:
-with pkgs.unstable.commonutils;
-
 {
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+with pkgs.unstable.commonutils; {
   combyExcludes = lib.concatStringsSep "," config.dev.misc.comby.excludes;
   ditaaJar = "${pkgs.ditaa}/lib/ditaa.jar";
   plantumlJar = "${pkgs.plantuml}/lib/plantuml.jar";

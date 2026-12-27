@@ -1,10 +1,14 @@
-{ config, lib, inputs, pkgs, ... }:
+{
+  config,
+  lib,
+  inputs,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with config.navigation.bookmarks.workspaces;
 with lib;
-
 # <[debug linux]> - <consult-ripgrep "/home/alex3rd/workspace/repos/github.com/NixOS/nixpkgs/" "debug linux description">
-
 # nsp>jnettop|diffoscope|icdiff|patchutils|wiggle|xmldiff|pikchr|dfmt|fastmod|lnav|tagref|xh
 # nsp>jnettop npkg#jnettop
 # nsp>diffoscope npkg#diffoscope
@@ -19,26 +23,28 @@ with lib;
 # nsp>tagref npkg#tagref
 # nsp>xh npkg#xh
 # nsp>just npkg#just
-
 let
   cfg = config.dev.misc;
   user = config.attributes.mainUser.name;
   nixpkgs-idafree-pinned = import inputs.nixpkgs-idafree-pinned {
-    config = config.nixpkgs.config // {
-      allowUnfree = true;
-      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
-    };
+    config =
+      config.nixpkgs.config
+      // {
+        allowUnfree = true;
+        permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+      };
     localSystem = { system = "x86_64-linux"; };
   };
   nixpkgs-last-unbroken = import inputs.nixpkgs-last-unbroken {
-    config = config.nixpkgs.config // {
-      allowUnfree = true;
-      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
-    };
+    config =
+      config.nixpkgs.config
+      // {
+        allowUnfree = true;
+        permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+      };
     localSystem = { system = "x86_64-linux"; };
   };
-in
-{
+in {
   options = {
     dev.misc = {
       enable = mkOption {
@@ -57,7 +63,7 @@ in
       };
       timeTracking.extensions.dev = mkOption {
         type = types.attrsOf types.str;
-        default = { };
+        default = {};
         description = "File extensions to be considered dev-related";
       };
       timeTracking.sites.regexps = mkOption {
@@ -140,13 +146,19 @@ in
       emacs.lsp.packageName = mkOption {
         type = types.str;
         readOnly = true;
-        default = if cfg.emacs.lsp.impl == "lsp-mode" then "lsp-mode" else "eglot";
+        default =
+          if cfg.emacs.lsp.impl == "lsp-mode"
+          then "lsp-mode"
+          else "eglot";
         description = "Emacs package name of LSP client";
       };
       emacs.lsp.startFunction = mkOption {
         type = types.str;
         readOnly = true;
-        default = if cfg.emacs.lsp.impl == "lsp-mode" then "lsp-deferred" else "eglot-ensure";
+        default =
+          if cfg.emacs.lsp.impl == "lsp-mode"
+          then "lsp-deferred"
+          else "eglot-ensure";
         description = "Elisp function to use in major mode hooks for LSP client start";
       };
     };
@@ -154,14 +166,16 @@ in
 
   config = mkMerge [
     (mkIf cfg.enable {
-      shell.core.variables = [{ JUST_CHOOSER = cfg.just.chooserCmd; }];
+      shell.core.variables = [ { JUST_CHOOSER = cfg.just.chooserCmd; } ];
       home-manager.users."${user}" = {
         home.packages = with pkgs; [ code-maat nixpkgs-last-unbroken.comby cutter diffoscope nixpkgs-idafree-pinned.ida-free ];
         programs.rizin.enable = true;
       };
       pim.timetracking.rules =
         mkArbttProgramMapTitleRule (with config.attributes.browser; [ default.traits.wmClass fallback.traits.wmClass ])
-          cfg.timeTracking.extensions.dev + "\n" + mkArbttEmacsMapTitleRule cfg.timeTracking.extensions.dev;
+        cfg.timeTracking.extensions.dev
+        + "\n"
+        + mkArbttEmacsMapTitleRule cfg.timeTracking.extensions.dev;
       dev.editorconfig.rules = {
         "Makefile" = {
           indent_style = "tab";
@@ -211,32 +225,36 @@ in
       ];
     })
     (mkIf (cfg.enable && cfg.emacs.enable) {
-      ide.emacs.core.extraPackages = epkgs: [
-        epkgs."0x0"
-        epkgs.comby
-        epkgs.elmacro
-        epkgs.fic-mode
-        epkgs.hl-prog-extra
-        epkgs.jinja2-mode
-        epkgs.jq-format
-        epkgs.justl
-        epkgs.webpaste
-        epkgs.yaml-pro
-        epkgs.yaml-mode
-        epkgs.just-ts-mode
-      ] ++ lib.optionals (cfg.diagrams.enable) [
-        epkgs.blockdiag-mode
-        epkgs.graphviz-dot-mode
-        epkgs.pikchr-mode
-        epkgs.plantuml-mode
-      ] ++ lib.optionals (!config.ide.emacs.core.treesitter.enable) [
-        epkgs.just-mode
-        epkgs.lua-mode
-      ];
-      ide.emacs.core.config = lib.optionalString (!config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/non-ts.nix ] [ ./elisp/non-ts.el ]) +
-        lib.optionalString (config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/ts.nix ] [ ./elisp/ts.el ]) +
-        (readSubstituted config inputs pkgs [ ./subst/misc.nix ] [ ./elisp/misc.el ]) +
-        lib.optionalString cfg.diagrams.enable (readSubstituted config inputs pkgs [ ./subst/diagrams.nix ] [ ./elisp/diagrams.el ]);
+      ide.emacs.core.extraPackages = epkgs:
+        [
+          epkgs."0x0"
+          epkgs.comby
+          epkgs.elmacro
+          epkgs.fic-mode
+          epkgs.hl-prog-extra
+          epkgs.jinja2-mode
+          epkgs.jq-format
+          epkgs.justl
+          epkgs.webpaste
+          epkgs.yaml-pro
+          epkgs.yaml-mode
+          epkgs.just-ts-mode
+        ]
+        ++ lib.optionals (cfg.diagrams.enable) [
+          epkgs.blockdiag-mode
+          epkgs.graphviz-dot-mode
+          epkgs.pikchr-mode
+          epkgs.plantuml-mode
+        ]
+        ++ lib.optionals (!config.ide.emacs.core.treesitter.enable) [
+          epkgs.just-mode
+          epkgs.lua-mode
+        ];
+      ide.emacs.core.config =
+        lib.optionalString (!config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/non-ts.nix ] [ ./elisp/non-ts.el ])
+        + lib.optionalString (config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/ts.nix ] [ ./elisp/ts.el ])
+        + (readSubstituted config inputs pkgs [ ./subst/misc.nix ] [ ./elisp/misc.el ])
+        + lib.optionalString cfg.diagrams.enable (readSubstituted config inputs pkgs [ ./subst/diagrams.nix ] [ ./elisp/diagrams.el ]);
       ide.emacs.core.treesitter.grammars = {
         just = "https://github.com/IndianBoy42/tree-sitter-just";
       };
@@ -271,44 +289,54 @@ in
     })
     # TODO: consider making some kind of frontend for common functionality, e.g. renaming, etc. for both impls
     (mkIf (cfg.enable && cfg.emacs.enable && cfg.emacs.lsp.enable && cfg.emacs.lsp.impl == "lsp-mode") {
-      assertions = [{
-        assertion = config.ide.emacs.core.enable;
-        message = "dev/misc/emacs/lsp: core configuration must be enabled.";
-      }];
-
-      ide.emacs.core.extraPackages = epkgs: [
-        epkgs.lsp-mode
-        epkgs.lsp-ui
-      ] ++ optionals (config.ide.emacs.navigation.collections.backend == "consult") [
-        epkgs.consult-lsp
+      assertions = [
+        {
+          assertion = config.ide.emacs.core.enable;
+          message = "dev/misc/emacs/lsp: core configuration must be enabled.";
+        }
       ];
-      ide.emacs.core.config = builtins.readFile ./elisp/lsp-mode.el +
-        (optionalString (config.ide.emacs.navigation.collections.backend == "consult") (builtins.readFile ./elisp/consult.el));
+
+      ide.emacs.core.extraPackages = epkgs:
+        [
+          epkgs.lsp-mode
+          epkgs.lsp-ui
+        ]
+        ++ optionals (config.ide.emacs.navigation.collections.backend == "consult") [
+          epkgs.consult-lsp
+        ];
+      ide.emacs.core.config =
+        builtins.readFile ./elisp/lsp-mode.el
+        + (optionalString (config.ide.emacs.navigation.collections.backend == "consult") (builtins.readFile ./elisp/consult.el));
       home-manager.users."${user}" = {
         home.activation.ensureLspSessionDir = {
           # lsp-deferred fails otherwise
-          after = [ ];
+          after = [];
           before = [ "linkGeneration" ];
           data = "mkdir -p ${config.ide.emacs.core.dataDir}/lsp";
         };
       };
     })
     (mkIf (cfg.enable && cfg.emacs.enable && cfg.emacs.lsp.enable && cfg.emacs.lsp.impl == "eglot") {
-      assertions = [{
-        assertion = config.ide.emacs.core.enable;
-        message = "dev/misc/emacs/lsp: core configuration must be enabled.";
-      }];
-
-      ide.emacs.core.extraPackages = epkgs: [
-        epkgs.eglot # NOTE: do not depend on bundled version
-        epkgs.eglot-tempel
-        epkgs.sideline-eglot
-      ] ++ optionals (config.ide.emacs.navigation.collections.backend == "consult") [
-        epkgs.consult-eglot
-        epkgs.consult-eglot-embark
+      assertions = [
+        {
+          assertion = config.ide.emacs.core.enable;
+          message = "dev/misc/emacs/lsp: core configuration must be enabled.";
+        }
       ];
-      ide.emacs.core.config = readSubstituted config inputs pkgs [ ./subst/eglot.nix ] [ ./elisp/eglot.el ] +
-        (optionalString (config.ide.emacs.navigation.collections.backend == "consult") (readSubstituted config inputs pkgs [ ./subst/consult-eglot.nix ] [ ./elisp/consult-eglot.el ]));
+
+      ide.emacs.core.extraPackages = epkgs:
+        [
+          epkgs.eglot # NOTE: do not depend on bundled version
+          epkgs.eglot-tempel
+          epkgs.sideline-eglot
+        ]
+        ++ optionals (config.ide.emacs.navigation.collections.backend == "consult") [
+          epkgs.consult-eglot
+          epkgs.consult-eglot-embark
+        ];
+      ide.emacs.core.config =
+        readSubstituted config inputs pkgs [ ./subst/eglot.nix ] [ ./elisp/eglot.el ]
+        + (optionalString (config.ide.emacs.navigation.collections.backend == "consult") (readSubstituted config inputs pkgs [ ./subst/consult-eglot.nix ] [ ./elisp/consult-eglot.el ]));
     })
     (mkIf (cfg.enable && config.completion.expansions.enable) {
       completion.expansions.espanso.matches = {

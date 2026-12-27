@@ -1,17 +1,20 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.dev.vcs;
   user = config.attributes.mainUser.name;
   # FIXME: check/unwire batchvcs functionality from bookmarks
-  collectReposMetadata = bookmarks:
-    (lib.mapAttrs'
-      (_: meta:
-        lib.nameValuePair (builtins.head (builtins.attrNames meta.batchvcs))
-          (builtins.head (builtins.attrValues meta.batchvcs)))
-      (lib.filterAttrs (_: meta: lib.hasAttrByPath [ "batchvcs" ] meta && meta.batchvcs != { }) bookmarks));
+  collectReposMetadata = bookmarks: (lib.mapAttrs'
+    (_: meta:
+      lib.nameValuePair (builtins.head (builtins.attrNames meta.batchvcs))
+      (builtins.head (builtins.attrValues meta.batchvcs)))
+    (lib.filterAttrs (_: meta: lib.hasAttrByPath [ "batchvcs" ] meta && meta.batchvcs != {}) bookmarks));
   formatMyreposCommands = entries: indent:
     lib.concatStringsSep "\n" (lib.mapAttrsToList
       (cmd: impl: ''
@@ -23,9 +26,8 @@ let
     [${path}]
     ${formatMyreposCommands meta 2}
   '';
-  yaml = pkgs.formats.yaml { };
-in
-{
+  yaml = pkgs.formats.yaml {};
+in {
   options = {
     dev.vcs = {
       enable = mkOption {
@@ -40,7 +42,7 @@ in
       };
       batch.commands = mkOption {
         type = types.attrsOf (types.listOf types.str);
-        default = { };
+        default = {};
         description = "Myrepos custom commands attrset.";
       };
       batch.configContent = mkOption {
@@ -50,7 +52,7 @@ in
           ${formatMyreposCommands cfg.batch.commands 2}
 
           ${lib.concatStringsSep "\n" (lib.mapAttrsToList (path: meta: formatMyreposRepoMeta path meta)
-            (collectReposMetadata config.navigation.bookmarks.entries))}
+              (collectReposMetadata config.navigation.bookmarks.entries))}
         '';
         visible = false;
         readOnly = true;
@@ -106,22 +108,26 @@ in
       };
     })
     (mkIf (cfg.enable && cfg.emacs.enable) {
-      assertions = [{
-        assertion = config.ide.emacs.navigation.enable;
-        message = "dev/vcs/emacs: ide/emacs/navigation must be enabled.";
-      }];
+      assertions = [
+        {
+          assertion = config.ide.emacs.navigation.enable;
+          message = "dev/vcs/emacs: ide/emacs/navigation must be enabled.";
+        }
+      ];
 
-      ide.emacs.core.extraPackages = epkgs: [ epkgs.diff-hl ]
+      ide.emacs.core.extraPackages = epkgs:
+        [ epkgs.diff-hl ]
         ++ optionals (config.ide.emacs.navigation.collections.backend == "consult" && cfg.ghq.enable) [ epkgs.consult-ghq ];
       ide.emacs.core.customPackages = optionalAttrs (cfg.ghq.enable) {
         "ghq-tap" = { text = builtins.readFile ./elisp/custom/ghq-tap.el; };
       };
       ide.emacs.core.customKeymaps = { "custom-vc-map" = "C-;"; };
-      ide.emacs.core.config = builtins.readFile ./elisp/misc.el
+      ide.emacs.core.config =
+        builtins.readFile ./elisp/misc.el
         + optionalString (config.ide.emacs.navigation.collections.backend == "consult" && cfg.ghq.enable) (builtins.readFile ./elisp/consult.el)
         + optionalString (cfg.ghq.enable) ''
-        (use-package ghq-tap)
-      '';
+          (use-package ghq-tap)
+        '';
     })
     (mkIf (cfg.enable && config.completion.expansions.enable && config.pim.core.enable) {
       completion.expansions.espanso.matches = {

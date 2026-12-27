@@ -1,15 +1,18 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.appearance.wallpaper;
   user = config.attributes.mainUser.name;
   rescale-wallpaper = pkgs.writeShellScriptBin "rescale-wallpaper" ''
     ${lib.getExe pkgs.feh} --bg-${cfg.transform} --auto-zoom ${cfg.rootDir}/${cfg.current}
   '';
-in
-{
+in {
   options = {
     appearance.wallpaper = {
       enable = mkOption {
@@ -55,17 +58,19 @@ in
 
   config = mkMerge [
     (mkIf cfg.enable {
-      assertions = [{
-        assertion = cfg.rootDir != "" && cfg.current != "";
-        message = "appearance: must provide wallpapers path and image to use.";
-      }];
+      assertions = [
+        {
+          assertion = cfg.rootDir != "" && cfg.current != "";
+          message = "appearance: must provide wallpapers path and image to use.";
+        }
+      ];
 
       home-manager.users."${user}" = {
         programs.autorandr.hooks = {
           postswitch = { "rescale-wallpaper" = "${rescale-wallpaper}/bin/rescale-wallpaper"; };
         };
         home.activation.checkWallpaperExist = {
-          after = [ ];
+          after = [];
           before = [ "checkLinkTargets" ];
           data = ''
             test -f "${cfg.rootDir}/${cfg.current}" || (echo "'${cfg.rootDir}/${cfg.current}' does not exist!" && exit 1)
@@ -76,11 +81,13 @@ in
       boot.loader.grub.splashImage = optionalString (cfg.boot.splashImage != "") cfg.boot.splashImage;
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
-      wmCommon.keybindings.entries = [{
-        key = [ "w" ];
-        cmd = "${rescale-wallpaper}/bin/rescale-wallpaper";
-        mode = "xserver";
-      }];
+      wmCommon.keybindings.entries = [
+        {
+          key = [ "w" ];
+          cmd = "${rescale-wallpaper}/bin/rescale-wallpaper";
+          mode = "xserver";
+        }
+      ];
     })
     (mkIf (cfg.enable && config.attributes.debug.exposeScripts) {
       home-manager.users."${user}" = { home.packages = [ rescale-wallpaper ]; };

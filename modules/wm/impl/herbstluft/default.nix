@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.wm.herbstluft;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     wm.herbstluft = {
       enable = mkOption {
@@ -27,7 +30,8 @@ in
       fonts.packages = with pkgs; [ font-awesome ];
 
       nixpkgs.config.packageOverrides = _: {
-        debug-herbstluft = mkWMDebugScript
+        debug-herbstluft =
+          mkWMDebugScript
           pkgs "debug-herbstluft"
           pkgs.herbstluftwm
           [ pkgs.dzen2 ]
@@ -43,12 +47,14 @@ in
       };
     })
     (mkIf (cfg.enable && cfg.isDefault) {
-      assertions = [{
-        assertion = !config.wm.awesome.isDefault && !config.wm.i3.isDefault && !config.wm.qtile.isDefault;
-        message = "herbstluft: exactly one WM could be the default.";
-      }];
+      assertions = [
+        {
+          assertion = !config.wm.awesome.isDefault && !config.wm.i3.isDefault && !config.wm.qtile.isDefault;
+          message = "herbstluft: exactly one WM could be the default.";
+        }
+      ];
 
-      shell.core.variables = [{ CURRENT_WM = "herbstluft"; global = true; emacs = true; }];
+      shell.core.variables = [ { CURRENT_WM = "herbstluft"; global = true; emacs = true; } ];
 
       services.xserver = {
         windowManager = {

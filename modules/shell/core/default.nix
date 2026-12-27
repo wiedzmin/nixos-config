@@ -1,19 +1,22 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with config.navigation.bookmarks.workspaces;
 with lib;
-
 # nsp>bashate|gdu|shellcheck
 # nsp>gdu npkg#gdu
 # nsp>bashate npkg#bashate # linter
 # nsp>shellcheck npkg#shellcheck
-
 let
   cfg = config.shell.core;
   user = config.attributes.mainUser.name;
   inherit (config.wmCommon) prefix;
-in
-{
+in {
   options = {
     shell.core = {
       enable = mkOption {
@@ -23,7 +26,7 @@ in
       };
       variables = mkOption {
         type = types.listOf types.attrs;
-        default = [ ];
+        default = [];
         description = "Metadata-augmented environment variables registry";
       };
       queueing.enable = mkOption {
@@ -48,11 +51,14 @@ in
     (mkIf cfg.enable {
       console.useXkbConfig = true;
 
-      environment.variables = foldl (a: b: a // (envVars b)) { }
+      environment.variables =
+        foldl (a: b: a // (envVars b)) {}
         (builtins.filter (e: builtins.hasAttr "global" e && e.global) cfg.variables);
-      environment.sessionVariables = foldl (a: b: a // (envVars b)) { }
+      environment.sessionVariables =
+        foldl (a: b: a // (envVars b)) {}
         (builtins.filter (e: builtins.hasAttr "global" e && e.global) cfg.variables);
-      ide.emacs.core.environment = foldl (a: b: a // (envVars b)) { }
+      ide.emacs.core.environment =
+        foldl (a: b: a // (envVars b)) {}
         (builtins.filter (e: builtins.hasAttr "emacs" e && e.emacs) cfg.variables);
 
       home-manager.users."${user}" = {
@@ -62,7 +68,7 @@ in
             set echo-control-characters off
           '';
         };
-        home.sessionVariables = foldl (a: b: a // (envVars b)) { } cfg.variables;
+        home.sessionVariables = foldl (a: b: a // (envVars b)) {} cfg.variables;
         programs.television = {
           enable = true;
           settings = {
@@ -357,9 +363,10 @@ in
         epkgs.flycheck-checkbashisms
         epkgs.pueue
       ];
-      ide.emacs.core.config = lib.optionalString (!config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/non-ts.nix ] [ ./elisp/non-ts.el ]) +
-        lib.optionalString (config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/ts.nix ] [ ./elisp/ts.el ]) +
-        (builtins.readFile ./elisp/common.el);
+      ide.emacs.core.config =
+        lib.optionalString (!config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/non-ts.nix ] [ ./elisp/non-ts.el ])
+        + lib.optionalString (config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/ts.nix ] [ ./elisp/ts.el ])
+        + (builtins.readFile ./elisp/common.el);
       ide.emacs.core.treesitter.grammars = {
         bash = "https://github.com/tree-sitter/tree-sitter-bash";
       };

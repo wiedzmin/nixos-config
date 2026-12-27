@@ -1,4 +1,13 @@
-{ config, _class, inputs, lib, modulesPath, options, _prefix, specialArgs }: {
+{
+  config,
+  _class,
+  inputs,
+  lib,
+  modulesPath,
+  options,
+  _prefix,
+  specialArgs,
+}: {
   imports = [
     ./attributes.nix
 

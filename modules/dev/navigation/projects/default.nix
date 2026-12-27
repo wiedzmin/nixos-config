@@ -1,15 +1,18 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # FIXME: consider extracting functionality more semantically or relocate module itself
-
 let
   cfg = config.dev.navigation.projects;
   user = config.attributes.mainUser.name;
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
-in
-{
+in {
   options = {
     dev.navigation.projects = {
       enable = mkOption {
@@ -39,7 +42,7 @@ in
       };
       markers.root = mkOption {
         type = types.listOf types.str;
-        default = [ ] ++ lib.optionals (config.ide.emacs.navigation.projects.backend == "projectile") [ ".projectile" ];
+        default = [] ++ lib.optionals (config.ide.emacs.navigation.projects.backend == "projectile") [ ".projectile" ];
         description = "Filenames that could be used to denote project root";
       };
       markers.todo = mkOption {
@@ -82,42 +85,41 @@ in
       ide.emacs.core.config = builtins.readFile ./elisp/projects.el;
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
-      wmCommon.keybindings.entries = lib.optionals cfg.fuzzySearch.enable [
-        {
-          key = [ "r" ];
-          cmd = with config.dev.navigation.projects.fuzzySearch;
-            "${lib.getExe' nurpkgs.toolbox "projects"} search --root ${root} --depth ${builtins.toString depth}";
-          mode = "dev";
-        }
-        (goLocalDebugKeybinding config.dev.golang.goPath config.attributes.debug.useLocalGoBinaries {
-          key = [ "Shift" "s" ];
-          cmd = with config.dev.navigation.projects.fuzzySearch;
-            "go#projects search --shell --root ${root} --depth ${builtins.toString depth}";
-          mode = "dev";
-        })
-        (goLocalDebugKeybinding config.dev.golang.goPath config.attributes.debug.useLocalGoBinaries {
-          key = [ "Shift" "c" ];
-          cmd = with config.dev.navigation.projects.fuzzySearch;
-            "go#projects search --copy-local --root ${root} --depth ${builtins.toString depth}";
-          mode = "dev";
-        })
-      ] ++ lib.optionals (cfg.bookmarks.enable && config.navigation.bookmarks.enable) [
-        (goLocalDebugKeybinding config.dev.golang.goPath config.attributes.debug.useLocalGoBinaries {
-          key = [ "p" ];
-          cmd = "go#projects open";
-          mode = "dev";
-        })
-        (goLocalDebugKeybinding config.dev.golang.goPath config.attributes.debug.useLocalGoBinaries {
-          key = [ "s" ];
-          cmd = "go#projects open --shell";
-          mode = "dev";
-        })
-        (goLocalDebugKeybinding config.dev.golang.goPath config.attributes.debug.useLocalGoBinaries {
-          key = [ "c" ];
-          cmd = "go#projects open --copy-local";
-          mode = "dev";
-        })
-      ];
+      wmCommon.keybindings.entries =
+        lib.optionals cfg.fuzzySearch.enable [
+          {
+            key = [ "r" ];
+            cmd = with config.dev.navigation.projects.fuzzySearch; "${lib.getExe' nurpkgs.toolbox "projects"} search --root ${root} --depth ${builtins.toString depth}";
+            mode = "dev";
+          }
+          (goLocalDebugKeybinding config.dev.golang.goPath config.attributes.debug.useLocalGoBinaries {
+            key = [ "Shift" "s" ];
+            cmd = with config.dev.navigation.projects.fuzzySearch; "go#projects search --shell --root ${root} --depth ${builtins.toString depth}";
+            mode = "dev";
+          })
+          (goLocalDebugKeybinding config.dev.golang.goPath config.attributes.debug.useLocalGoBinaries {
+            key = [ "Shift" "c" ];
+            cmd = with config.dev.navigation.projects.fuzzySearch; "go#projects search --copy-local --root ${root} --depth ${builtins.toString depth}";
+            mode = "dev";
+          })
+        ]
+        ++ lib.optionals (cfg.bookmarks.enable && config.navigation.bookmarks.enable) [
+          (goLocalDebugKeybinding config.dev.golang.goPath config.attributes.debug.useLocalGoBinaries {
+            key = [ "p" ];
+            cmd = "go#projects open";
+            mode = "dev";
+          })
+          (goLocalDebugKeybinding config.dev.golang.goPath config.attributes.debug.useLocalGoBinaries {
+            key = [ "s" ];
+            cmd = "go#projects open --shell";
+            mode = "dev";
+          })
+          (goLocalDebugKeybinding config.dev.golang.goPath config.attributes.debug.useLocalGoBinaries {
+            key = [ "c" ];
+            cmd = "go#projects open --copy-local";
+            mode = "dev";
+          })
+        ];
     })
     (mkIf (cfg.enable && cfg.bookmarks.enable) {
       navigation.bookmarks.entries = {

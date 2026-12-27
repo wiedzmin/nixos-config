@@ -1,20 +1,23 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with config.navigation.bookmarks.workspaces;
 with lib;
-
 # nsp>nix-init|statix|nix-melt|flake-checker
 # nsp>nix-init npkg#nix-init
 # nsp>statix npkg#statix
 # nsp>nix-melt npkg#nix-melt
 # nsp>flake-checker npkg#flake-checker
 # {ghr>nixpkgs-check<ghr} {ghc>nixpkgs-check<ghc}
-
 let
   cfg = config.ext.nix.core;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     ext.nix.core = {
       enable = mkOption {
@@ -39,7 +42,7 @@ in
       };
       permittedInsecurePackages = mkOption {
         type = types.listOf types.str;
-        default = [ ];
+        default = [];
         description = "Insecure packages exceptions list";
       };
       shell.enable = mkOption {
@@ -159,8 +162,10 @@ in
 
       home-manager.users."${user}" = {
         home.packages = with pkgs; [
-          cargo /*for unpackaged Rust tools*/
-          git-crypt /*is needed but not accessible under devenv for some reason*/
+          cargo
+          /*for unpackaged Rust tools*/
+          git-crypt
+          /*is needed but not accessible under devenv for some reason*/
           nix-build-offline
           nix-doc-lookup
           rollback
@@ -193,10 +198,12 @@ in
           };
         };
       };
-      shell.core.variables = [{
-        CARGO_HOME = cfg.cargo.home;
-        global = true;
-      }];
+      shell.core.variables = [
+        {
+          CARGO_HOME = cfg.cargo.home;
+          global = true;
+        }
+      ];
 
       systemd.services.nix-daemon = {
         environment.TMPDIR = "/tmp/buildroot";
@@ -365,10 +372,12 @@ in
       home-manager.users."${user}" = { home.packages = with pkgs; [ nix-zsh-completions ]; };
     })
     (mkIf (cfg.enable && cfg.emacs.enable) {
-      ide.emacs.core.extraPackages = epkgs: optionals (config.ide.emacs.core.treesitter.enable && cfg.treesitter.enable) [ epkgs.nix-ts-mode ]
+      ide.emacs.core.extraPackages = epkgs:
+        optionals (config.ide.emacs.core.treesitter.enable && cfg.treesitter.enable) [ epkgs.nix-ts-mode ]
         ++ optionals (!config.ide.emacs.core.treesitter.enable || !cfg.treesitter.enable) [ epkgs.nix-mode ];
       ide.emacs.core.config =
-        if (config.ide.emacs.core.treesitter.enable && cfg.treesitter.enable) then ''
+        if (config.ide.emacs.core.treesitter.enable && cfg.treesitter.enable)
+        then ''
           (use-package nix-ts-mode
             :mode (("\\.nix$" . nix-ts-mode)
                   ((rx (eval "configuration.nix") (zero-or-more anything) eol) . nix-ts-mode))
@@ -376,7 +385,8 @@ in
             (nix-mode-hook . (lambda () (setq-local tab-width 2)))
             :config
             (setq-default comment-start "#"))
-        '' else ''
+        ''
+        else ''
           (use-package nix-mode
             :mode (("\\.nix$" . nix-mode)
                    ((rx (eval "configuration.nix") (zero-or-more anything) eol) . nix-mode))
@@ -477,10 +487,12 @@ in
           browseWith = appBrowserCmd config.attributes.browser.default.traits;
           searchSuffix = "?channel=nixpkgs-unstable&query=";
         };
-        "nix/pm/repo" = mkGithubBookmark "NixOS" "nix" roots // {
-          desc = "nix package manager repo";
-          browseWith = appBrowserCmd config.attributes.browser.default.traits;
-        };
+        "nix/pm/repo" =
+          mkGithubBookmark "NixOS" "nix" roots
+          // {
+            desc = "nix package manager repo";
+            browseWith = appBrowserCmd config.attributes.browser.default.traits;
+          };
         "ghnix" = {
           desc = "github/lang:nix";
           tags = [ "forge" ];

@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.workstation.lockscreen;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     workstation.lockscreen = {
       enable = mkOption {
@@ -63,7 +66,8 @@ in
       };
       command.lock.wallpaper = mkOption {
         type = types.str;
-        default = optionalString
+        default =
+          optionalString
           (config.appearance.wallpaper.current != "")
           (with config.appearance.wallpaper; "${rootDir}/${current}");
         description = "Wallpaper image for i3lock";
@@ -71,41 +75,41 @@ in
       command.lock.manual = mkOption {
         type = types.str;
         default = ''${lib.getExe pkgs.i3lock-color} --keylayout 2 -c ${cfg.command.lock.bg} ${
-          optionalString (cfg.command.lock.wallpaper != "") "-i ${cfg.command.lock.wallpaper} -F"
-        } --layout-color=${
-          cfg.command.lock.textColor
-        } --time-color=${
-          cfg.command.lock.textColor
-        } --date-color=${
-          cfg.command.lock.textColor
-        } --greeter-color=${
-          cfg.command.lock.textColor
-        } --pass-media-keys --date-str="%Y/%m/%d %a" && ${lib.getExe pkgs.xset} dpms force off'';
+            optionalString (cfg.command.lock.wallpaper != "") "-i ${cfg.command.lock.wallpaper} -F"
+          } --layout-color=${
+            cfg.command.lock.textColor
+          } --time-color=${
+            cfg.command.lock.textColor
+          } --date-color=${
+            cfg.command.lock.textColor
+          } --greeter-color=${
+            cfg.command.lock.textColor
+          } --pass-media-keys --date-str="%Y/%m/%d %a" && ${lib.getExe pkgs.xset} dpms force off'';
         description = "Command for locking screen manually";
       };
       command.lock.lid = mkOption {
         type = types.str;
         default = ''${lib.getExe pkgs.i3lock-color} --nofork --keylayout 2 -c ${cfg.command.lock.bg} ${
-          optionalString (cfg.command.lock.wallpaper != "") "-i ${cfg.command.lock.wallpaper} -F"
-        } --layout-color=${
-          cfg.command.lock.textColor
-        } --time-color=${
-          cfg.command.lock.textColor
-        } --date-color=${
-          cfg.command.lock.textColor
-        } --greeter-color=${
-          cfg.command.lock.textColor
-        } --pass-media-keys --date-str="%Y/%m/%d %a"'';
+            optionalString (cfg.command.lock.wallpaper != "") "-i ${cfg.command.lock.wallpaper} -F"
+          } --layout-color=${
+            cfg.command.lock.textColor
+          } --time-color=${
+            cfg.command.lock.textColor
+          } --date-color=${
+            cfg.command.lock.textColor
+          } --greeter-color=${
+            cfg.command.lock.textColor
+          } --pass-media-keys --date-str="%Y/%m/%d %a"'';
         description = "Command for locking screen on lid close";
       };
       commands.preLock = mkOption {
         type = types.listOf types.str;
-        default = [ ];
+        default = [];
         description = "List of commands to perform before screen locking";
       };
       commands.postUnlock = mkOption {
         type = types.listOf types.str;
-        default = [ ];
+        default = [];
         description = "List of commands to perform after screen unlocking";
       };
       wm.enable = mkOption {
@@ -153,15 +157,20 @@ in
       security.pam.services.i3lock.enable = true;
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
-      wmCommon.keybindings.entries = [{
-        key = (if config.attributes.hardware.dmiSystemVersion == "ThinkPad X270" then [ "XF86Tools" ] else [ "XF86ScreenSaver" ]);
-        cmd = [
-          (lib.concatStringsSep " && " cfg.commands.preLock)
-          cfg.command.lock.manual
-          (lib.concatStringsSep " && " cfg.commands.postUnlock)
-        ];
-        mode = "root";
-      }];
+      wmCommon.keybindings.entries = [
+        {
+          key =
+            if config.attributes.hardware.dmiSystemVersion == "ThinkPad X270"
+            then [ "XF86Tools" ]
+            else [ "XF86ScreenSaver" ];
+          cmd = [
+            (lib.concatStringsSep " && " cfg.commands.preLock)
+            cfg.command.lock.manual
+            (lib.concatStringsSep " && " cfg.commands.postUnlock)
+          ];
+          mode = "root";
+        }
+      ];
     })
   ];
 }

@@ -1,11 +1,14 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.workstation.performance;
-in
-{
+in {
   options = {
     workstation.performance = {
       enable = mkOption {
@@ -15,7 +18,7 @@ in
       };
       warmup.paths = mkOption {
         type = types.listOf types.str;
-        default = [ ];
+        default = [];
         description = "Paths to pull.";
       };
       oom.enable = mkOption {
@@ -66,7 +69,7 @@ in
         };
       };
 
-      systemd.user.services = optionalAttrs (cfg.warmup.paths != [ ]) {
+      systemd.user.services = optionalAttrs (cfg.warmup.paths != []) {
         "warmup" = {
           description = "Warm up paths";
           serviceConfig = {

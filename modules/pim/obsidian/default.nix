@@ -1,13 +1,16 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with config.navigation.bookmarks.workspaces;
 with lib;
-
 let
   cfg = config.pim.obsidian;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     pim.obsidian = {
       enable = mkOption {
@@ -98,7 +101,7 @@ in
       ide.emacs.core.customPackages = {
         "obsidian-tap" = { text = builtins.readFile ./elisp/custom/obsidian-tap.el; };
       };
-      ide.emacs.core.config = (readSubstituted config inputs pkgs [ ./subst/navigation.nix ] [ ./elisp/navigation.el ]);
+      ide.emacs.core.config = readSubstituted config inputs pkgs [ ./subst/navigation.nix ] [ ./elisp/navigation.el ];
     })
     (mkIf (cfg.enable && config.navigation.bookmarks.enable) {
       navigation.bookmarks.entries = {

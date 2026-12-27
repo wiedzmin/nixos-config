@@ -1,24 +1,29 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with config.navigation.bookmarks.workspaces;
 with lib;
-
 # nsp>gore|impl
 # nsp>gore npkg#gore
 # nsp>impl npkg#impl
-
 let
   cfg = config.dev.golang;
   user = config.attributes.mainUser.name;
   nixpkgs-last-unbroken = import inputs.nixpkgs-last-unbroken {
-    config = config.nixpkgs.config // {
-      allowUnfree = true;
-      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
-    };
+    config =
+      config.nixpkgs.config
+      // {
+        allowUnfree = true;
+        permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+      };
     localSystem = { system = "x86_64-linux"; };
   };
-in
-{
+in {
   options = {
     dev.golang = {
       enable = mkOption {
@@ -33,7 +38,7 @@ in
       };
       privateModules = mkOption {
         type = types.listOf types.str;
-        default = [ ];
+        default = [];
         description = "Glob patterns of Go modules to consider private (e.g. GOPRIVATE contents).";
       };
       misc.enable = mkOption {
@@ -56,18 +61,21 @@ in
 
   config = mkMerge [
     (mkIf cfg.enable {
-      assertions = [{
-        assertion = cfg.enable && cfg.goPath != "";
-        message = "dev/golang: cannot proceed without valid $GOPATH value.";
-      }];
+      assertions = [
+        {
+          assertion = cfg.enable && cfg.goPath != "";
+          message = "dev/golang: cannot proceed without valid $GOPATH value.";
+        }
+      ];
 
       shell.core.variables = [
         ({
-          emacs = true;
-          GOPATH = cfg.goPath;
-        } // lib.optionalAttrs (cfg.privateModules != [ ]) {
-          GOPRIVATE = builtins.concatStringsSep "," cfg.privateModules;
-        })
+            emacs = true;
+            GOPATH = cfg.goPath;
+          }
+          // lib.optionalAttrs (cfg.privateModules != []) {
+            GOPRIVATE = builtins.concatStringsSep "," cfg.privateModules;
+          })
       ];
       home-manager.users."${user}" = {
         home.packages = with pkgs; [ delve go nixpkgs-last-unbroken.gomacro gopls gotools ];
@@ -93,9 +101,10 @@ in
         epkgs.gotest
         epkgs.ob-go
       ];
-      ide.emacs.core.config = lib.optionalString (!config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/golang.nix ] [ ./elisp/non-ts.el ]) +
-        lib.optionalString (config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/golang.nix ] [ ./elisp/ts.el ]) +
-        (builtins.readFile ./elisp/common.el);
+      ide.emacs.core.config =
+        lib.optionalString (!config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/golang.nix ] [ ./elisp/non-ts.el ])
+        + lib.optionalString (config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/golang.nix ] [ ./elisp/ts.el ])
+        + (builtins.readFile ./elisp/common.el);
       ide.emacs.completion.tempel.snippets = ''
         go-mode
 

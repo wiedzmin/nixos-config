@@ -1,13 +1,16 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.shell.prompts.starship;
   user = config.attributes.mainUser.name;
-  toml = pkgs.formats.toml { };
-in
-{
+  toml = pkgs.formats.toml {};
+in {
   options = {
     shell.prompts.starship = {
       enable = mkOption {
@@ -17,7 +20,7 @@ in
       };
       modulesConfiguration = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "Starship additional modules configuration";
       };
       configuration = mkOption {
@@ -42,7 +45,8 @@ in
             disabled = true;
           };
           nix_shell.disabled = true;
-        } // optionalAttrs (cfg.modulesConfiguration != { }) cfg.modulesConfiguration;
+        }
+        // optionalAttrs (cfg.modulesConfiguration != {}) cfg.modulesConfiguration;
         description = "Starship prompt configuration";
         visible = false;
         internal = true;

@@ -1,8 +1,13 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with config.navigation.bookmarks.workspaces;
 with lib;
-
 let
   cfg = config.ide.emacs.core;
   user = config.attributes.mainUser.name;
@@ -37,8 +42,7 @@ let
       ;; To disable collection of benchmark data after init is done.
       (add-hook 'after-init-hook 'benchmark-init/deactivate))
   '';
-in
-{
+in {
   options = {
     ide.emacs.core = {
       enable = mkOption {
@@ -110,7 +114,7 @@ in
       };
       treesitter.grammars = mkOption {
         type = types.attrsOf (types.either (types.listOf types.str) types.str);
-        default = { };
+        default = {};
         example = {
           c = "https://github.com/tree-sitter/tree-sitter-c";
           python = "https://github.com/tree-sitter/tree-sitter-python";
@@ -124,7 +128,7 @@ in
       };
       treesitter.modeRemappings = mkOption {
         type = types.attrsOf types.str;
-        default = { };
+        default = {};
         example = {
           c-mode = "c-ts-mode";
           clojure-mode = "clojure-ts-mode";
@@ -145,7 +149,7 @@ in
       };
       customPackages = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "Custom elisp definitions in form `feature name` --> `implementation`";
       };
       config = mkOption {
@@ -187,7 +191,7 @@ in
       };
       environment = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = ''
           Environment variables to be passed to Emacs.
 
@@ -202,24 +206,33 @@ in
       };
       package = mkOption {
         type = types.package;
-        default =
-          let
-            flavor = with pkgs.unstable; if cfg.pgtk.enable then emacsPgtk else
-            if cfg.fromGit then emacs-git else emacs;
-            configured = (flavor.override {
-              withGTK3 = if cfg.pgtk.enable then true else false;
+        default = let
+          flavor = with pkgs.unstable;
+            if cfg.pgtk.enable
+            then emacsPgtk
+            else if cfg.fromGit
+            then emacs-git
+            else emacs;
+          configured =
+            (flavor.override {
+              withGTK3 =
+                if cfg.pgtk.enable
+                then true
+                else false;
             }).overrideAttrs (oa: {
               withCsrc = true;
               configureFlags = oa.configureFlags ++ cfg.extraConfigureFlags;
             });
-          in
-          if cfg.debug.enable then (pkgs.enableDebugging configured) else configured;
+        in
+          if cfg.debug.enable
+          then (pkgs.enableDebugging configured)
+          else configured;
         description = ''
           Emacs derivation to use.
         '';
       };
       extraPackages = mkOption {
-        default = _: [ ];
+        default = _: [];
         type = selectorFunction;
         defaultText = "epkgs: []";
         example = literalExpression "epkgs: [ epkgs.emms epkgs.magit ]";
@@ -231,12 +244,12 @@ in
       };
       extraConfigureFlags = mkOption {
         type = types.listOf types.str;
-        default = [ ];
+        default = [];
         description = "Additional flags for ./configure script";
       };
       customKeymaps = mkOption {
         type = types.attrsOf types.str;
-        default = { };
+        default = {};
         description = "Custom config-wide keymaps definitions";
       };
       globalLexicalBinding.enable = mkOption {
@@ -329,10 +342,12 @@ in
 
   config = mkMerge [
     (mkIf cfg.enable {
-      assertions = [{
-        assertion = cfg.emacsEverywhere.enable && cfg.daemon.enable || !cfg.emacsEverywhere.enable && !cfg.daemon.enable;
-        message = "emacs/core: daemon should be enabled for `emacsEverywhere` to work";
-      }];
+      assertions = [
+        {
+          assertion = cfg.emacsEverywhere.enable && cfg.daemon.enable || !cfg.emacsEverywhere.enable && !cfg.daemon.enable;
+          message = "emacs/core: daemon should be enabled for `emacsEverywhere` to work";
+        }
+      ];
 
       dev.git.core.gitignore = ''
         *.elc
@@ -347,22 +362,26 @@ in
           epkgs.no-littering
           epkgs.password-menu
           epkgs.reverse-im
-        ] ++ lib.optionals cfg.treesitter.enable [ epkgs.treesit-auto ]
+        ]
+        ++ lib.optionals cfg.treesitter.enable [ epkgs.treesit-auto ]
         ++ lib.optionals cfg.emacsEverywhere.enable [ epkgs.emacs-everywhere ]
         ++ lib.optionals cfg.debug.benchmark [ epkgs.benchmark-init ];
-      ide.emacs.core.config = lib.optionalString config.wm.i3.enable ''
-        (use-package reverse-im
-          :custom
-          (reverse-im-input-methods '("russian-computer"))
-          :config
-          (reverse-im-mode t))
-      '' + lib.optionalString cfg.treesitter.enable
+      ide.emacs.core.config =
+        lib.optionalString config.wm.i3.enable ''
+          (use-package reverse-im
+            :custom
+            (reverse-im-input-methods '("russian-computer"))
+            :config
+            (reverse-im-mode t))
+        ''
+        + lib.optionalString cfg.treesitter.enable
         (readSubstituted config inputs pkgs [ ./subst/treesit.nix ] [ ./elisp/treesit.el ])
-      + lib.optionalString cfg.emacsEverywhere.enable ''
-        (use-package emacs-everywhere)
-      '' + lib.optionalString cfg.collapseMinorModes ''
-        (setq mode-line-collapse-minor-modes t)
-      '';
+        + lib.optionalString cfg.emacsEverywhere.enable ''
+          (use-package emacs-everywhere)
+        ''
+        + lib.optionalString cfg.collapseMinorModes ''
+          (setq mode-line-collapse-minor-modes t)
+        '';
       ide.emacs.core.customPackages = lib.optionalAttrs cfg.treesitter.enable {
         "treesit-util" = { text = builtins.readFile ./elisp/custom/treesit-util.el; };
       };
@@ -370,10 +389,12 @@ in
         "custom-goto-map" = "M-s";
         "custom-buffer-map" = "M-3";
       };
-      shell.core.variables = lib.optionals cfg.daemon.enable [{
-        EDITOR = cfg.editorCommand;
-        VISUAL = cfg.editorCommand;
-      }];
+      shell.core.variables = lib.optionals cfg.daemon.enable [
+        {
+          EDITOR = cfg.editorCommand;
+          VISUAL = cfg.editorCommand;
+        }
+      ];
       ide.emacs.completion.tempel.snippets = ''
         fundamental-mode
 
@@ -385,14 +406,20 @@ in
         (fixmep "FIXME(${user}): ")
       '';
       home-manager.users."${user}" = {
-        home.packages = (with pkgs; [ drop-bookmarks drop-corrupted ispell ])
+        home.packages =
+          (with pkgs; [ drop-bookmarks drop-corrupted ispell ])
           ++ [ cfg.wrappedPackage ]
-          ++ optionals (cfg.emacsEverywhere.enable) (with pkgs; [
-          xclip
-          xdotool
-          xprop
-          xwininfo
-        ] ++ lib.optionals cfg.treesitter.enable [ gcc ] /* for building tree-sitter grammars, if needed */);
+          ++ optionals (cfg.emacsEverywhere.enable) (
+            with pkgs;
+              [
+                xclip
+                xdotool
+                xprop
+                xwininfo
+              ]
+              ++ lib.optionals cfg.treesitter.enable [ gcc ]
+            /* for building tree-sitter grammars, if needed */
+          );
         home.file = {
           "${cfg.initDir}/early-init.el".text = ''
             ${lib.optionalString (cfg.globalLexicalBinding.enable) ";;; -*- lexical-binding: t; -*-"}
@@ -400,8 +427,8 @@ in
               (setenv "EDITOR" "${cfg.wrappedPackage}/bin/emacsclient -c -s ${cfg.serverSocket}")
             ''}
             ;; FIXME: elaborate alternative command for the case of disabled daemon
-            ${lib.optionalString (cfg.environment != { }) (builtins.concatStringsSep "\n"
-              (lib.mapAttrsToList (var: value: ''(setenv "${var}" "${value}")'') cfg.environment))}
+            ${lib.optionalString (cfg.environment != {}) (builtins.concatStringsSep "\n"
+                (lib.mapAttrsToList (var: value: ''(setenv "${var}" "${value}")'') cfg.environment))}
 
             ${genEmacsCustomKeymaps cfg.customKeymaps}
             ${genCustomPackages cfg.customPackages}
@@ -448,13 +475,13 @@ in
         home.activation = {
           ensureEmacsConfigValid = {
             after = [ "linkGeneration" ];
-            before = [ ];
+            before = [];
             data = ''
               ${cfg.wrappedPackage}/bin/emacs --batch -l ${emacsInitDir}/early-init.el -l ${emacsInitDir}/init.el
             '';
           };
           ensureEmacsConfigPath = {
-            after = [ ];
+            after = [];
             before = [ "linkGeneration" ];
             data = ''
               mkdir -p ${emacsInitDir}
@@ -462,11 +489,12 @@ in
           };
         };
       };
-      systemd.user.services."emacs" = optionalAttrs cfg.daemon.enable
+      systemd.user.services."emacs" =
+        optionalAttrs cfg.daemon.enable
         (
-          let icon = "${cfg.wrappedPackage}/share/icons/hicolor/scalable/apps/emacs.svg";
-          in
-          {
+          let
+            icon = "${cfg.wrappedPackage}/share/icons/hicolor/scalable/apps/emacs.svg";
+          in {
             description = "Emacs: the extensible, self-documenting text editor";
             documentation = [ "info:emacs" "man:emacs(1)" "https://gnu.org/software/emacs/" ];
             restartIfChanged = false;
@@ -478,7 +506,8 @@ in
               Restart = "on-failure";
               StandardOutput = "journal";
               StandardError = "journal";
-            } // optionalAttrs (cfg.debug.enable && cfg.daemon.debugCmd != "") {
+            }
+            // optionalAttrs (cfg.debug.enable && cfg.daemon.debugCmd != "") {
               ExecStartPre = ''${pkgs.stdenv.shell} -l -c "${cfg.daemon.debugCmd} | tee /tmp/emacs-service-$(date +%Y-%m-%d-%H-%M-%S | tr -d '[:cntrl:]').debug"'';
             };
           }
@@ -569,19 +598,22 @@ in
           mode = "scratchpad";
           raw = true;
         }
-      ] ++ optionals (cfg.emacsEverywhere.enable) [
+      ]
+      ++ optionals (cfg.emacsEverywhere.enable) [
         {
           key = [ "e" ];
           cmd = "${emacsCmdWM "1000" cfg.wrappedPackage "(emacs-everywhere)"}";
           mode = "run";
         }
-      ] ++ optionals (cfg.fromGit) [
+      ]
+      ++ optionals (cfg.fromGit) [
         {
           key = [ "f" ];
           cmd = "${emacsCmdWM "1000" cfg.wrappedPackage "(undelete-frame)"}";
           mode = "run";
         }
-      ] ++ lib.optionals config.navigation.bookmarks.enable [
+      ]
+      ++ lib.optionals config.navigation.bookmarks.enable [
         (goLocalDebugKeybinding config.dev.golang.goPath config.attributes.debug.useLocalGoBinaries {
           key = [ "i" ];
           cmd = "go#projects open --path ${homePrefix user ".emacs.d/init.el"}";

@@ -1,32 +1,39 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # npkg#mpv
-
 let
   cfg = config.content.media;
   user = config.attributes.mainUser.name;
   ID = config.attributes.mainUser.ID;
   inherit (config.wmCommon) prefix prefixAlt;
-  yaml = pkgs.formats.yaml { };
+  yaml = pkgs.formats.yaml {};
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
   nixpkgs-last-unbroken = import inputs.nixpkgs-last-unbroken {
-    config = config.nixpkgs.config // {
-      allowUnfree = true;
-      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
-    };
+    config =
+      config.nixpkgs.config
+      // {
+        allowUnfree = true;
+        permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+      };
     localSystem = { system = "x86_64-linux"; };
   };
   nixpkgs-qtwebengine-bin = import inputs.nixpkgs-qtwebengine-bin {
-    config = config.nixpkgs.config // {
-      allowUnfree = true;
-      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
-    };
+    config =
+      config.nixpkgs.config
+      // {
+        allowUnfree = true;
+        permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+      };
     localSystem = { system = "x86_64-linux"; };
   };
-in
-{
+in {
   options = {
     content.media = {
       enable = mkOption {
@@ -66,7 +73,7 @@ in
       };
       mpd.collections = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "Music collections mounts into MPD music directory";
       };
       mpv.osc.enable = mkOption {
@@ -139,10 +146,12 @@ in
             # # over AVC and VP8 for high-resolution streams.
             # ytdl=yes
             # ytdl-format=(bestvideo[ext=webm]/bestvideo[height>720]/bestvideo[fps=60])[tbr<13000]+(bestaudio[acodec=opus]/bestaudio[ext=webm]/bestaudio)/best
-          } // lib.optionalAttrs cfg.mpv.osc.enable {
+          }
+          // lib.optionalAttrs cfg.mpv.osc.enable {
             osd-level = 2;
             osc = "yes";
-          } // lib.optionalAttrs (!cfg.mpv.osc.enable) {
+          }
+          // lib.optionalAttrs (!cfg.mpv.osc.enable) {
             osc = "no";
           };
         };
@@ -204,62 +213,59 @@ in
         ".*record.*\\.wav" = "voice";
         ".*royallib.*" = "books";
       };
-      home-manager.users."${user}" =
-        let
-          downloadsBaseSettings = {
-            to = homePrefix user "inbox";
-            unmatched = {
-              subdir = "unsorted";
-              skip = false;
-            };
-            rules = config.attributes.download.sortingRules;
+      home-manager.users."${user}" = let
+        downloadsBaseSettings = {
+          to = homePrefix user "inbox";
+          unmatched = {
+            subdir = "unsorted";
+            skip = false;
           };
-        in
-        {
-          xdg.configFile = {
-            "toolbox/downloads.json".text = builtins.toJSON (downloadsBaseSettings // {
+          rules = config.attributes.download.sortingRules;
+        };
+      in {
+        xdg.configFile = {
+          "toolbox/downloads.json".text = builtins.toJSON (downloadsBaseSettings
+            // {
               title = "downloads";
               from = config.attributes.download.path.browser;
             });
-            "toolbox/telegram_downloads.json".text = builtins.toJSON (downloadsBaseSettings // {
+          "toolbox/telegram_downloads.json".text = builtins.toJSON (downloadsBaseSettings
+            // {
               title = "telegram downloads";
               from = config.attributes.download.path.telegram;
             });
+        };
+      };
+      systemd.user.services = builtins.listToAttrs (forEach [ "downloads" "telegram downloads" ] (title: let
+        token = concatStringsSep "-" (splitString " " title);
+        confName = concatStringsSep "_" (splitString " " title);
+      in {
+        name = "order-${token}";
+        value = {
+          description = "${lib.toSentenceCase title} ordering";
+          wantedBy = [ "graphical.target" ];
+          partOf = [ "graphical.target" ];
+          serviceConfig = {
+            Type = "oneshot";
+            Environment = [ "DEBUG_MODE=1" ];
+            ExecStart = "${lib.getExe' nurpkgs.toolbox "orderfiles"} --config ${xdgConfig user "/toolbox/${confName}.json"}";
+            StandardOutput = "journal";
+            StandardError = "journal";
           };
         };
-      systemd.user.services = builtins.listToAttrs (forEach [ "downloads" "telegram downloads" ] (title:
-        let
-          token = concatStringsSep "-" (splitString " " title);
-          confName = concatStringsSep "_" (splitString " " title);
-        in
-        {
-          name = "order-${token}";
-          value = {
-            description = "${lib.toSentenceCase title} ordering";
-            wantedBy = [ "graphical.target" ];
-            partOf = [ "graphical.target" ];
-            serviceConfig = {
-              Type = "oneshot";
-              Environment = [ "DEBUG_MODE=1" ];
-              ExecStart = "${lib.getExe' nurpkgs.toolbox "orderfiles"} --config ${xdgConfig user "/toolbox/${confName}.json"}";
-              StandardOutput = "journal";
-              StandardError = "journal";
-            };
-          };
-        }));
-      systemd.user.timers = builtins.listToAttrs (forEach [ "downloads" "telegram downloads" ] (title:
-        let
-          token = concatStringsSep "-" (splitString " " title);
-        in
-        {
-          name = "order-${token}";
-          value = renderTimer "${lib.toSentenceCase title} ordering" "" "" cfg.downloads.ordering.timespec false "";
-        }));
+      }));
+      systemd.user.timers = builtins.listToAttrs (forEach [ "downloads" "telegram downloads" ] (title: let
+        token = concatStringsSep "-" (splitString " " title);
+      in {
+        name = "order-${token}";
+        value = renderTimer "${lib.toSentenceCase title} ordering" "" "" cfg.downloads.ordering.timespec false "";
+      }));
     })
     (mkIf (cfg.enable && config.completion.expansions.enable) {
       home-manager.users."${user}" = {
         xdg.configFile = {
-          "espanso/match/content.yml".source = yaml.generate "espanso-content.yml"
+          "espanso/match/content.yml".source =
+            yaml.generate "espanso-content.yml"
             {
               matches = [
                 {
@@ -302,8 +308,10 @@ in
                 }
               ];
             };
-        } // lib.optionalString (config.shell.core.queueing.enable) {
-          "espanso/match/content_queueing.yml".source = yaml.generate "espanso-content_queueing.yml"
+        }
+        // lib.optionalString (config.shell.core.queueing.enable) {
+          "espanso/match/content_queueing.yml".source =
+            yaml.generate "espanso-content_queueing.yml"
             {
               matches = [
                 {
@@ -340,7 +348,8 @@ in
         XDG_RUNTIME_DIR = "/run/user/${ID}"; # Must match above user. MPD will look inside this directory for the PipeWire socket.
       };
 
-      fileSystems = mapAttrs'
+      fileSystems =
+        mapAttrs'
         (token: srcPath:
           nameValuePair "${config.services.mpd.dataDir}/music/${token}" {
             device = srcPath;

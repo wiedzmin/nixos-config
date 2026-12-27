@@ -1,12 +1,16 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.dev.codesearch;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     dev.codesearch = {
       enable = mkOption {
@@ -24,9 +28,11 @@ in
 
   config = mkMerge [
     (mkIf cfg.enable {
-      shell.core.variables = [{
-        CSEARCHINDEX = "${config.navigation.bookmarks.workspaces.globalRoot}/.csearchindex";
-      }];
+      shell.core.variables = [
+        {
+          CSEARCHINDEX = "${config.navigation.bookmarks.workspaces.globalRoot}/.csearchindex";
+        }
+      ];
       home-manager.users."${user}" = {
         home.packages = with pkgs; [ codesearch ];
       };
@@ -36,8 +42,7 @@ in
         partOf = [ "graphical.target" ];
         serviceConfig = {
           Type = "oneshot";
-          Environment =
-            [ "CSEARCHINDEX=${config.navigation.bookmarks.workspaces.globalRoot}/.csearchindex" ];
+          Environment = [ "CSEARCHINDEX=${config.navigation.bookmarks.workspaces.globalRoot}/.csearchindex" ];
           ExecStart = "${lib.getExe' pkgs.codesearch "cindex"} ${config.navigation.bookmarks.workspaces.globalRoot}";
           StandardOutput = "journal";
           StandardError = "journal";
@@ -46,10 +51,12 @@ in
       systemd.user.timers."codesearch-reindex" = renderTimer "Codesearch index updating" "" "" "*-*-* 4:00:00" false "";
     })
     (mkIf (cfg.enable && cfg.emacs.enable) {
-      assertions = [{
-        assertion = config.ide.emacs.navigation.enable;
-        message = "dev/codesearch/emacs: ide/emacs/navigation must be enabled.";
-      }];
+      assertions = [
+        {
+          assertion = config.ide.emacs.navigation.enable;
+          message = "dev/codesearch/emacs: ide/emacs/navigation must be enabled.";
+        }
+      ];
 
       ide.emacs.core.extraPackages = epkgs: [
         epkgs.codesearch

@@ -1,19 +1,20 @@
 # TODO: do not extract custom sources rethink whole setup first
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  ...
+}:
 with lib;
-
 # TODO: integrate gmailctl into build/activation
 # nsp>gmvault|gmailctl
 # nsp>gmvault npkg#gmvault
 # nsp>gmailctl npkg#gmailctl
-
 let
   cfg = config.email;
   user = config.attributes.mainUser.name;
   hm = config.home-manager.users."${user}";
   inherit (hm.xdg) dataHome;
-in
-{
+in {
   options = {
     email = {
       enable = mkOption {
@@ -141,27 +142,27 @@ in
       };
       imapfilter.byFrom = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "Rules to relocate mail by matching message's `From` field.";
       };
       imapfilter.byTo = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "Rules to relocate mail by matching message's `To` field.";
       };
       imapfilter.byCc = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "Rules to relocate mail by matching message's `Cc` field.";
       };
       imapfilter.bySubject = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "Rules to relocate mail by matching message's `Subject` field.";
       };
       imapfilter.deleteByFrom = mkOption {
         type = types.listOf types.str;
-        default = [ ];
+        default = [];
         description = "Rules to delete mail by matching message's `From` field.";
       };
       broken = mkOption { type = types.bool; default = true; readOnly = true; internal = true; };
@@ -175,13 +176,19 @@ in
           assertion = cfg.emailAddress != "";
           message = "email: Must provide email address.";
         }
-      ] ++ lib.optionals cfg.gpg.sign [{
-        assertion = cfg.gpg.keyID != "";
-        message = "email: Must provide GPG key ID since signing is enabled.";
-      }] ++ lib.optionals (cfg.signature.show != "none") [{
-        assertion = cfg.signature.text != "" && cfg.realName != "";
-        message = "email: Must provide signature and user real name if signature is enabled.";
-      }];
+      ]
+      ++ lib.optionals cfg.gpg.sign [
+        {
+          assertion = cfg.gpg.keyID != "";
+          message = "email: Must provide GPG key ID since signing is enabled.";
+        }
+      ]
+      ++ lib.optionals (cfg.signature.show != "none") [
+        {
+          assertion = cfg.signature.text != "" && cfg.realName != "";
+          message = "email: Must provide signature and user real name if signature is enabled.";
+        }
+      ];
 
       home-manager.users."${user}" = {
         accounts.email = {
@@ -204,10 +211,12 @@ in
       };
     })
     (mkIf (cfg.enable && cfg.imapfilter.enable) {
-      assertions = [{
-        assertion = cfg.imapfilter.server != "";
-        message = "email: Must provide remote server address for imapfilter.";
-      }];
+      assertions = [
+        {
+          assertion = cfg.imapfilter.server != "";
+          message = "email: Must provide remote server address for imapfilter.";
+        }
+      ];
 
       environment.variables.IMAPFILTER_HOME = "${dataHome}/imapfilter";
 
@@ -230,12 +239,12 @@ in
         messages_recent = account_personal['INBOX']:is_recent()
         messages_unseen = account_personal['INBOX']:is_unseen()
 
-        ${lib.optionalString (cfg.imapfilter.byFrom != { }) ''
+        ${lib.optionalString (cfg.imapfilter.byFrom != {}) ''
           local from_tofolder = {
             ${
-              (builtins.concatStringsSep ", "
-                (lib.mapAttrsToList (from: folder: ''["${from}"] = "${folder}"'') cfg.imapfilter.byFrom))
-            }
+            (builtins.concatStringsSep ", "
+              (lib.mapAttrsToList (from: folder: ''["${from}"] = "${folder}"'') cfg.imapfilter.byFrom))
+          }
           }
 
           for from, folder in pairs(from_tofolder) do
@@ -244,12 +253,12 @@ in
           end
         ''}
 
-        ${lib.optionalString (cfg.imapfilter.byTo != { }) ''
+        ${lib.optionalString (cfg.imapfilter.byTo != {}) ''
           local to_tofolder = {
             ${
-              (builtins.concatStringsSep ", "
-                (lib.mapAttrsToList (to: folder: ''["${to}"] = "${folder}"'') cfg.imapfilter.byTo))
-            }
+            (builtins.concatStringsSep ", "
+              (lib.mapAttrsToList (to: folder: ''["${to}"] = "${folder}"'') cfg.imapfilter.byTo))
+          }
           }
 
           for to, folder in pairs(to_tofolder) do
@@ -258,12 +267,12 @@ in
           end
         ''}
 
-        ${lib.optionalString (cfg.imapfilter.byCc != { }) ''
+        ${lib.optionalString (cfg.imapfilter.byCc != {}) ''
           local cc_tofolder = {
             ${
-              (builtins.concatStringsSep ", "
-                (lib.mapAttrsToList (cc: folder: ''["${cc}"] = "${folder}"'') cfg.imapfilter.byCc))
-            }
+            (builtins.concatStringsSep ", "
+              (lib.mapAttrsToList (cc: folder: ''["${cc}"] = "${folder}"'') cfg.imapfilter.byCc))
+          }
           }
 
           for cc, folder in pairs(cc_tofolder) do
@@ -272,12 +281,12 @@ in
           end
         ''}
 
-        ${lib.optionalString (cfg.imapfilter.bySubject != { }) ''
+        ${lib.optionalString (cfg.imapfilter.bySubject != {}) ''
           local subject_tofolder = {
             ${
-              (builtins.concatStringsSep ", "
-                (lib.mapAttrsToList (subj: folder: ''["${subj}"] = "${folder}"'') cfg.imapfilter.bySubject))
-            }
+            (builtins.concatStringsSep ", "
+              (lib.mapAttrsToList (subj: folder: ''["${subj}"] = "${folder}"'') cfg.imapfilter.bySubject))
+          }
           }
 
           for subject, folder in pairs(subject_tofolder) do
@@ -286,7 +295,7 @@ in
           end
         ''}
 
-        ${lib.optionalString (cfg.imapfilter.deleteByFrom != { }) ''
+        ${lib.optionalString (cfg.imapfilter.deleteByFrom != {}) ''
           local from_delete = { "${(builtins.concatStringsSep ''", "'' cfg.imapfilter.deleteByFrom)}" }
 
           for _, from in ipairs(from_delete) do

@@ -1,11 +1,13 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with config.navigation.bookmarks.workspaces;
-
 let
   user = config.attributes.mainUser.name;
-in
-{
+in {
   navigation.bookmarks.entries = {
     nixos = {
       desc = "My NixOS configurations";
@@ -57,36 +59,42 @@ in
       url = "https://linkmeup.gitbook.io/sdsm/0.-planirovanie";
       browseWith = appBrowserCmd config.attributes.browser.default.traits;
     };
-    "toolbox" = mkGithubBookmarkWithMyrepos "wiedzmin" "toolbox" roots // {
-      browseWith = appBrowserCmd config.attributes.browser.default.traits;
-      windowRules = [
-        {
-          class = "Emacs";
-          title = "toolbox";
-          desktop = "main"; # [ref:desktop_main]
-        }
-      ];
-    };
-    "timeshitting" = mkGithubBookmarkWithMyrepos "wiedzmin" "timeshitting" roots // {
-      browseWith = appBrowserCmd config.attributes.browser.default.traits;
-      windowRules = [
-        {
-          class = "Emacs";
-          title = "timeshitting";
-          desktop = "main"; # [ref:desktop_main]
-        }
-      ];
-    };
-    "wmtools" = mkGithubBookmarkWithMyrepos "wiedzmin" "wmtools" roots // {
-      browseWith = appBrowserCmd config.attributes.browser.default.traits;
-      windowRules = [
-        {
-          class = "Emacs";
-          title = "wmtools";
-          desktop = "main"; # [ref:desktop_main]
-        }
-      ];
-    };
+    "toolbox" =
+      mkGithubBookmarkWithMyrepos "wiedzmin" "toolbox" roots
+      // {
+        browseWith = appBrowserCmd config.attributes.browser.default.traits;
+        windowRules = [
+          {
+            class = "Emacs";
+            title = "toolbox";
+            desktop = "main"; # [ref:desktop_main]
+          }
+        ];
+      };
+    "timeshitting" =
+      mkGithubBookmarkWithMyrepos "wiedzmin" "timeshitting" roots
+      // {
+        browseWith = appBrowserCmd config.attributes.browser.default.traits;
+        windowRules = [
+          {
+            class = "Emacs";
+            title = "timeshitting";
+            desktop = "main"; # [ref:desktop_main]
+          }
+        ];
+      };
+    "wmtools" =
+      mkGithubBookmarkWithMyrepos "wiedzmin" "wmtools" roots
+      // {
+        browseWith = appBrowserCmd config.attributes.browser.default.traits;
+        windowRules = [
+          {
+            class = "Emacs";
+            title = "wmtools";
+            desktop = "main"; # [ref:desktop_main]
+          }
+        ];
+      };
     "lumosity" = {
       desc = "Lumosity";
       url = "https://lumosity.com/";
@@ -486,43 +494,63 @@ in
       url = "https://www.codewars.com/";
       browseWith = appBrowserCmd config.attributes.browser.default.traits;
     };
-    "projects/loggerhead" = mkGithubBookmark "wiedzmin" "loggerhead" roots // {
-      browseWith = appBrowserCmd config.attributes.browser.default.traits;
-    }; # arbtt analog
-    "projects/gourmet" = mkGithubBookmarkWithMyrepos "wiedzmin" "gourmet" roots // {
-      browseWith = appBrowserCmd config.attributes.browser.default.traits;
-    };
-    "mastering/wiedzmin/cl-study" = mkGithubBookmarkWithMyrepos "wiedzmin" "cl-study" roots // {
-      browseWith = appBrowserCmd config.attributes.browser.default.traits;
-    };
-    "mastering/wiedzmin/lisp-koans" = mkGithubBookmarkWithMyrepos "wiedzmin" "lisp-koans" roots // {
-      browseWith = appBrowserCmd config.attributes.browser.default.traits;
-    };
-    "projects/reference/go-org" = mkGithubBookmark "niklasfasching" "go-org" roots // {
-      browseWith = appBrowserCmd config.attributes.browser.default.traits;
-    };
-    "projects/reference/xgb" = mkGithubBookmark "BurntSushi" "xgb" roots // {
-      browseWith = appBrowserCmd config.attributes.browser.default.traits;
-    };
-    "projects/reference/xgbutil" = mkGithubBookmark "BurntSushi" "xgbutil" roots // {
-      browseWith = appBrowserCmd config.attributes.browser.default.traits;
-    };
-    "projects/reference/arbtt" = mkGithubBookmark "nomeata" "arbtt" roots // {
-      browseWith = appBrowserCmd config.attributes.browser.default.traits;
-    };
-    "projects/reference/code-maat" = mkGithubBookmark "adamtornhill" "code-maat" roots // {
-      browseWith = appBrowserCmd config.attributes.browser.default.traits;
-      transient = true;
-    };
+    "projects/loggerhead" =
+      mkGithubBookmark "wiedzmin" "loggerhead" roots
+      // {
+        browseWith = appBrowserCmd config.attributes.browser.default.traits;
+      }; # arbtt analog
+    "projects/gourmet" =
+      mkGithubBookmarkWithMyrepos "wiedzmin" "gourmet" roots
+      // {
+        browseWith = appBrowserCmd config.attributes.browser.default.traits;
+      };
+    "mastering/wiedzmin/cl-study" =
+      mkGithubBookmarkWithMyrepos "wiedzmin" "cl-study" roots
+      // {
+        browseWith = appBrowserCmd config.attributes.browser.default.traits;
+      };
+    "mastering/wiedzmin/lisp-koans" =
+      mkGithubBookmarkWithMyrepos "wiedzmin" "lisp-koans" roots
+      // {
+        browseWith = appBrowserCmd config.attributes.browser.default.traits;
+      };
+    "projects/reference/go-org" =
+      mkGithubBookmark "niklasfasching" "go-org" roots
+      // {
+        browseWith = appBrowserCmd config.attributes.browser.default.traits;
+      };
+    "projects/reference/xgb" =
+      mkGithubBookmark "BurntSushi" "xgb" roots
+      // {
+        browseWith = appBrowserCmd config.attributes.browser.default.traits;
+      };
+    "projects/reference/xgbutil" =
+      mkGithubBookmark "BurntSushi" "xgbutil" roots
+      // {
+        browseWith = appBrowserCmd config.attributes.browser.default.traits;
+      };
+    "projects/reference/arbtt" =
+      mkGithubBookmark "nomeata" "arbtt" roots
+      // {
+        browseWith = appBrowserCmd config.attributes.browser.default.traits;
+      };
+    "projects/reference/code-maat" =
+      mkGithubBookmark "adamtornhill" "code-maat" roots
+      // {
+        browseWith = appBrowserCmd config.attributes.browser.default.traits;
+        transient = true;
+      };
     "ft-clojure-nix" = {
       tags = [ "java" "clojure" "packaging" "nix" ];
       url = "https://grahamenos.com/ft-clojure-nix.html";
       browseWith = appBrowserCmd config.attributes.browser.default.traits;
     };
-    "rofi" = mkGithubBookmark "davatorium" "rofi" roots // {
-      browseWith = appBrowserCmd config.attributes.browser.default.traits;
-      transient = true;
-    };
+    "rofi" =
+      mkGithubBookmark "davatorium" "rofi" roots
+      // {
+        browseWith = appBrowserCmd config.attributes.browser.default.traits;
+        transient = true;
+      };
     "cppreference" = {
       tags = [ "c++" "cpp" "reference" ];
       url = "https://en.cppreference.com/w/";

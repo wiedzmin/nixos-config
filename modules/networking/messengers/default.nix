@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.ext.networking.messengers;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     ext.networking.messengers = {
       enable = mkOption {
@@ -41,9 +44,10 @@ in
     (mkIf cfg.enable {
       home-manager.users."${user}" = {
         # TODO: review `tdl` docs at https://docs.iyear.me/tdl/
-        home.packages = with pkgs; [ telegram-desktop tdl ] ++
-          optionals (cfg.zoom.enable) [ zoom-us ] ++
-          optionals (cfg.webex.enable) [ webex ];
+        home.packages = with pkgs;
+          [ telegram-desktop tdl ]
+          ++ optionals (cfg.zoom.enable) [ zoom-us ]
+          ++ optionals (cfg.webex.enable) [ webex ];
       };
       workstation.input.keyboard.xremap.config = {
         keymap = [
@@ -79,7 +83,7 @@ in
             K("C-y"): K("C-v"),
         }, "Slack")
       '';
-      wmCommon.autostart.entries = optionals cfg.telegram.autostart [{ cmd = lib.getExe' pkgs.telegram-desktop "Telegram"; }];
+      wmCommon.autostart.entries = optionals cfg.telegram.autostart [ { cmd = lib.getExe' pkgs.telegram-desktop "Telegram"; } ];
     })
     (mkIf (cfg.enable && config.completion.expansions.enable) {
       completion.expansions.espanso.matches = {

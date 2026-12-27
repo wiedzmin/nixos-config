@@ -1,11 +1,15 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # <[cli json]> - <consult-ripgrep "/home/alex3rd/workspace/repos/github.com/NixOS/nixpkgs/" "CLI JSON description">
 # <[ssh shell]> - <consult-ripgrep "/home/alex3rd/workspace/repos/github.com/NixOS/nixpkgs/" "ssh shell description">
 # npkg#x4
-
 # nsp>broot|each|gron|htmlq|jc|jj|jp|jless|jqp|lfs|miller|moreutils|pipe-rename|sd|up|pup
 # nsp>broot npkg#broot
 # nsp>each npkg#each
@@ -23,25 +27,26 @@ with lib;
 # nsp>sd npkg#sd # TODO: play with it in streaming use-cases
 # nsp>up npkg#up
 # nsp>pup npkg#pup
-
 let
   cfg = config.shell.tools;
   user = config.attributes.mainUser.name;
-  genYaziBunnyHops = bookmarks:
-    let
-      hopKeys = lib.mapCartesianProduct
-        (id: [ id.fst id.snd ])
-        { fst = lib.lowerChars; snd = lib.lowerChars; };
-    in
+  genYaziBunnyHops = bookmarks: let
+    hopKeys =
+      lib.mapCartesianProduct
+      (id: [ id.fst id.snd ])
+      { fst = lib.lowerChars; snd = lib.lowerChars; };
+  in
     lib.zipListsWith
-      (hkey: meta: {
+    (hkey: meta:
+      {
         key = hkey;
         path = meta.path;
-      } // lib.optionalAttrs (lib.hasAttrByPath [ "desc" ] meta) {
+      }
+      // lib.optionalAttrs (lib.hasAttrByPath [ "desc" ] meta) {
         inherit (meta) desc;
       })
-      hopKeys
-      (lib.attrValues (approvedBookmarksLocal bookmarks));
+    hopKeys
+    (lib.attrValues (approvedBookmarksLocal bookmarks));
   arcMimeTypes = [
     "application/*zip"
     "application/java-archive"
@@ -58,8 +63,7 @@ let
   arcGlobs = [
     "*tar*"
   ];
-in
-{
+in {
   options = {
     shell.tools = {
       enable = mkOption {
@@ -263,8 +267,8 @@ in
                 ];
               };
               opener = {
-                edit = [{ run = "$EDITOR %s"; orphan = true; }];
-                logview = [{ run = "${lib.getExe pkgs.lnav} %s"; block = true; }];
+                edit = [ { run = "$EDITOR %s"; orphan = true; } ];
+                logview = [ { run = "${lib.getExe pkgs.lnav} %s"; block = true; } ];
               };
               open.prepend_rules = [
                 { url = "*.log"; use = "logview"; }
@@ -275,12 +279,11 @@ in
                 { on = "<Esc>"; run = "close"; desc = "Cancel input"; }
               ];
               # FIXME: check cyrillic variants are present where applicable
-              mgr.prepend_keymap =
-                let
-                  ripdrag = "shell -- ${lib.getExe pkgs.ripdrag} %s -anxb 2>/dev/null &";
-                  fdFilterClause = "changed-within 3d";
-                  fdExcludes = [ "node_modules" "result" "target" ];
-                in
+              mgr.prepend_keymap = let
+                ripdrag = "shell -- ${lib.getExe pkgs.ripdrag} %s -anxb 2>/dev/null &";
+                fdFilterClause = "changed-within 3d";
+                fdExcludes = [ "node_modules" "result" "target" ];
+              in
                 [
                   # Base
                   { on = [ "<C-h>" ]; run = "help"; desc = "Show help"; }
@@ -289,34 +292,32 @@ in
                   { on = [ "й" ]; run = "quit"; desc = "Exit yazi"; }
                   { on = "i"; run = "spot"; desc = "Info: spot file"; }
                   { on = "ш"; run = "spot"; desc = "Info: spot file"; }
-                ] ++ [
+                ]
+                ++ [
                   # Search
                   { on = [ "/" "s" ]; run = "filter --smart"; }
                   { on = [ "f" ]; run = "plugin easyjump"; desc = "Jump to a visible file by its label"; }
                   { on = [ "/" "f" ]; run = "search --via=fd"; desc = "Search files by name via fd"; }
                   {
                     on = [ "/" "F" ];
-                    run = ''shell 'f=$(fd -t f --${
-                      fdFilterClause
-                    } ${
-                      builtins.concatStringsSep " " (lib.forEach fdExcludes (term: "-E ${term}"))
-                    } . "$PWD" -X ls -t | fzf) && [ -n "$f" ] && ya emit reveal "$f"' --block'';
+                    run = ''shell 'f=$(fd -t f --${fdFilterClause} ${
+                        builtins.concatStringsSep " " (lib.forEach fdExcludes (term: "-E ${term}"))
+                      } . "$PWD" -X ls -t | fzf) && [ -n "$f" ] && ya emit reveal "$f"' --block'';
                     desc = "Jump to recently modified file under $PWD";
                   }
                   {
                     on = [ "/" "H" ];
-                    run = ''shell 'f=$(fd -t f --${
-                      fdFilterClause
-                    } ${
-                      builtins.concatStringsSep " " (lib.forEach fdExcludes (term: "-E ${term}"))
-                    } . ~ -X ls -t | fzf) && [ -n "$f" ] && ya emit reveal "$f"' --block'';
+                    run = ''shell 'f=$(fd -t f --${fdFilterClause} ${
+                        builtins.concatStringsSep " " (lib.forEach fdExcludes (term: "-E ${term}"))
+                      } . ~ -X ls -t | fzf) && [ -n "$f" ] && ya emit reveal "$f"' --block'';
                     desc = "Jump to recently modified file under $HOME";
                   }
                   { on = [ "/" "r" ]; run = "search --via=rg"; desc = "Search files by content via ripgrep"; }
                   { on = [ "/" "d" ]; run = "plugin tv dirs"; }
                   { on = [ "/" "t" ]; run = "plugin tv text"; }
                   { on = [ "/" "T" ]; run = "plugin tv"; }
-                ] ++ [
+                ]
+                ++ [
                   # Data transfer
                   { on = [ "y" "y" ]; run = "plugin ucp copy notify"; desc = "Yank, also to the system clipboard"; }
                   { on = [ "н" "н" ]; run = "plugin ucp copy notify"; desc = "Yank, also to the system clipboard"; }
@@ -342,7 +343,8 @@ in
                   { on = [ "З" ]; run = "plugin ucp paste notify"; desc = "Paste, from the system clipboard first"; }
                   { on = [ "#" "p" ]; run = "plugin sudo -- paste"; desc = "sudo paste"; }
                   { on = [ "#" "з" ]; run = "plugin sudo -- paste"; desc = "sudo paste"; }
-                ] ++ [
+                ]
+                ++ [
                   # (Un)deletion
                   { on = [ "D" ]; run = "remove"; desc = "Trash selected files"; }
                   { on = [ "В" ]; run = "remove"; desc = "Trash selected files"; }
@@ -353,7 +355,8 @@ in
                   { on = [ "#" "D" ]; run = "plugin sudo -- remove --permanently"; desc = "sudo: delete permanently"; }
                   { on = [ "№" "В" ]; run = "plugin sudo -- remove --permanently"; desc = "sudo: delete permanently"; }
                   { on = [ "T" ]; run = "plugin omni-trash"; desc = "Open Omni Trash"; }
-                ] ++ [
+                ]
+                ++ [
                   # Convert
                   { on = [ "C" "z" ]; run = "plugin ouch --args=zip"; desc = "Compress with ouch"; }
                   { on = [ "С" "я" ]; run = "plugin ouch --args=zip"; desc = "Compress with ouch"; }
@@ -366,7 +369,8 @@ in
                   { on = [ "с" "з" ]; run = "plugin convert -- --extension=png"; desc = "Convert selected files to PNG"; }
                   { on = [ "c" "w" ]; run = "plugin convert -- --extension=webp"; desc = "Convert selected files to WebP"; }
                   { on = [ "с" "ц" ]; run = "plugin convert -- --extension=webp"; desc = "Convert selected files to WebP"; }
-                ] ++ [
+                ]
+                ++ [
                   # Dupes
                   { on = [ "@" "C" ]; run = "plugin dupes custom"; desc = "Run dupes custom"; }
                   { on = [ "\"" "С" ]; run = "plugin dupes custom"; desc = "Run dupes custom"; }
@@ -378,7 +382,8 @@ in
                   { on = [ "\"" "ш" ]; run = "plugin dupes interactive"; desc = "Run dupes interactive"; }
                   { on = [ "@" "o" ]; run = "plugin dupes override"; desc = "Run dupes override"; }
                   { on = [ "\"" "щ" ]; run = "plugin dupes override"; desc = "Run dupes override"; }
-                ] ++ [
+                ]
+                ++ [
                   # Preview scaling
                   { on = [ "=" ]; run = "plugin zoom 1"; desc = "Zoom in hovered file"; }
                   { on = [ "-" ]; run = "plugin zoom -1"; desc = "Zoom out hovered file"; }
@@ -386,7 +391,8 @@ in
                   { on = [ "ь" "з" ]; run = "plugin toggle-pane min-preview"; desc = "Hide or show preview"; }
                   { on = [ "m" "P" ]; run = "plugin toggle-pane max-preview"; desc = "Maximize or restore the preview pane"; }
                   { on = [ "ь" "З" ]; run = "plugin toggle-pane max-preview"; desc = "Maximize or restore the preview pane"; }
-                ] ++ [
+                ]
+                ++ [
                   # Navigation
                   { on = [ "<Enter>" ]; run = "plugin smart-enter"; desc = "Enter directory or open file"; }
                   { on = [ "V" ]; run = "visual_mode"; desc = "Select: visual mode"; }
@@ -401,7 +407,8 @@ in
                   { on = [ "<C-k>" ]; run = "plugin nav-parent-panel prev"; desc = "Go to previous sibling directory"; }
                   { on = [ "<C-End>" ]; run = "plugin nav-parent-panel last"; desc = "Go to last sibling directory"; }
                   { on = [ "<C-Home>" ]; run = "plugin nav-parent-panel first"; desc = "Go to first sibling directory"; }
-                ] ++ [
+                ]
+                ++ [
                   # Tabs
                   { on = [ "<C-Tab>" ]; run = "tab_switch --relative 1"; desc = "Switch to next tab"; }
                   { on = [ "<C-S-Tab>" ]; run = "tab_switch --relative -1"; desc = "Switch to previous tab"; }
@@ -412,7 +419,8 @@ in
                   { on = [ "<Tab>" "<" ]; run = "tab_swap -1"; desc = "Move tab left"; }
                   { on = [ "<Tab>" ">" ]; run = "tab_swap 1"; desc = "Move tab right"; }
                   { on = [ "<Tab>" "1" ]; run = "tab_switch 0"; desc = "Goto first tab"; }
-                ] ++ [
+                ]
+                ++ [
                   # External storage
                   { on = [ "M" "m" ]; run = "plugin mount"; desc = "Mount disks/partitions (udisks)"; }
                   { on = [ "M" "p" ]; run = "plugin gvfs -- select-then-mount --jump"; desc = "Mount phone/device (MTP) and jump to it"; }
@@ -423,7 +431,8 @@ in
                   { on = [ "M" "a" ]; run = "plugin gvfs -- add-mount"; desc = "Add a GVfs mount URI (smb, sftp, ftp, ...)"; }
                   { on = [ "M" "e" ]; run = "plugin gvfs -- edit-mount"; desc = "Edit a GVfs mount URI"; }
                   { on = [ "M" "r" ]; run = "plugin gvfs -- remove-mount"; desc = "Remove a GVfs mount URI"; }
-                ] ++ [
+                ]
+                ++ [
                   # Misc
                   { on = [ "!" "&" ]; run = "plugin what-size -- '--clipboard'"; desc = "Calc size of sel/CWD + copy to clipboard"; }
                   { on = [ "!" "<Enter>" ]; run = "plugin picker -- enter"; desc = "Enter the folder, or pick the file"; }
@@ -505,9 +514,10 @@ in
         };
       };
 
-      attributes.pager.cmd = optionalString (cfg.pager == "less") "${lib.getExe pkgs.less}" +
-        optionalString (cfg.pager == "moor") "${lib.getExe pkgs.moor}";
-      shell.core.variables = [{ PAGER = config.attributes.pager.cmd; global = true; }];
+      attributes.pager.cmd =
+        optionalString (cfg.pager == "less") "${lib.getExe pkgs.less}"
+        + optionalString (cfg.pager == "moor") "${lib.getExe pkgs.moor}";
+      shell.core.variables = [ { PAGER = config.attributes.pager.cmd; global = true; } ];
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
       wmCommon.keybindings.entries = [

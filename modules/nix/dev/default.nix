@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.ext.nix.dev;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     ext.nix.dev = {
       enable = mkOption {

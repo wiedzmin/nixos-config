@@ -1,7 +1,9 @@
-{ config, pkgs, ... }:
-with pkgs.unstable.commonutils;
-
 {
+  config,
+  pkgs,
+  ...
+}:
+with pkgs.unstable.commonutils; {
   lspStartFunctionJson = config.dev.misc.emacs.lsp.startFunction;
   lspModeJsonRegisterServer =
     if config.dev.misc.emacs.lsp.impl == "lsp-mode"

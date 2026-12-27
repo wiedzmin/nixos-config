@@ -1,7 +1,11 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.appearance.fonts.hack;
   user = config.attributes.mainUser.name;
@@ -11,7 +15,15 @@ let
     style = "Bold";
     size = 8;
   };
-  fontBeautified = baseFont // { family = "Hack ${if beautify then "Nerd Font" else ""}"; };
+  fontBeautified =
+    baseFont
+    // {
+      family = "Hack ${
+        if beautify
+        then "Nerd Font"
+        else ""
+      }";
+    };
   fontDec1 = baseFont // { size = 7; };
   fontRofi = baseFont // { size = 9; };
   fontXresources = baseFont // { size = 12; };
@@ -19,8 +31,7 @@ let
   sizeKitty = 7.0;
   sizeXLFDLarge = 16;
   sizeFamilySizeLarge = 55;
-in
-{
+in {
   options.appearance.fonts.hack = { enable = mkEnableOption "hack"; };
 
   config = mkIf cfg.enable {
@@ -37,7 +48,7 @@ in
     wmCommon.fonts.family.common = fontBeautified.family;
     wmCommon.fonts.family.deadd = fontBeautified.family;
 
-    shell.core.variables = [{ TB_SELECTOR_FONT = makeFontStrColons fontDec1; global = true; }];
+    shell.core.variables = [ { TB_SELECTOR_FONT = makeFontStrColons fontDec1; global = true; } ];
     home-manager.users."${user}" = {
       programs.alacritty.settings.font = {
         normal = {

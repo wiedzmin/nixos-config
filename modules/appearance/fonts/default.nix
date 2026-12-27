@@ -1,15 +1,17 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # nsp>cicero-tui|fontfor
 # nsp>cicero-tui npkg#cicero-tui
 # nsp>fontfor npkg#fontfor
-
 let
   cfg = config.appearance.fonts;
-in
-{
+in {
   imports = [
     ./agave-fonts.nix
     ./cascadia-fonts.nix
@@ -65,7 +67,8 @@ in
         fontDir.enable = true;
         enableGhostscriptFonts = true;
         enableDefaultPackages = true;
-      } // lib.optionalAttrs cfg.beautify {
+      }
+      // lib.optionalAttrs cfg.beautify {
         packages = with pkgs.nerd-fonts; [
           fira-code
           hack

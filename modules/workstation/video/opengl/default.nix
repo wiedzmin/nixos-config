@@ -1,11 +1,14 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.workstation.video.opengl;
-in
-{
+in {
   options = {
     workstation.video.opengl = {
       enable = mkOption {
@@ -24,7 +27,7 @@ in
         driSupport32Bit = true;
         extraPackages32 = with pkgs.pkgsi686Linux; [ libvdpau-va-gl vaapiIntel vaapiVdpau ];
       };
-      shell.core.variables = [{ LIBVA_DRIVER_NAME = "iHD"; global = true; }];
+      shell.core.variables = [ { LIBVA_DRIVER_NAME = "iHD"; global = true; } ];
     })
   ];
 }

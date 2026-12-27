@@ -1,7 +1,9 @@
-{ config, pkgs, ... }:
-with pkgs.unstable.commonutils;
-
 {
+  config,
+  pkgs,
+  ...
+}:
+with pkgs.unstable.commonutils; {
   plantumlJar = "${pkgs.plantuml}/lib/plantuml.jar";
   lspStartFunctionGraphviz = config.dev.misc.emacs.lsp.startFunction;
   lspModeGraphvizRegisterServer =

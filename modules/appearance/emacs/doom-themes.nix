@@ -1,6 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  ...
+}:
 with lib;
-
 let
   cfg = config.appearance.emacs.themes.doom;
   themesListMain = [
@@ -73,8 +76,7 @@ let
     "doom-atom"
     "doom-colors" # for less minimal icon theme
   ];
-in
-{
+in {
   options = {
     appearance.emacs.themes.doom = {
       enable = mkOption {
@@ -126,16 +128,24 @@ in
       ide.emacs.core.config = ''
         (use-package doom-themes
           :custom
-          (doom-themes-enable-bold ${if cfg.faces.bold.enable then "t" else "nil"})
-          (doom-themes-enable-italic ${if cfg.faces.italic.enable then "t" else "nil"})
+          (doom-themes-enable-bold ${
+          if cfg.faces.bold.enable
+          then "t"
+          else "nil"
+        })
+          (doom-themes-enable-italic ${
+          if cfg.faces.italic.enable
+          then "t"
+          else "nil"
+        })
           :config
           (load-theme '${cfg.themes.main} t)
           ${lib.optionalString (cfg.visualBell.enable) "(doom-themes-visual-bell-config)"}
           ${lib.optionalString (cfg.themes.neotree.enable) "(doom-themes-neotree-config)"}
           ${lib.optionalString (cfg.themes.treemacs.enable) ''
-            (setq doom-themes-treemacs-theme "${cfg.themes.treemacs}")
-            (doom-themes-treemacs-config)
-          ''}
+          (setq doom-themes-treemacs-theme "${cfg.themes.treemacs}")
+          (doom-themes-treemacs-config)
+        ''}
           (doom-themes-org-config))
       '';
     })

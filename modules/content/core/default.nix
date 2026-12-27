@@ -1,14 +1,17 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # nsp>archivemount|pbzip2|pigz|rar|unzrip
 # nsp>archivemount npkg#archivemount
 # nsp>pbzip2 npkg#pbzip2
 # nsp>pigz npkg#pigz
 # nsp>rar npkg#rar
 # nsp>unzrip npkg#unzrip
-
 let
   cfg = config.content.core;
   which-mime = pkgs.writeShellApplication {
@@ -20,8 +23,7 @@ let
     '';
   };
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     content.core = {
       enable = mkOption {
@@ -48,7 +50,7 @@ in
       home-manager.users."${user}" = {
         home.packages = with pkgs; [ which-mime ];
         home.activation.ensureMimeappsList = {
-          after = [ ];
+          after = [];
           before = [ "checkLinkTargets" ];
           data = "rm -f ${homePrefix user ".config/mimeapps.list"} ";
         };

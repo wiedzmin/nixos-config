@@ -1,7 +1,12 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # nsp>ctop|dive|lazydocker|libcgroup
 # nsp>ctop npkg#ctop
 # nsp>dive npkg#dive
@@ -12,13 +17,11 @@ with lib;
 # nsp>dockfmt npkg#dockfmt
 # nsp>nsjail npkg#nsjail
 # nsp>skopeo npkg#skopeo
-
 let
   cfg = config.ext.virtualization.docker.core;
   user = config.attributes.mainUser.name;
   inherit (config.wmCommon) prefix;
-in
-{
+in {
   options = {
     ext.virtualization.docker.core = {
       enable = mkOption {
@@ -110,8 +113,9 @@ in
     })
     (mkIf (cfg.enable && cfg.emacs.enable) {
       ide.emacs.core.extraPackages = epkgs: [ epkgs.dockerfile-mode ];
-      ide.emacs.core.config = lib.optionalString (!config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/non-ts.nix ] [ ./elisp/non-ts.el ]) +
-        lib.optionalString (config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/ts.nix ] [ ./elisp/ts.el ]);
+      ide.emacs.core.config =
+        lib.optionalString (!config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/non-ts.nix ] [ ./elisp/non-ts.el ])
+        + lib.optionalString (config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/ts.nix ] [ ./elisp/ts.el ]);
       ide.emacs.core.treesitter.grammars = {
         dockerfile = "https://github.com/camdencheek/tree-sitter-dockerfile";
       };

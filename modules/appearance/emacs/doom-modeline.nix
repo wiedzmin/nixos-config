@@ -1,11 +1,13 @@
-{ config, lib, ... }:
-with lib;
-
-# NOTE: unicode squares could be fixed by installing `nerd-fonts`
-
-let cfg = config.appearance.emacs.modeline.doom;
-in
 {
+  config,
+  lib,
+  ...
+}:
+with lib;
+# NOTE: unicode squares could be fixed by installing `nerd-fonts`
+let
+  cfg = config.appearance.emacs.modeline.doom;
+in {
   options = {
     appearance.emacs.modeline.doom = {
       enable = mkOption {
@@ -89,7 +91,11 @@ in
           (doom-modeline-buffer-modification-icon t)
           (doom-modeline-buffer-name t)
           (doom-modeline-buffer-file-name-style '${cfg.bufferFileNameStyle})
-          (doom-modeline-minor-modes ${if cfg.displayMinorModes then "t" else "nil"})
+          (doom-modeline-minor-modes ${
+          if cfg.displayMinorModes
+          then "t"
+          else "nil"
+        })
           (doom-modeline-buffer-encoding t)
           (doom-modeline-indent-info t)
           (doom-modeline-checker-simple-format nil)

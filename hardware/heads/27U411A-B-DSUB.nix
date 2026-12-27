@@ -1,11 +1,14 @@
-{ config, lib, ... }:
-with lib;
-
 {
+  config,
+  lib,
+  ...
+}:
+with lib; {
   options = {
     hardware.heads._27U411A-B-DSUB = {
       EDID = mkOption {
         type = types.str;
+        # alejandra-disable-start
         default =
           "00ffffffffffff001e6d675cc6780000" +
           "03240103083c22782a6015ab514b9d24" +
@@ -15,6 +18,7 @@ with lib;
           "3020350056502100001a000000fd0030" +
           "4b1e5612000a202020202020000000fc" +
           "004c47204648440a20202020202000ea";
+        # alejandra-disable-end
         description = "EDID value";
       };
       output = mkOption {

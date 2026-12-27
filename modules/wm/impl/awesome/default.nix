@@ -1,14 +1,21 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.wm.awesome;
   user = config.attributes.mainUser.name;
   getLuaPath = lib: dir: "${lib}/${dir}/lua/${pkgs.luaPackages.lua.luaversion}";
-  makeSearchPath = concatMapStrings (path:
-    " --search " + (getLuaPath path "share") +
-    " --search " + (getLuaPath path "lib")
+  makeSearchPath = concatMapStrings (
+    path:
+      " --search " + (getLuaPath path "share")
+      + " --search "
+      + (getLuaPath path "lib")
   );
   inherit (config.wmCommon) prefix;
   keybindings = [
@@ -237,8 +244,7 @@ let
       raw = true;
     }
   ];
-in
-{
+in {
   options = {
     wm.awesome = {
       enable = mkOption {
@@ -252,7 +258,7 @@ in
         description = "Set `AwesomeWM` as default WM";
       };
       luaModules = mkOption {
-        default = [ ];
+        default = [];
         type = types.listOf types.package;
         description = "List of lua packages available for being used in the Awesome configuration.";
         example = literalExpression "[ luaPackages.oocairo ]";
@@ -265,10 +271,11 @@ in
       fonts.packages = with pkgs; [ font-awesome ];
 
       nixpkgs.config.packageOverrides = _: {
-        debug-awesome = mkWMDebugScript
+        debug-awesome =
+          mkWMDebugScript
           pkgs "debug-awesome"
           pkgs.awesome
-          [ ]
+          []
           config.attributes.hardware.monitors.internalHead.mode # FIXME: follow the refactoring
           ''awesome -c "$XDG_CONFIG_HOME/awesome/rc.lua" ${makeSearchPath cfg.luaModules}'';
       };
@@ -289,12 +296,14 @@ in
       };
     })
     (mkIf (cfg.enable && cfg.isDefault) {
-      assertions = [{
-        assertion = !config.wm.i3.isDefault && !config.wm.qtile.isDefault && !config.wm.herbstluft.isDefault;
-        message = "awesome: exactly one WM could be the default.";
-      }];
+      assertions = [
+        {
+          assertion = !config.wm.i3.isDefault && !config.wm.qtile.isDefault && !config.wm.herbstluft.isDefault;
+          message = "awesome: exactly one WM could be the default.";
+        }
+      ];
 
-      shell.core.variables = [{ CURRENT_WM = "awesome"; global = true; emacs = true; }];
+      shell.core.variables = [ { CURRENT_WM = "awesome"; global = true; emacs = true; } ];
 
       wmCommon.keybindings.entries = keybindings;
 

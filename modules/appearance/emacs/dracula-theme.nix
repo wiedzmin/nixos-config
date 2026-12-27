@@ -1,9 +1,12 @@
-{ config, lib, ... }:
-with lib;
-
-let cfg = config.appearance.emacs.themes.dracula;
-in
 {
+  config,
+  lib,
+  ...
+}:
+with lib;
+let
+  cfg = config.appearance.emacs.themes.dracula;
+in {
   options = {
     appearance.emacs.themes.dracula = {
       enable = mkOption {

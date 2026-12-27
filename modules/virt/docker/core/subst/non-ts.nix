@@ -1,7 +1,9 @@
-{ config, pkgs, ... }:
-with pkgs.unstable.commonutils;
-
 {
+  config,
+  pkgs,
+  ...
+}:
+with pkgs.unstable.commonutils; {
   lspStartFunction = config.dev.misc.emacs.lsp.startFunction;
   lspModeDockerfileRegisterServer =
     if config.dev.misc.emacs.lsp.impl == "lsp-mode"

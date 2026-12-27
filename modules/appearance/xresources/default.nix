@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.appearance.xresources;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     appearance.xresources = {
       enable = mkOption {
@@ -41,7 +44,7 @@ in
         };
         home.activation.xrdb = {
           after = [ "linkGeneration" ];
-          before = [ ];
+          before = [];
           data = "DISPLAY=:0 ${lib.getExe pkgs.xrdb} ${homePrefix user ".Xresources"} || exit 0";
         };
       };

@@ -1,7 +1,10 @@
-{ config, inputs, pkgs, ... }:
-with pkgs.unstable.commonutils;
-
 {
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
+with pkgs.unstable.commonutils; {
   emacsVueTsModePath = inputs.emacs-vue-ts-mode;
   lspStartFunction = config.dev.misc.emacs.lsp.startFunction;
   lspModeCssTSRegisterServer =

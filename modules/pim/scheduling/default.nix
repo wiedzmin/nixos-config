@@ -1,15 +1,17 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # nsp>davfs2|gcalcli
 # nsp>gcalcli npkg#gcalcli
 # nsp>davfs2 npkg#davfs2
-
 let
   cfg = config.pim.scheduling;
-in
-{
+in {
   options = {
     pim.scheduling = {
       enable = mkOption {
@@ -28,7 +30,7 @@ in
             cmd = "${config.attributes.browser.fallback} https://mail.google.com";
           };
         };
-        default = { };
+        default = {};
         description = ''
           Scheduled task entries.
 

@@ -1,12 +1,15 @@
-{ config, lib, ... }:
-with lib;
-
 {
+  config,
+  lib,
+  ...
+}:
+with lib; {
   options = {
     hardware.heads.internal-x270-SL10M37887 = {
       # Identification (P/N) number of the laptop frame
       EDID = mkOption {
         type = types.str;
+        # alejandra-disable-start
         default =
           "00ffffffffffff0026cfe50400000000" +
           "00180104951c10780a12309156539228" +
@@ -16,6 +19,7 @@ with lib;
           "08088800149b10000019000000fe0049" +
           "6e666f566973696f6e0a2020000000fe" +
           "004d3132354e575233205230200a00f1";
+        # alejandra-disable-end
         description = "EDID value";
       };
       output = mkOption {

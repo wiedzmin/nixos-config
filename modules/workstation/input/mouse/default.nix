@@ -1,13 +1,16 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.workstation.input.mouse;
   user = config.attributes.mainUser.name;
   inherit (config.wmCommon) prefix;
-in
-{
+in {
   options = {
     workstation.input.mouse = {
       enable = mkOption {
@@ -152,8 +155,7 @@ in
               ctrl+b cut-left,cut-down
               ctrl+n cut-right,cut-down
             '';
-          in
-          {
+          in {
             description = "Navigate mouse with keyboard";
             after = [ "graphical-session-pre.target" ];
             partOf = [ "graphical-session.target" ];

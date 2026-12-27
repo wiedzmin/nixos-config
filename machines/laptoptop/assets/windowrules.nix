@@ -1,7 +1,9 @@
-{ config, pkgs, ... }:
-with pkgs.unstable.commonutils;
-
 {
+  config,
+  pkgs,
+  ...
+}:
+with pkgs.unstable.commonutils; {
   wmCommon.wsMapping.rules = [
     {
       class = "TelegramDesktop";

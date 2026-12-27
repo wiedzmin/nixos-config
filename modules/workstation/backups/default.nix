@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.workstation.backups;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     workstation.backups = {
       enable = mkOption {

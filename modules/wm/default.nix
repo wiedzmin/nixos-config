@@ -1,19 +1,25 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.wmCommon;
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
   nixpkgs-last-unbroken = import inputs.nixpkgs-last-unbroken {
-    config = config.nixpkgs.config // {
-      allowUnfree = true;
-      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
-    };
+    config =
+      config.nixpkgs.config
+      // {
+        allowUnfree = true;
+        permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+      };
     localSystem = { system = "x86_64-linux"; };
   };
-in
-{
+in {
   options = {
     wmCommon = {
       enable = mkOption {
@@ -23,12 +29,12 @@ in
       };
       workspaces = mkOption {
         type = types.listOf types.attrs;
-        default = [ ];
+        default = [];
         description = "Workspaces metadata.";
       };
       statusbar.outputs = mkOption {
         type = types.listOf types.str;
-        default = [ ];
+        default = [];
         description = ''
           XRandR outputs to place statusbar on.
 
@@ -47,7 +53,7 @@ in
       };
       keybindings.entries = mkOption {
         type = types.listOf types.attrs;
-        default = [ ];
+        default = [];
         description = "Common keybindings.";
       };
       keybindings.help.enable = mkOption {
@@ -67,7 +73,7 @@ in
       };
       wsMapping.rules = mkOption {
         type = types.listOf types.attrs;
-        default = [ ];
+        default = [];
         description = ''
           Window-to-workspace mapping rules.
 
@@ -77,7 +83,7 @@ in
       };
       modeBindings = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "Modes keybindings.";
       };
       fonts.default = mkOption {
@@ -148,7 +154,7 @@ in
       };
       autostart.entries = mkOption {
         type = types.listOf types.attrs;
-        default = [ ];
+        default = [];
         description = "Applications to start automatically.";
       };
     };
@@ -194,36 +200,38 @@ in
         "services" = [ cfg.prefix "F9" ];
         "xserver" = [ cfg.prefix "Shift" "F12" ];
       };
-      wmCommon.keybindings.entries = optionals (!cfg.focus.list.useWMSpecific) [
-        {
-          key = [ "w" ];
-          cmd = "${lib.getExe pkgs.rofi} -modi window -show";
-          mode = "select";
-        }
-      ] ++ optionals (cfg.keybindings.help.enable) [
-        {
-          key = [ cfg.prefix "k" ];
-          cmd = "${lib.getExe' nurpkgs.toolbox "wmkb"} keys --fuzzy";
-          mode = "root";
-        }
-        {
-          key = [ cfg.prefix "Shift" "k" ];
-          cmd = "${lib.getExe' nurpkgs.toolbox "wmkb"} keys --tree";
-          mode = "root";
-        }
-        {
-          key = [ cfg.prefix "m" ];
-          cmd = "${lib.getExe' nurpkgs.toolbox "wmkb"} modes --fuzzy";
-          mode = "root";
-        }
-        (goLocalDebugKeybinding config.dev.golang.goPath config.attributes.debug.useLocalGoBinaries {
-          key = [ cfg.prefix "t" ];
-          cmd = "go#wmkb workspaces --fuzzy";
-          mode = "root";
-        })
-      ];
+      wmCommon.keybindings.entries =
+        optionals (!cfg.focus.list.useWMSpecific) [
+          {
+            key = [ "w" ];
+            cmd = "${lib.getExe pkgs.rofi} -modi window -show";
+            mode = "select";
+          }
+        ]
+        ++ optionals (cfg.keybindings.help.enable) [
+          {
+            key = [ cfg.prefix "k" ];
+            cmd = "${lib.getExe' nurpkgs.toolbox "wmkb"} keys --fuzzy";
+            mode = "root";
+          }
+          {
+            key = [ cfg.prefix "Shift" "k" ];
+            cmd = "${lib.getExe' nurpkgs.toolbox "wmkb"} keys --tree";
+            mode = "root";
+          }
+          {
+            key = [ cfg.prefix "m" ];
+            cmd = "${lib.getExe' nurpkgs.toolbox "wmkb"} modes --fuzzy";
+            mode = "root";
+          }
+          (goLocalDebugKeybinding config.dev.golang.goPath config.attributes.debug.useLocalGoBinaries {
+            key = [ cfg.prefix "t" ];
+            cmd = "go#wmkb workspaces --fuzzy";
+            mode = "root";
+          })
+        ];
       workstation.systemtraits.instructions = ''
-        ${lib.getExe' pkgs.redis "redis-cli"} set wm/workspaces ${mkRedisJSON (foldl (a: b: a // { "${b.name}" = builtins.head b.key; }) { } cfg.workspaces)}
+        ${lib.getExe' pkgs.redis "redis-cli"} set wm/workspaces ${mkRedisJSON (foldl (a: b: a // { "${b.name}" = builtins.head b.key; }) {} cfg.workspaces)}
 
         ${lib.getExe' pkgs.redis "redis-cli"} set wm/window_rules ${
           lib.strings.escapeNixString (builtins.toJSON (builtins.filter
@@ -233,17 +241,21 @@ in
       '';
     })
     (mkIf (cfg.enable && cfg.focus.show) {
-      assertions = [{
-        assertion = config.workstation.video.transparency.enable;
-        message = "wm: common: `flashfocus` requires window compositor on X";
-      }];
+      assertions = [
+        {
+          assertion = config.workstation.video.transparency.enable;
+          message = "wm: common: `flashfocus` requires window compositor on X";
+        }
+      ];
 
-      wmCommon.autostart.entries = [{ cmd = redis-cli pkgs.flashfocus; }];
-      wmCommon.keybindings.entries = [{
-        key = [ "f" ];
-        cmd = lib.getExe' pkgs.flashfocus "focus_window";
-        mode = "xserver";
-      }];
+      wmCommon.autostart.entries = [ { cmd = redis-cli pkgs.flashfocus; } ];
+      wmCommon.keybindings.entries = [
+        {
+          key = [ "f" ];
+          cmd = lib.getExe' pkgs.flashfocus "focus_window";
+          mode = "xserver";
+        }
+      ];
       workstation.video.transparency = {
         opacityRules = [ "0:_NET_WM_STATE@:32a *= '_NET_WM_STATE_HIDDEN'" ];
       };

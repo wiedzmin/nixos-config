@@ -1,13 +1,16 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.workstation.randr;
   user = config.attributes.mainUser.name;
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
-in
-{
+in {
   options = {
     workstation.randr = {
       enable = mkOption {
@@ -32,7 +35,7 @@ in
       };
       hooks = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "Autorandr hooks";
       };
       wm.enable = mkOption {
@@ -56,7 +59,8 @@ in
       '';
 
       nixpkgs.config.packageOverrides = _: {
-        xrandrutil = mkPythonScriptWithDeps pkgs "xrandrutil" (with pkgs; [ autorandr nurpkgs.pystdlib python3Packages.ewmh ])
+        xrandrutil =
+          mkPythonScriptWithDeps pkgs "xrandrutil" (with pkgs; [ autorandr nurpkgs.pystdlib python3Packages.ewmh ])
           (builtins.readFile ./scripts/xrandrutil.py);
         rescreen = pkgs.writeShellApplication {
           name = "rescreen";

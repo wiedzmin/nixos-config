@@ -1,11 +1,14 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.navigation.bookmarks;
-in
-{
+in {
   options = {
     navigation.bookmarks = {
       enable = mkOption {
@@ -25,12 +28,12 @@ in
       };
       entries = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "Bookmarks data";
       };
       workspaces.roots = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         description = "Various workspace roots meta";
       };
       workspaces.globalRoot = mkOption {
@@ -48,10 +51,12 @@ in
 
   config = mkMerge [
     (mkIf cfg.enable {
-      assertions = [{
-        assertion = config.workstation.systemtraits.enable;
-        message = "navigation/bookmarks: must enable systemtraits maintenance.";
-      }];
+      assertions = [
+        {
+          assertion = config.workstation.systemtraits.enable;
+          message = "navigation/bookmarks: must enable systemtraits maintenance.";
+        }
+      ];
 
       workstation.systemtraits.instructions = with config.navigation.bookmarks; ''
         ${lib.getExe' pkgs.redis "redis-cli"} set nav/bookmarks ${

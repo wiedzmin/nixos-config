@@ -1,9 +1,12 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # TODO: check for possible conflicts between `config.ext.networking.hosts` and `config.dev.git.forges` definitions
-
 let
   cfg = config.dev.git.forges;
   user = config.attributes.mainUser.name;
@@ -24,43 +27,50 @@ let
 
   collectWorkspaceRoots = forges:
     mapAttrs' (key: meta: nameValuePair "${key}" meta.workspaceRoot)
-      (filterAttrs (_: meta: lib.hasAttr "workspaceRoot" meta) forges);
-  mkMatchBlock = meta: {
-    inherit (meta.ssh.matchBlock) hostname user serverAliveInterval identitiesOnly;
-  } // optionalAttrs (meta.ssh.matchBlock.identityFile != null) {
-    inherit (meta.ssh.matchBlock) identityFile;
-  } // optionalAttrs (meta.ssh.matchBlock.identityFile == null) {
-    identityFile = builtins.toString (pkgs.writeTextFile {
-      name = "${builtins.replaceStrings ["."] ["_"] meta.ssh.matchBlock.hostname}_ssh_private_key";
-      text = meta.ssh.keypair.private;
-    });
-  };
+    (filterAttrs (_: meta: lib.hasAttr "workspaceRoot" meta) forges);
+  mkMatchBlock = meta:
+    {
+      inherit (meta.ssh.matchBlock) hostname user serverAliveInterval identitiesOnly;
+    }
+    // optionalAttrs (meta.ssh.matchBlock.identityFile != null) {
+      inherit (meta.ssh.matchBlock) identityFile;
+    }
+    // optionalAttrs (meta.ssh.matchBlock.identityFile == null) {
+      identityFile = builtins.toString (pkgs.writeTextFile {
+        name = "${builtins.replaceStrings [ "." ] [ "_" ] meta.ssh.matchBlock.hostname}_ssh_private_key";
+        text = meta.ssh.keypair.private;
+      });
+    };
   collectSSHSettings = forges:
     mapAttrs' (_: meta: nameValuePair meta.ssh.matchBlock.hostname (mkMatchBlock meta)) forges;
   collectExtraConfig = forges:
-    (foldAttrs (n: a: n // a) { } (collect (f: f ? extraConfig) forges))."extraConfig";
+    (foldAttrs (n: a: n // a) {} (collect (f: f ? extraConfig) forges))."extraConfig";
   getUrlsToTypesMapping = forges:
     mapAttrs' (_: meta: nameValuePair meta.ssh.matchBlock.hostname meta.type) forges;
   getUrlsToTypesMappingRegexEscaped = forges:
-    mapAttrs' (_: meta: nameValuePair "^${replaceStrings ["."] ["\\\\."] meta.ssh.matchBlock.hostname}$" meta.type) forges;
+    mapAttrs' (_: meta: nameValuePair "^${replaceStrings [ "." ] [ "\\\\." ] meta.ssh.matchBlock.hostname}$" meta.type) forges;
   genBrowseAtRemoteTypesPatch = mapping: ''
     (eval-after-load 'browse-at-remote
       '(progn
       ${mkIndent 4}${concatStringsSep "\n${mkIndent 4}"
-        (mapAttrsToList (host: type: ''
+      (mapAttrsToList (host: type: ''
           (push '(:host "${host}" :type "${type}") browse-at-remote-remote-type-regexps)
-        '') mapping)}))
+        '')
+        mapping)}))
   '';
   genGitlinkTypesPatch = mapping: ''
     (eval-after-load 'git-link
       '(progn
         ${mkIndent 4}${concatStringsSep "\n${mkIndent 4}"
-          (mapAttrsToList (host: type: ''
-            (add-to-list 'git-link-remote-alist '("${host}" ${
-              typeToGitlinkSymbols."${type}"."git-link-remote-alist"}))
-            (add-to-list 'git-link-commit-remote-alist '("${host}" ${
-              typeToGitlinkSymbols."${type}"."git-link-commit-remote-alist"}))
-          '') mapping)}))
+      (mapAttrsToList (host: type: ''
+          (add-to-list 'git-link-remote-alist '("${host}" ${
+            typeToGitlinkSymbols."${type}"."git-link-remote-alist"
+          }))
+          (add-to-list 'git-link-commit-remote-alist '("${host}" ${
+            typeToGitlinkSymbols."${type}"."git-link-commit-remote-alist"
+          }))
+        '')
+        mapping)}))
   '';
 
   sshModule = types.submodule {
@@ -133,13 +143,12 @@ let
       };
       extraConfig = mkOption {
         type = types.attrsOf types.attrs;
-        default = { };
+        default = {};
         description = "Extra configuration for setting under `programs.git.extraConfig`.";
       };
     };
   };
-in
-{
+in {
   options = {
     dev.git.forges = {
       enable = mkOption {
@@ -149,7 +158,7 @@ in
       };
       forges = mkOption {
         type = types.attrsOf forgeModule;
-        default = { };
+        default = {};
         description = "Forges definitions.";
       };
       emacs.enable = mkOption {
@@ -166,18 +175,19 @@ in
         sshSettings = collectSSHSettings cfg.forges;
         extraConfig = collectExtraConfig cfg.forges;
         workspaceRoots = collectWorkspaceRoots cfg.forges;
-      in
-      {
-        assertions = [{
-          assertion = config.workstation.systemtraits.enable;
-          message = "git/forges: must enable systemtraits maintenance.";
-        }];
+      in {
+        assertions = [
+          {
+            assertion = config.workstation.systemtraits.enable;
+            message = "git/forges: must enable systemtraits maintenance.";
+          }
+        ];
 
         home-manager.users."${user}" = {
           programs.ssh.settings =
-            optionalAttrs (sshSettings != { }) sshSettings;
+            optionalAttrs (sshSettings != {}) sshSettings;
           programs.git.settings =
-            optionalAttrs (extraConfig != { }) extraConfig;
+            optionalAttrs (extraConfig != {}) extraConfig;
         };
         navigation.bookmarks.workspaces.roots = workspaceRoots;
       }
@@ -186,12 +196,13 @@ in
       let
         BARmapping = getUrlsToTypesMappingRegexEscaped cfg.forges;
         GLmapping = getUrlsToTypesMapping cfg.forges;
-      in
-      {
-        assertions = [{
-          assertion = config.ide.emacs.core.enable;
-          message = "git/forges/emacs: core configuration must be enabled.";
-        }];
+      in {
+        assertions = [
+          {
+            assertion = config.ide.emacs.core.enable;
+            message = "git/forges/emacs: core configuration must be enabled.";
+          }
+        ];
 
         home-manager.users."${user}" = {
           home.file = {
@@ -205,9 +216,9 @@ in
           epkgs.git-link
         ];
         ide.emacs.core.config =
-          builtins.readFile ./elisp/forges.el +
-          optionalString (length (attrValues BARmapping) > 0) (genBrowseAtRemoteTypesPatch BARmapping) +
-          optionalString (length (attrValues GLmapping) > 0) (genGitlinkTypesPatch GLmapping);
+          builtins.readFile ./elisp/forges.el
+          + optionalString (length (attrValues BARmapping) > 0) (genBrowseAtRemoteTypesPatch BARmapping)
+          + optionalString (length (attrValues GLmapping) > 0) (genGitlinkTypesPatch GLmapping);
         ide.emacs.completion.yasnippet.snippetsPaths = [
           "${config.ide.emacs.core.etcDir}/yasnippet/snippets/git-forges"
         ];

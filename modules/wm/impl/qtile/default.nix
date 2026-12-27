@@ -1,12 +1,16 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.wm.qtile;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     wm.qtile = {
       enable = mkOption {
@@ -27,10 +31,11 @@ in
       fonts.packages = with pkgs; [ font-awesome ];
 
       nixpkgs.config.packageOverrides = _: {
-        debug-qtile = mkWMDebugScript
+        debug-qtile =
+          mkWMDebugScript
           pkgs "debug-qtile"
           pkgs.qtile-unwrapped
-          [ ]
+          []
           config.attributes.hardware.monitors.internalHead.mode
           ''qtile start -c "$XDG_CONFIG_HOME/qtile/config.py"'';
       };
@@ -43,21 +48,24 @@ in
       };
     })
     (mkIf (cfg.enable && cfg.isDefault) {
-      assertions = [{
-        assertion = !config.wm.awesome.isDefault && !config.wm.i3.isDefault && !config.wm.herbstluft.isDefault;
-        message = "qtile: exactly one WM could be the default.";
-      }];
+      assertions = [
+        {
+          assertion = !config.wm.awesome.isDefault && !config.wm.i3.isDefault && !config.wm.herbstluft.isDefault;
+          message = "qtile: exactly one WM could be the default.";
+        }
+      ];
 
-      shell.core.variables = [{ CURRENT_WM = "qtile"; global = true; emacs = true; }];
+      shell.core.variables = [ { CURRENT_WM = "qtile"; global = true; emacs = true; } ];
 
       services.xserver = {
         windowManager = {
           qtile = {
             enable = true;
             package = pkgs.qtile-unwrapped;
-            extraPackages = python3Packages: with python3Packages; [
-              qtile-extras
-            ];
+            extraPackages = python3Packages:
+              with python3Packages; [
+                qtile-extras
+              ];
           };
         };
         displayManager = { defaultSession = "none+qtile"; };

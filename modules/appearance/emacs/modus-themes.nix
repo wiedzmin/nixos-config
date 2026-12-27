@@ -1,7 +1,11 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  ...
+}:
 with lib;
-
-let cfg = config.appearance.emacs.themes.modus;
+let
+  cfg = config.appearance.emacs.themes.modus;
 in {
   options = {
     appearance.emacs.themes.modus = {

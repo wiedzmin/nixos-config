@@ -1,19 +1,21 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # nsp>dupd|jdupes|rmlint|fpart|czkawka
 # nsp>dupd npkg#dupd
 # nsp>jdupes npkg#jdupes
 # nsp>rmlint npkg#rmlint
 # nsp>fpart npkg#fpart
 # nsp>czkawka npkg#czkawka
-
 let
   cfg = config.gc;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     gc = {
       enable = mkOption {
@@ -51,10 +53,12 @@ in
 
   config = mkMerge [
     (mkIf (cfg.enable && cfg.expired.enable) {
-      assertions = [{
-        assertion = cfg.expired.enable && cfg.expired.calendarTimespec != "";
-        message = "gc: must schedule trash cleaning once it was enabled.";
-      }];
+      assertions = [
+        {
+          assertion = cfg.expired.enable && cfg.expired.calendarTimespec != "";
+          message = "gc: must schedule trash cleaning once it was enabled.";
+        }
+      ];
 
       systemd.user.services."purge-home-cache" = {
         description = "Purge homedir cache";

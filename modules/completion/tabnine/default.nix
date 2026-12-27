@@ -1,13 +1,17 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.completion.tabnine;
   user = config.attributes.mainUser.name;
-  toml = pkgs.formats.toml { };
-in
-{
+  toml = pkgs.formats.toml {};
+in {
   options = {
     completion.tabnine = {
       enable = mkOption {
@@ -32,7 +36,7 @@ in
       };
       config = mkOption {
         type = types.attrs;
-        default = { };
+        default = {};
         visible = false;
         internal = true;
         description = "TabNine configuration";
@@ -59,14 +63,16 @@ in
       };
     })
     (mkIf (cfg.enable && cfg.emacs.enable) {
-      ide.emacs.core.extraPackages = epkgs: optionals (cfg.emacs.package == "company-tabnine") [
-        epkgs.company-tabnine
-      ] ++ optionals (cfg.emacs.package == "tabnine") [
-        epkgs.tabnine
-      ];
+      ide.emacs.core.extraPackages = epkgs:
+        optionals (cfg.emacs.package == "company-tabnine") [
+          epkgs.company-tabnine
+        ]
+        ++ optionals (cfg.emacs.package == "tabnine") [
+          epkgs.tabnine
+        ];
       ide.emacs.core.config =
-        optionalString (cfg.emacs.package == "company-tabnine") (readSubstituted config inputs pkgs [ ./subst/company-tabnine.nix ] [ ./elisp/company-tabnine.el ]) +
-        optionalString (cfg.emacs.package == "tabnine") (builtins.readFile ./elisp/tabnine.el);
+        optionalString (cfg.emacs.package == "company-tabnine") (readSubstituted config inputs pkgs [ ./subst/company-tabnine.nix ] [ ./elisp/company-tabnine.el ])
+        + optionalString (cfg.emacs.package == "tabnine") (builtins.readFile ./elisp/tabnine.el);
     })
   ];
 }

@@ -1,36 +1,41 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.workstation.input.keyboard;
   user = config.attributes.mainUser.name;
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
-  xremapSettingsFormat = pkgs.formats.yaml { };
+  xremapSettingsFormat = pkgs.formats.yaml {};
   xremapConfigFile =
-    if cfg.xremap.yamlConfig == "" then
-      xremapSettingsFormat.generate "config.yml" cfg.xremap.config
+    if cfg.xremap.yamlConfig == ""
+    then xremapSettingsFormat.generate "config.yml" cfg.xremap.config
     else
       pkgs.writeTextFile {
         name = "xremap-config.yml";
         text = cfg.xremap.yamlConfig;
       };
-  mkExecStartXremap =
-    configFile:
-    let
-      mkDeviceString = x: "--device '${x}'";
-    in
+  mkExecStartXremap = configFile: let
+    mkDeviceString = x: "--device '${x}'";
+  in
     builtins.concatStringsSep " " (
       lib.flatten (
         lib.lists.singleton "${lib.getExe cfg.xremap.package}"
-        ++ (if cfg.xremap.deviceNames != null then map mkDeviceString cfg.xremap.deviceNames else [ ])
+        ++ (
+          if cfg.xremap.deviceNames != null
+          then map mkDeviceString cfg.xremap.deviceNames
+          else []
+        )
         ++ lib.optional cfg.xremap.mouse "--mouse"
         ++ cfg.xremap.extraArgs
         ++ lib.lists.singleton configFile
       )
     );
-in
-{
+in {
   options = {
     workstation.input.keyboard = {
       enable = mkOption {
@@ -49,7 +54,7 @@ in
       };
       xkeysnail.inputDevices = mkOption {
         type = types.listOf types.str;
-        default = [ ];
+        default = [];
         example = literalExpression ''
           [
               "/dev/input/event3"
@@ -164,7 +169,7 @@ in
       };
       xremap.config = mkOption {
         type = types.submodule { freeformType = xremapSettingsFormat.type; };
-        default = { };
+        default = {};
         description = ''
           Xremap configuration.
 
@@ -189,7 +194,7 @@ in
       xremap.mouse = mkEnableOption "watching mice by default";
       xremap.extraArgs = mkOption {
         type = types.listOf types.str;
-        default = [ ];
+        default = [];
         example = [ "--completions zsh" ];
         description = "Extra arguments for xremap";
       };
@@ -216,9 +221,9 @@ in
           Restart = "always";
           RestartSec = 1;
           ExecStart = "/run/wrappers/bin/sudo ${lib.getExe' pkgs.xkeysnail "xkeysnail"} ${
-              optionalString (cfg.xkeysnail.inputDevices != [ ])
-              "--devices ${lib.concatStringsSep " " cfg.xkeysnail.inputDevices}"
-            } ${homePrefix user ".config/xkeysnail/config.py"}";
+            optionalString (cfg.xkeysnail.inputDevices != [])
+            "--devices ${lib.concatStringsSep " " cfg.xkeysnail.inputDevices}"
+          } ${homePrefix user ".config/xkeysnail/config.py"}";
           StandardOutput = "journal";
           StandardError = "journal";
         };
@@ -228,7 +233,7 @@ in
     (mkIf (cfg.enable && cfg.remappingTool == "xremap") {
       assertions = [
         {
-          assertion = (cfg.xremap.yamlConfig == "" && cfg.xremap.config != { }) || (cfg.xremap.yamlConfig != "" && cfg.xremap.config == { });
+          assertion = (cfg.xremap.yamlConfig == "" && cfg.xremap.config != {}) || (cfg.xremap.yamlConfig != "" && cfg.xremap.config == {});
           message = "input/keyboard/XRemap: config needs to be specified either in .yamlConfig or in .config";
         }
       ];

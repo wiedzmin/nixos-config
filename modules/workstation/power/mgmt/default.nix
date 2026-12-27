@@ -1,19 +1,25 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.workstation.power.mgmt;
   user = config.attributes.mainUser.name;
   nixpkgs-last-unbroken = import inputs.nixpkgs-last-unbroken {
-    config = config.nixpkgs.config // {
-      allowUnfree = true;
-      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
-    };
+    config =
+      config.nixpkgs.config
+      // {
+        allowUnfree = true;
+        permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+      };
     localSystem = { system = "x86_64-linux"; };
   };
-in
-{
+in {
   options = {
     workstation.power.mgmt = {
       enable = mkOption {
@@ -85,11 +91,13 @@ in
       };
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
-      wmCommon.keybindings.entries = [{
-        key = [ "p" ];
-        cmd = ''${lib.getExe pkgs.rofi} -show p -modi "p:rofi-power-menu --choices reboot/suspend"'';
-        mode = "services";
-      }];
+      wmCommon.keybindings.entries = [
+        {
+          key = [ "p" ];
+          cmd = ''${lib.getExe pkgs.rofi} -show p -modi "p:rofi-power-menu --choices reboot/suspend"'';
+          mode = "services";
+        }
+      ];
     })
   ];
 }

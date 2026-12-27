@@ -1,13 +1,17 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.dev.direnv;
   user = config.attributes.mainUser.name;
-  toml = pkgs.formats.toml { };
-in
-{
+  toml = pkgs.formats.toml {};
+in {
   options = {
     dev.direnv = {
       enable = mkOption {
@@ -17,7 +21,7 @@ in
       };
       whitelist = mkOption {
         type = types.listOf types.str;
-        default = [ ];
+        default = [];
         description = "The collection of whitelisting prefixes for direnv to allow";
       };
       hideEnvDiff = mkOption {

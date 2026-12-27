@@ -1,6 +1,4 @@
-{ config, ... }:
-
-{
+{ config, ... }: {
   deaddFontFamily = config.wmCommon.fonts.family.deadd;
   deaddForegroundNormal = config.controlcenter.lnc.theme.foregroundNormal;
   deaddForegroundCritical = config.controlcenter.lnc.theme.foregroundCritical;

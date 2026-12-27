@@ -1,14 +1,16 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # nsp>freeplane npkg#freeplane
-
 let
   cfg = config.knowledgebase;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     knowledgebase = {
       enable = mkOption {

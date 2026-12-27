@@ -1,6 +1,9 @@
-{ config, pkgs, inputs, ... }:
-
 {
+  config,
+  pkgs,
+  inputs,
+  ...
+}: {
   env = {
     PROJECTNAME = "nixos-config";
     GREEN = "\\033[0;32m";
@@ -11,16 +14,19 @@
 
   imports = [ inputs.nur.nixosModules.nur ];
 
-  packages = with pkgs; with config.nur.repos; with inputs.nixpkgs-future.legacyPackages."x86_64-linux"; [
-    cloc
-    gitFull
-    git-crypt
-    just
-    tagref
-    vim
-    wiedzmin.pystdlib
-    prek
-  ];
+  packages =
+    with pkgs;
+    with config.nur.repos;
+    with inputs.nixpkgs-future.legacyPackages."x86_64-linux"; [
+      cloc
+      gitFull
+      git-crypt
+      just
+      tagref
+      vim
+      wiedzmin.pystdlib
+      prek
+    ];
 
   enterShell = ''
     hello

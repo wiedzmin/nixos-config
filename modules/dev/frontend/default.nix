@@ -1,18 +1,21 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # TODO: add js/ts/whatever needed setups
 # TODO: emmet + lsp: https://emacs-lsp.github.io/lsp-mode/page/lsp-emmet/ + https://github.com/smihica/emmet-mode
 # TODO: elaborate setup for TypeScript
 # TODO: investigate web-mode + lsp setup
 # TODO: play with #''lsp-flycheck-add-mode for various major modes
-
 let
   cfg = config.dev.frontend;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     dev.frontend = {
       enable = mkOption {
@@ -47,8 +50,9 @@ in
     })
     (mkIf (cfg.enable && cfg.emacs.enable) {
       ide.emacs.core.extraPackages = epkgs: optionals (!config.ide.emacs.core.treesitter.enable) [ epkgs.vue-mode ];
-      ide.emacs.core.config = lib.optionalString (!config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/non-ts.nix ] [ ./elisp/non-ts.el ]) +
-        lib.optionalString (config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/ts.nix ] [ ./elisp/ts.el ]);
+      ide.emacs.core.config =
+        lib.optionalString (!config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/non-ts.nix ] [ ./elisp/non-ts.el ])
+        + lib.optionalString (config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/ts.nix ] [ ./elisp/ts.el ]);
       ide.emacs.core.treesitter.grammars = {
         css = "https://github.com/tree-sitter/tree-sitter-css";
         html = "https://github.com/tree-sitter/tree-sitter-html";

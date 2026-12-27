@@ -1,6 +1,10 @@
-{ config, inputs, pkgs, ... }:
-
-let user = config.attributes.mainUser.name;
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}: let
+  user = config.attributes.mainUser.name;
 in {
   imports = [ ./secrets ../../modules ../../hardware/chassis/thinkpad-x230.nix "${inputs.nixos-hardware}/common/pc/ssd" ];
 
@@ -14,7 +18,7 @@ in {
     fsType = "ext2";
   };
 
-  swapDevices = [ ];
+  swapDevices = [];
 
   attributes.mainUser = {
     name = config.identity.secrets.userName;

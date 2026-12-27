@@ -1,23 +1,40 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # TODO: add `magnified` bool option, that will result in slightly incremented font sizes (for all fonts)
-
 let
   cfg = config.appearance.fonts.iosevka;
   user = config.attributes.mainUser.name;
   inherit (config.appearance.fonts) beautify;
   baseFont = {
-    family = if !cfg.aporetic.enable then "Iosevka" else "Aporetic";
+    family =
+      if !cfg.aporetic.enable
+      then "Iosevka"
+      else "Aporetic";
     style = "Bold";
     size = 9;
   };
-  fontBeautified = baseFont // optionalAttrs (cfg.aporetic.enable) {
-    family = "Aporetic ${if beautify then "Nerd Font" else ""}";
-  } // optionalAttrs (!cfg.aporetic.enable) {
-    family = "Iosevka ${if beautify then "Nerd Font" else ""}";
-  };
+  fontBeautified =
+    baseFont
+    // optionalAttrs (cfg.aporetic.enable) {
+      family = "Aporetic ${
+        if beautify
+        then "Nerd Font"
+        else ""
+      }";
+    }
+    // optionalAttrs (!cfg.aporetic.enable) {
+      family = "Iosevka ${
+        if beautify
+        then "Nerd Font"
+        else ""
+      }";
+    };
   fontRofi = baseFont // { size = 10; };
   fontDunst = baseFont // { size = 9; };
   fontXresources = baseFont // { size = 12; };
@@ -25,8 +42,7 @@ let
   sizeKitty = 8.0;
   sizeXLFDLarge = 16;
   sizeFamilySizeLarge = 55;
-in
-{
+in {
   options = {
     appearance.fonts.iosevka = {
       enable = mkOption {
@@ -44,13 +60,18 @@ in
   };
 
   config = mkIf cfg.enable {
-    assertions = [{
-      assertion = !cfg.aporetic.enable;
-      message = "appearance/fonts/iosevka: currently broken, see comment for details.";
-    }];
+    assertions = [
+      {
+        assertion = !cfg.aporetic.enable;
+        message = "appearance/fonts/iosevka: currently broken, see comment for details.";
+      }
+    ];
 
     fonts = {
-      packages = with pkgs; if !cfg.aporetic.enable then [ iosevka ] else [ aporetic-bin ];
+      packages = with pkgs;
+        if !cfg.aporetic.enable
+        then [ iosevka ]
+        else [ aporetic-bin ];
       fontconfig = { defaultFonts = { monospace = [ baseFont.family ]; }; };
     };
     wmCommon.fonts.default = makeFontStrPango fontBeautified;
@@ -62,7 +83,7 @@ in
     wmCommon.fonts.family.common = fontBeautified.family;
     wmCommon.fonts.family.deadd = fontBeautified.family;
 
-    shell.core.variables = [{ TB_SELECTOR_FONT = makeFontStrColons baseFont; global = true; }];
+    shell.core.variables = [ { TB_SELECTOR_FONT = makeFontStrColons baseFont; global = true; } ];
     home-manager.users."${user}" = {
       programs.alacritty.settings.font = {
         normal = {

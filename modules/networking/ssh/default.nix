@@ -1,11 +1,14 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 # TODO: automate, refer to https://github.com/benjojo/ssh-key-confirmer
 # TODO: also add nix/redis-level registry of used keypairs and marry them to extraHosts infrastructure
 # nsp>ssh-key-confirmer npkg#ssh-key-confirmer
-
 let
   cfg = config.ext.networking.ssh;
   user = config.attributes.mainUser.name;
@@ -23,8 +26,7 @@ let
       };
     };
   };
-in
-{
+in {
   options = {
     ext.networking.ssh = {
       enable = mkOption {
@@ -38,18 +40,25 @@ in
       };
       authorizedKeys = mkOption {
         type = types.listOf types.str;
-        default = [ ];
+        default = [];
         description = "Authorized keys paths list";
+      };
+      wm.enable = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Whether to enable WM bindings";
       };
     };
   };
 
   config = mkMerge [
     (mkIf cfg.enable {
-      assertions = [{
-        assertion = config.ext.networking.vpn.enable;
-        message = "networking/ssh: must enable vpn functionality.";
-      }];
+      assertions = [
+        {
+          assertion = config.ext.networking.vpn.enable;
+          message = "networking/ssh: must enable vpn functionality.";
+        }
+      ];
 
       services.openssh = {
         enable = true;

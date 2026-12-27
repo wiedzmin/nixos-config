@@ -1,7 +1,11 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.appearance.fonts.source-code-pro;
   user = config.attributes.mainUser.name;
@@ -11,7 +15,14 @@ let
     style = "Bold";
     size = 8;
   };
-  fontBeautified = baseFont // { family = if beautify then "SauceCodePro Nerd Font" else "Source Code Pro"; };
+  fontBeautified =
+    baseFont
+    // {
+      family =
+        if beautify
+        then "SauceCodePro Nerd Font"
+        else "Source Code Pro";
+    };
   fontDec1 = baseFont // { size = 7; };
   fontRofi = baseFont // { size = 9; };
   fontXresources = baseFont // { size = 12; };
@@ -19,8 +30,7 @@ let
   sizeKitty = 8.0;
   sizeXLFDLarge = 16;
   sizeFamilySizeLarge = 55;
-in
-{
+in {
   options.appearance.fonts.source-code-pro = { enable = mkEnableOption "source-code-pro"; };
 
   config = mkIf cfg.enable {
@@ -39,7 +49,7 @@ in
 
     wm.i3.statusbar.i3-rs.iconPadding = " ";
 
-    shell.core.variables = [{ TB_SELECTOR_FONT = makeFontStrColons fontDec1; global = true; }];
+    shell.core.variables = [ { TB_SELECTOR_FONT = makeFontStrColons fontDec1; global = true; } ];
     home-manager.users."${user}" = {
       programs.alacritty.settings.font = {
         normal = {

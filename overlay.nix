@@ -1,7 +1,5 @@
-_: final: _:
-let
+_: final: _: let
   inherit (final) lib pkgs;
-in
-{
+in {
   commonutils = import ./modules/util.nix { inherit lib pkgs; };
 }

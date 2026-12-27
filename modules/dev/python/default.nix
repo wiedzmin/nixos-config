@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.dev.python;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     dev.python = {
       enable = mkOption {
@@ -36,7 +39,7 @@ in
       };
       pylsExtraSourcePaths = mkOption {
         type = types.listOf types.str;
-        default = [ ];
+        default = [];
         description = "List of paths to search for Python packages, which will be fed to Python Language Server.";
       };
       markers.root.enable = mkOption {
@@ -73,8 +76,7 @@ in
       completion.tabnine.config = { language.python = { command = "python-lsp-server"; }; };
     })
     (mkIf (cfg.enable && cfg.markers.root.enable) {
-      dev.navigation.projects.markers.root =
-        [ "Pipfile" "manage.py" "poetry.lock" "requirements.txt" "requirements.pip" "setup.py" "tox.ini" ];
+      dev.navigation.projects.markers.root = [ "Pipfile" "manage.py" "poetry.lock" "requirements.txt" "requirements.pip" "setup.py" "tox.ini" ];
     })
     (mkIf (cfg.enable && cfg.emacs.enable) {
       # TODO: consider reorganizing some settings below under other module's options, if appropriate (including creating new ones)
@@ -82,9 +84,10 @@ in
         home.packages = with pkgs; [ python3Packages.python-lsp-server ];
       };
       ide.emacs.core.extraPackages = epkgs: [ epkgs.pip-requirements epkgs.flycheck-prospector ];
-      ide.emacs.core.config = lib.optionalString (!config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/non-ts.nix ] [ ./elisp/non-ts.el ]) +
-        lib.optionalString (config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/ts.nix ] [ ./elisp/ts.el ]) +
-        (builtins.readFile ./elisp/common.el);
+      ide.emacs.core.config =
+        lib.optionalString (!config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/non-ts.nix ] [ ./elisp/non-ts.el ])
+        + lib.optionalString (config.ide.emacs.core.treesitter.enable) (readSubstituted config inputs pkgs [ ./subst/ts.nix ] [ ./elisp/ts.el ])
+        + (builtins.readFile ./elisp/common.el);
       ide.emacs.core.treesitter.grammars = {
         python = "https://github.com/tree-sitter/tree-sitter-python";
       };

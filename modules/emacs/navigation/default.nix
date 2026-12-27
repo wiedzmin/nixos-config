@@ -1,12 +1,16 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.ide.emacs.navigation;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     ide.emacs.navigation = {
       enable = mkOption {
@@ -58,57 +62,66 @@ in
         .context
       '';
 
-      ide.emacs.core.extraPackages = epkgs: [
-        epkgs.avy
-        epkgs.ace-window
-        epkgs.beginend
-        epkgs.bufler
-        epkgs.dired-filetype-face
-        epkgs.dired-narrow
-        epkgs.dired-subtree
-        epkgs.embark
-        epkgs.link-hint
-        epkgs.manage-minor-mode-table
-        epkgs.marginalia
-        epkgs.mosey
-        epkgs.orderless
-        epkgs.pulsar
-        epkgs.recursive-narrow
-        epkgs.rg
-        epkgs.winnow
-        epkgs.winum
-      ] ++ optionals (cfg.selection.backend == "vertico") [
-        epkgs.vertico
-      ] ++ optionals (cfg.collections.backend == "consult") [
-        epkgs.consult
-        epkgs.consult-dir
-        epkgs.consult-flycheck
-        epkgs.consult-project-extra
-        epkgs.embark-consult
-      ] ++ optionals (cfg.projects.backend == "project") [
-        epkgs.disproject
-      ] ++ optionals (cfg.projects.backend == "project" && cfg.collections.backend == "consult") [
-        epkgs.consult-project-extra
-      ] ++ optionals (cfg.projects.backend == "projectile") [
-        epkgs.projectile
-        epkgs.flycheck-projectile
-      ] ++ optionals (cfg.projects.backend == "projectile" && cfg.collections.backend == "consult") [
-        epkgs.consult-projectile
-      ];
+      ide.emacs.core.extraPackages = epkgs:
+        [
+          epkgs.avy
+          epkgs.ace-window
+          epkgs.beginend
+          epkgs.bufler
+          epkgs.dired-filetype-face
+          epkgs.dired-narrow
+          epkgs.dired-subtree
+          epkgs.embark
+          epkgs.link-hint
+          epkgs.manage-minor-mode-table
+          epkgs.marginalia
+          epkgs.mosey
+          epkgs.orderless
+          epkgs.pulsar
+          epkgs.recursive-narrow
+          epkgs.rg
+          epkgs.winnow
+          epkgs.winum
+        ]
+        ++ optionals (cfg.selection.backend == "vertico") [
+          epkgs.vertico
+        ]
+        ++ optionals (cfg.collections.backend == "consult") [
+          epkgs.consult
+          epkgs.consult-dir
+          epkgs.consult-flycheck
+          epkgs.consult-project-extra
+          epkgs.embark-consult
+        ]
+        ++ optionals (cfg.projects.backend == "project") [
+          epkgs.disproject
+        ]
+        ++ optionals (cfg.projects.backend == "project" && cfg.collections.backend == "consult") [
+          epkgs.consult-project-extra
+        ]
+        ++ optionals (cfg.projects.backend == "projectile") [
+          epkgs.projectile
+          epkgs.flycheck-projectile
+        ]
+        ++ optionals (cfg.projects.backend == "projectile" && cfg.collections.backend == "consult") [
+          epkgs.consult-projectile
+        ];
       ide.emacs.core.customPackages = {
         "orderless-dispatchers" = { text = builtins.readFile ./elisp/custom/orderless-dispatchers.el; };
         "navigation-misc" = { text = builtins.readFile ./elisp/custom/misc.el; };
         "navigation-tap" = { text = builtins.readFile ./elisp/custom/navigation-tap.el; };
-      } // optionalAttrs (cfg.collections.backend == "consult") {
+      }
+      // optionalAttrs (cfg.collections.backend == "consult") {
         "consult-utils" = { text = readSubstituted config inputs pkgs [ ./subst/consult-utils.nix ] [ ./elisp/custom/consult-utils.el ]; };
       };
-      ide.emacs.core.config = readSubstituted config inputs pkgs [ ./subst/navigation.nix ] [ ./elisp/navigation.el ] +
-        (optionalString (cfg.selection.backend == "vertico") (readSubstituted config inputs pkgs [ ./subst/vertico.nix ] [ ./elisp/vertico.el ])) +
-        (optionalString (cfg.collections.backend == "consult") (readSubstituted config inputs pkgs [ ./subst/consult.nix ] [ ./elisp/consult.el ])) +
-        (optionalString (cfg.projects.backend == "project") (readSubstituted config inputs pkgs [ ./subst/project.nix ] [ ./elisp/project.el ])) +
-        (optionalString (cfg.projects.backend == "project" && cfg.collections.backend == "consult") (readSubstituted config inputs pkgs [ ./subst/consult-project.nix ] [ ./elisp/consult-project.el ])) +
-        (optionalString (cfg.projects.backend == "projectile") (readSubstituted config inputs pkgs [ ./subst/projectile.nix ] [ ./elisp/projectile.el ])) +
-        (optionalString (cfg.projects.backend == "projectile" && cfg.collections.backend == "consult") (builtins.readFile ./elisp/consult-projectile.el));
+      ide.emacs.core.config =
+        readSubstituted config inputs pkgs [ ./subst/navigation.nix ] [ ./elisp/navigation.el ]
+        + (optionalString (cfg.selection.backend == "vertico") (readSubstituted config inputs pkgs [ ./subst/vertico.nix ] [ ./elisp/vertico.el ]))
+        + (optionalString (cfg.collections.backend == "consult") (readSubstituted config inputs pkgs [ ./subst/consult.nix ] [ ./elisp/consult.el ]))
+        + (optionalString (cfg.projects.backend == "project") (readSubstituted config inputs pkgs [ ./subst/project.nix ] [ ./elisp/project.el ]))
+        + (optionalString (cfg.projects.backend == "project" && cfg.collections.backend == "consult") (readSubstituted config inputs pkgs [ ./subst/consult-project.nix ] [ ./elisp/consult-project.el ]))
+        + (optionalString (cfg.projects.backend == "projectile") (readSubstituted config inputs pkgs [ ./subst/projectile.nix ] [ ./elisp/projectile.el ]))
+        + (optionalString (cfg.projects.backend == "projectile" && cfg.collections.backend == "consult") (builtins.readFile ./elisp/consult-projectile.el));
 
       ide.emacs.core.customKeymaps = {
         "custom-help-map" = "<f1>";

@@ -1,7 +1,11 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.appearance.fonts.jetbrains-mono;
   user = config.attributes.mainUser.name;
@@ -11,7 +15,14 @@ let
     style = "Bold";
     size = 8;
   };
-  fontBeautified = baseFont // { family = if beautify then "JetBrainsMono Nerd Font" else "JetBrains Mono"; };
+  fontBeautified =
+    baseFont
+    // {
+      family =
+        if beautify
+        then "JetBrainsMono Nerd Font"
+        else "JetBrains Mono";
+    };
   fontDec1 = baseFont // { size = 7; };
   fontRofi = baseFont // { size = 9; };
   fontXresources = baseFont // { size = 12; };
@@ -19,8 +30,7 @@ let
   sizeKitty = 7.0;
   sizeXLFDLarge = 20;
   sizeFamilySizeLarge = 40;
-in
-{
+in {
   options.appearance.fonts.jetbrains-mono = { enable = mkEnableOption "jetbrains-mono"; };
 
   config = mkIf cfg.enable {
@@ -37,7 +47,7 @@ in
     wmCommon.fonts.family.common = fontBeautified.family;
     wmCommon.fonts.family.deadd = fontBeautified.family;
 
-    shell.core.variables = [{ TB_SELECTOR_FONT = makeFontStrColons fontDec1; global = true; }];
+    shell.core.variables = [ { TB_SELECTOR_FONT = makeFontStrColons fontDec1; global = true; } ];
     home-manager.users."${user}" = {
       programs.alacritty.settings.font = {
         normal = {

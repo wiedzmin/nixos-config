@@ -1,21 +1,27 @@
-{ config, inputs, lib, pkgs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.content.screenshots;
   user = config.attributes.mainUser.name;
   nurpkgs = pkgs.unstable.nur.repos.wiedzmin;
   nixpkgs-last-unbroken = import inputs.nixpkgs-last-unbroken {
-    config = config.nixpkgs.config // {
-      allowUnfree = true;
-      permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
-    };
+    config =
+      config.nixpkgs.config
+      // {
+        allowUnfree = true;
+        permittedInsecurePackages = config.ext.nix.core.permittedInsecurePackages;
+      };
     localSystem = { system = "x86_64-linux"; };
   };
   inherit (config.wmCommon) prefix;
-in
-{
+in {
   options = {
     content.screenshots = {
       enable = mkOption {
@@ -48,10 +54,12 @@ in
 
   config = mkMerge [
     (mkIf cfg.enable {
-      assertions = [{
-        assertion = cfg.baseDir != null;
-        message = "Must provide path to screenshots dir.";
-      }];
+      assertions = [
+        {
+          assertion = cfg.baseDir != null;
+          message = "Must provide path to screenshots dir.";
+        }
+      ];
 
       home-manager.users."${user}" = {
         services.flameshot = {
@@ -88,7 +96,7 @@ in
           };
         };
       };
-      wmCommon.autostart.entries = [{ cmd = "flameshot"; }];
+      wmCommon.autostart.entries = [ { cmd = "flameshot"; } ];
     })
     (mkIf (cfg.enable && cfg.ordering.enable) {
       systemd.user.services."order-screenshots" = {

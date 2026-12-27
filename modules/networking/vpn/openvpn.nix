@@ -1,97 +1,95 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with lib;
-
 let
   cfg = config.ext.services.openvpn;
-  makeOpenVPNJob =
-    cfg: name:
-    let
-      path = makeBinPath (getAttr "openvpn-${name}" config.systemd.services).path;
-      upScript = ''
-        export PATH=${path}
+  makeOpenVPNJob = cfg: name: let
+    path = makeBinPath (getAttr "openvpn-${name}" config.systemd.services).path;
+    upScript = ''
+      export PATH=${path}
 
-        # For convenience in client scripts, extract the remote domain
-        # name and name server.
-        for var in ''${!foreign_option_*}; do
-          x=(''${!var})
-          if [ "''${x[0]}" = dhcp-option ]; then
-            if [ "''${x[1]}" = DOMAIN ]; then domain="''${x[2]}"
-            elif [ "''${x[1]}" = DNS ]; then nameserver="''${x[2]}"
-            fi
+      # For convenience in client scripts, extract the remote domain
+      # name and name server.
+      for var in ''${!foreign_option_*}; do
+        x=(''${!var})
+        if [ "''${x[0]}" = dhcp-option ]; then
+          if [ "''${x[1]}" = DOMAIN ]; then domain="''${x[2]}"
+          elif [ "''${x[1]}" = DNS ]; then nameserver="''${x[2]}"
           fi
-        done
+        fi
+      done
 
-        ${cfg.up}
-        ${optionalString cfg.updateResolvConf "${pkgs.update-resolv-conf}/libexec/openvpn/update-resolv-conf"}
-      '';
-      downScript = ''
-        export PATH=${path}
-        ${optionalString cfg.updateResolvConf "${pkgs.update-resolv-conf}/libexec/openvpn/update-resolv-conf"}
-        ${cfg.down}
-      '';
-      configFile = pkgs.writeText "openvpn-config-${name}" ''
-        errors-to-stderr
-        ${optionalString (cfg.up != "" || cfg.down != "" || cfg.updateResolvConf) "script-security 2"}
-        ${cfg.config}
-        ${optionalString (
-          cfg.up != "" || cfg.updateResolvConf
-        ) "up ${pkgs.writeShellScript "openvpn-${name}-up" upScript}"}
-        ${optionalString (
-          cfg.down != "" || cfg.updateResolvConf
-        ) "down ${pkgs.writeShellScript "openvpn-${name}-down" downScript}"}
-        ${optionalString (cfg.authUserPass != null && cfg.kpxc.dbpath == "") (
-          if isAttrs cfg.authUserPass then
-            "auth-user-pass ${pkgs.writeText "openvpn-credentials-${name}" ''
-              ${cfg.authUserPass.username}
-              ${cfg.authUserPass.password}
-            ''}"
-          else
-            "auth-user-pass ${cfg.authUserPass}"
-        )}
-        ${optionalString (cfg.kpxc.dbpath != "") "auth-user-pass /run/secrets/vpn/${name}/auth_user_pass"}
-      '';
-    in
-    {
-      description = "OpenVPN instance ‘${name}’";
-      wantedBy = optional cfg.autoStart "multi-user.target";
-      after = [ "network.target" ];
-      path = [
-        pkgs.iptables
-        pkgs.iproute2
-        pkgs.net-tools
-      ];
-      serviceConfig = {
-        RuntimeDirectory = "secrets/vpn/${name}";
-        RuntimeDirectoryMode = "755";
-        ExecStartPre = optionalString (cfg.kpxc.dbpath != "")
-          "/run/current-system/sw/bin/sh -c 'echo \"${cfg.kpxc.passphrase}\" | ${
-            config.ext.security.keepassxc.package
-          }/bin/keepassxc-cli show ${
-            cfg.kpxc.dbpath
-          } \"${cfg.kpxc.entry}\" -a username -sa password -q > /run/secrets/vpn/${name}/auth_user_pass'";
-        ExecStart = "@${config.services.openvpn.package}/sbin/openvpn openvpn --suppress-timestamps --config ${configFile}";
-        Restart = "always";
-        Type = "notify";
-      };
+      ${cfg.up}
+      ${optionalString cfg.updateResolvConf "${pkgs.update-resolv-conf}/libexec/openvpn/update-resolv-conf"}
+    '';
+    downScript = ''
+      export PATH=${path}
+      ${optionalString cfg.updateResolvConf "${pkgs.update-resolv-conf}/libexec/openvpn/update-resolv-conf"}
+      ${cfg.down}
+    '';
+    configFile = pkgs.writeText "openvpn-config-${name}" ''
+      errors-to-stderr
+      ${optionalString (cfg.up != "" || cfg.down != "" || cfg.updateResolvConf) "script-security 2"}
+      ${cfg.config}
+      ${optionalString (
+        cfg.up != "" || cfg.updateResolvConf
+      ) "up ${pkgs.writeShellScript "openvpn-${name}-up" upScript}"}
+      ${optionalString (
+        cfg.down != "" || cfg.updateResolvConf
+      ) "down ${pkgs.writeShellScript "openvpn-${name}-down" downScript}"}
+      ${optionalString (cfg.authUserPass != null && cfg.kpxc.dbpath == "") (
+        if isAttrs cfg.authUserPass
+        then "auth-user-pass ${pkgs.writeText "openvpn-credentials-${name}" ''
+          ${cfg.authUserPass.username}
+          ${cfg.authUserPass.password}
+        ''}"
+        else "auth-user-pass ${cfg.authUserPass}"
+      )}
+      ${optionalString (cfg.kpxc.dbpath != "") "auth-user-pass /run/secrets/vpn/${name}/auth_user_pass"}
+    '';
+  in {
+    description = "OpenVPN instance ‘${name}’";
+    wantedBy = optional cfg.autoStart "multi-user.target";
+    after = [ "network.target" ];
+    path = [
+      pkgs.iptables
+      pkgs.iproute2
+      pkgs.net-tools
+    ];
+    serviceConfig = {
+      RuntimeDirectory = "secrets/vpn/${name}";
+      RuntimeDirectoryMode = "755";
+      ExecStartPre =
+        optionalString (cfg.kpxc.dbpath != "")
+        "/run/current-system/sw/bin/sh -c 'echo \"${cfg.kpxc.passphrase}\" | ${
+          config.ext.security.keepassxc.package
+        }/bin/keepassxc-cli show ${
+          cfg.kpxc.dbpath
+        } \"${cfg.kpxc.entry}\" -a username -sa password -q > /run/secrets/vpn/${name}/auth_user_pass'";
+      ExecStart = "@${config.services.openvpn.package}/sbin/openvpn openvpn --suppress-timestamps --config ${configFile}";
+      Restart = "always";
+      Type = "notify";
     };
+  };
   restartService = optionalAttrs cfg.restartAfterSleep {
     openvpn-restart = {
       wantedBy = [ "sleep.target" ];
-      script =
-        let
-          unitNames = map (n: "openvpn-${n}.service") (builtins.attrNames cfg.servers);
-        in
-        "systemctl try-restart ${lib.escapeShellArgs unitNames}";
+      script = let
+        unitNames = map (n: "openvpn-${n}.service") (builtins.attrNames cfg.servers);
+      in "systemctl try-restart ${lib.escapeShellArgs unitNames}";
       description = "Restart system OpenVPN connections when returning from sleep";
     };
   };
-in
-{
+in {
   options = {
     ext.services.openvpn = {
-      package = lib.mkPackageOption pkgs "openvpn" { };
+      package = lib.mkPackageOption pkgs "openvpn" {};
       servers = mkOption {
-        default = { };
+        default = {};
         example = literalExpression ''
           {
             server = {
@@ -130,8 +128,7 @@ in
           where «name» is the corresponding
           attribute name.
         '';
-        type =
-          with types;
+        type = with types;
           attrsOf (submodule {
             options = {
               config = mkOption {
@@ -229,14 +226,14 @@ in
   };
 
   ###### implementation
-  config = mkIf (cfg.servers != { }) {
+  config = mkIf (cfg.servers != {}) {
     systemd.services =
       (listToAttrs (
         mapAttrsToList
-          (
-            name: value: nameValuePair "openvpn-${name}" (makeOpenVPNJob value name)
-          )
-          cfg.servers
+        (
+          name: value: nameValuePair "openvpn-${name}" (makeOpenVPNJob value name)
+        )
+        cfg.servers
       ))
       // restartService;
     environment.systemPackages = [ cfg.package ];

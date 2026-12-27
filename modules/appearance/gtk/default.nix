@@ -1,12 +1,15 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 with pkgs.unstable.commonutils;
 with lib;
-
 let
   cfg = config.appearance.gtk;
   user = config.attributes.mainUser.name;
-in
-{
+in {
   options = {
     appearance.gtk = {
       enable = mkOption {

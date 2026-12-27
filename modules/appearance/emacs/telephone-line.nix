@@ -1,9 +1,12 @@
-{ config, lib, ... }:
-with lib;
-
-let cfg = config.appearance.emacs.modeline.telephone;
-in
 {
+  config,
+  lib,
+  ...
+}:
+with lib;
+let
+  cfg = config.appearance.emacs.modeline.telephone;
+in {
   options = {
     appearance.emacs.modeline.telephone = {
       enable = mkOption {
