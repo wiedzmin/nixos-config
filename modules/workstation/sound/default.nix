@@ -64,8 +64,7 @@ in {
           key = [ prefix "p" ];
           cmd = appTUICmd "wiremix" (lib.getExe pkgs.wiremix) config.attributes.vt.default.traits.terminal.wrapper.template;
           mode = "root";
-          activate = true;
-          float = true;
+          leaveFullscreen = true;
         }
       ];
     })
