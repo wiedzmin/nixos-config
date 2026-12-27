@@ -116,6 +116,20 @@ in {
         home.file = { ".ssh/id_rsa.pub".text = cfg.keypair.public; };
       };
     })
+    (mkIf (cfg.enable && cfg.wm.enable) {
+      wmCommon.keybindings.entries = [
+        {
+          key = [ "s" ];
+          cmd = appTUICmd "sshm" "${config.dev.golang.goPath}/bin/sshm" config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
+          mode = "network";
+        }
+        {
+          key = [ "Shift" "s" ];
+          cmd = appTUICmd "ssh-list" "${config.ext.nix.core.cargo.home}/bin/ssh-list" config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
+          mode = "network";
+        }
+      ];
+    })
     (mkIf (cfg.enable && config.completion.expansions.enable) {
       completion.expansions.espanso.matches = {
         ssh = {
