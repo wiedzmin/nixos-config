@@ -1,0 +1,10 @@
+# See https://github.com/kamadorueda/alejandra/blob/main/alejandra.toml for reference
+indentation = "TwoSpaces"
+space_around_brackets = true
+let_on_new_line = false
+preserve_one_line_attr_sets = true
+if_then_on_one_line = false
+strict = false
+concat_without_indent = true
+indent_arguments = false
+semicolon_on_new_line = false

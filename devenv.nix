@@ -47,7 +47,10 @@
         "modules/pim/obsidian/default.nix" # temp
       ];
     };
-    nixpkgs-fmt.enable = true;
+    alejandra = {
+      enable = true;
+      package = inputs.alejandra.defaultPackage."x86_64-linux";
+    };
     shfmt.enable = true;
     typos = {
       enable = true;
