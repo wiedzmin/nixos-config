@@ -517,7 +517,7 @@ in {
       factoryCal.updateTimespec = "*-*-* 06:00:00";
       emacs.enable = true;
     };
-    timetracking.enable = true;
+    timetracking.enable = false;
   };
 
   workstation = {
