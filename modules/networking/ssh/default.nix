@@ -120,12 +120,12 @@ in {
       wmCommon.keybindings.entries = [
         {
           key = [ "s" ];
-          cmd = appTUICmd "sshm" "${config.dev.golang.goPath}/bin/sshm" config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
+          cmd = appTUICmd "sshm" "${config.attributes.goBin}/sshm" config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
           mode = "network";
         }
         {
           key = [ "Shift" "s" ];
-          cmd = appTUICmd "ssh-list" "${config.ext.nix.core.cargo.home}/bin/ssh-list" config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
+          cmd = appTUICmd "ssh-list" "${config.attributes.cargoBin}/ssh-list" config.attributes.vt.default.traits.terminal.wrapper.holdTemplate;
           mode = "network";
         }
       ];

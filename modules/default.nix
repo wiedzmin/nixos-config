@@ -72,9 +72,10 @@
     ./networking/vpn
     ./networking/vpn/openvpn.nix
     ./networking/wireless
-    ./nix/core
-    ./nix/dev
-    ./nix/navigation
+    ./packaging/fhs
+    ./packaging/nix/core
+    ./packaging/nix/dev
+    ./packaging/nix/navigation
     ./paperworks
     ./pim/core
     ./pim/obsidian

@@ -81,6 +81,7 @@ in {
         home.packages = with pkgs; [ delve go nixpkgs-last-unbroken.gomacro gopls gotools ];
         home.sessionPath = [ "${cfg.goPath}/bin" ];
       };
+      attributes.goBin = "${cfg.goPath}/bin";
       dev.editorconfig.rules = {
         "*.go" = {
           charset = "utf-8";

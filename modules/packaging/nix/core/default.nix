@@ -25,11 +25,6 @@ in {
         default = true;
         description = "Whether to enable core nix setup";
       };
-      cargo.home = mkOption {
-        type = types.str;
-        default = ''''${HOME}/.cargo'';
-        description = "Cargo home directory";
-      };
       gc.dates = mkOption {
         type = types.str;
         default = "weekly";
@@ -163,14 +158,12 @@ in {
       home-manager.users."${user}" = {
         # alejandra-disable-start
         home.packages = with pkgs; [
-          cargo /*for unpackaged Rust tools*/
           git-crypt /*is needed but not accessible under devenv for some reason*/
           nix-build-offline
           nix-doc-lookup
           rollback
         ];
         # alejandra-disable-end
-        home.sessionPath = [ "${cfg.cargo.home}/bin" ];
         programs.television = {
           channels = {
             nixos-configurations = {
@@ -198,12 +191,6 @@ in {
           };
         };
       };
-      shell.core.variables = [
-        {
-          CARGO_HOME = cfg.cargo.home;
-          global = true;
-        }
-      ];
 
       systemd.services.nix-daemon = {
         environment.TMPDIR = "/tmp/buildroot";

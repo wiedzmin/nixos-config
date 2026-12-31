@@ -288,5 +288,15 @@ with lib; {
       description = "`git-credentials-keepassxc` metadata";
       default = {};
     };
+    cargoBin = mkOption {
+      type = types.str;
+      default = "";
+      description = "Cargo home binaries path";
+    };
+    goBin = mkOption {
+      type = types.str;
+      default = "";
+      description = "Golang home binaries path";
+    };
   };
 }
