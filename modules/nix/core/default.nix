@@ -161,15 +161,15 @@ in {
       programs.nix-ld.enable = false; # enable on-demand, see https://github.com/Mic92/nix-ld for reference
 
       home-manager.users."${user}" = {
+        # alejandra-disable-start
         home.packages = with pkgs; [
-          cargo
-          /*for unpackaged Rust tools*/
-          git-crypt
-          /*is needed but not accessible under devenv for some reason*/
+          cargo /*for unpackaged Rust tools*/
+          git-crypt /*is needed but not accessible under devenv for some reason*/
           nix-build-offline
           nix-doc-lookup
           rollback
         ];
+        # alejandra-disable-end
         home.sessionPath = [ "${cfg.cargo.home}/bin" ];
         programs.television = {
           channels = {
