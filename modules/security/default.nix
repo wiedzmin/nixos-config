@@ -242,14 +242,6 @@ in {
         ++ optionals cfg.keepassxc.autostart [ { cmd = lib.getExe pkgs.keepassxc-startup; } ];
     })
     (mkIf (cfg.enable && cfg.wm.enable) {
-      # TODO: generalize for multiple WMs
-      wmCommon.wsMapping.rules = optionals (config.wm.i3.popupDuringFullscreen != "leave_fullscreen") [
-        {
-          class = ".*pinentry.*";
-          fullscreen = true;
-        }
-      ];
-
       wmCommon.modeBindings = {
         "security" = [ prefix "s" ];
       };

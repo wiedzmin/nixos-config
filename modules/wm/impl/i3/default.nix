@@ -114,6 +114,8 @@ in {
 
           workspace_auto_back_and_forth ${cfg.autoBackAndForth}
 
+          for_window [class="(?i)pinentry"] fullscreen disable; [workspace="__focused__"] fullscreen disable; focus
+
           ${optionalString cfg.gaps.enable "gaps inner ${toString cfg.gaps.inner.size} px"}
           ${optionalString cfg.gaps.enable "gaps outer ${toString cfg.gaps.outer.size} px"}
         '';
